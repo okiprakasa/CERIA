@@ -1,0 +1,237 @@
+// Memainkan aplikasi hasil build di ukuran iPhone dan Android: setiap permainan, hadiah, tidur, dan ruang orang tua.
+// Tiap bagian memakai peramban bersih dan berjalan bersamaan (paling banyak 3). Pilih bagian: node scripts/foto.mjs malam
+// Tangkapan layar masuk ke hasil/. Gagal bila ada galat halaman, alur macet, atau anggaran gambar terlampaui.
+import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+
+mkdirSync('hasil', { recursive: true });
+const server = await preview({ preview: { port: 4173 } });
+const alamat = server.resolvedUrls.local[0];
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || undefined,
+  args: [...(process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--enable-unsafe-swiftshader']), '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+});
+const galat = [];
+const BATAS = 55_000;
+const tahap = {};
+const pastikan = (ya, pesan) => { if (!ya) throw new Error(pesan); };
+
+async function alur(bagian, nama, width, height) {
+  const hal = await browser.newPage({ viewport: { width, height }, hasTouch: true, reducedMotion: 'reduce' });
+  hal.setDefaultTimeout(12_000);
+  hal.on('pageerror', (e) => galat.push(`${nama}: ${e.message}`));
+  hal.on('console', (p) => p.type() === 'error' && galat.push(`${nama}: ${p.text()}`));
+  const catatan = (n) => { tahap[[bagian, nama, width, height].join()] = n; };
+  const foto = async (n) => {
+    catatan(n);
+    const [panggil, segitiga] = (await hal.getAttribute('#dunia', 'data-gambar')).split('/').map(Number);
+    if (panggil > 60 || segitiga > 60_000) galat.push(`${nama} ${n}: ${panggil} draw call, ${segitiga} segitiga melewati anggaran`);
+    console.log(`${nama} ${n}: ${panggil} draw call, ${segitiga} segitiga`);
+    await hal.screenshot({ path: `hasil/${nama}-${n}.png` });
+  };
+  const soal = () => hal.getAttribute('#lapisan', 'data-soal');
+  /** Mengubah simpanan lalu memuat ulang. */
+  const atur = async (ubah) => {
+    await hal.evaluate((u) => new Promise((ya, tidak) => {
+      const b = indexedDB.open('ceria', 1);
+      b.onerror = tidak;
+      b.onsuccess = () => {
+        const g = b.result.transaction('data', 'readwrite').objectStore('data');
+        const p = g.get('utama');
+        p.onsuccess = () => {
+          const d = p.result ?? {};
+          for (const [k, v] of Object.entries(u)) d[k] = { ...d[k], ...v };
+          g.put(d, 'utama').onsuccess = () => { b.result.close(); ya(); };
+        };
+      };
+    }), ubah);
+    await hal.reload();
+    await hal.click('.mulai');
+  };
+  const hari = await hal.evaluate(() => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); });
+  const seret = async (dari, x, y) => {
+    const k = await hal.locator(dari).first().boundingBox();
+    await hal.mouse.move(k.x + k.width / 2, k.y + k.height / 2);
+    await hal.mouse.down();
+    await hal.mouse.move(x, y, { steps: 5 });
+    await hal.mouse.up();
+  };
+  // Rangkaian ucapan penjumlahan dapat lebih dari 10 detik.
+  const berubah = (lama) => hal.waitForFunction((l) => document.querySelector('#lapisan').dataset.soal !== l, lama, { timeout: 22_000 });
+  const pulang = async () => { await hal.click('[aria-label="Pulang ke pulau"]'); await hal.waitForSelector('.tempat'); };
+
+  async function jembatan() {
+    const lama = await soal();
+    const suku = JSON.parse(lama);
+    for (let i = 0; i < suku.length; i++) {
+      const celah = width / 2 + (i - (suku.length - 1) / 2) * (width / (suku.length * 1.75 + 3.4)) * 1.75;
+      await seret(`.batu[data-suku="${suku[i]}"]:not(:disabled)`, celah, height * 0.6);
+      pastikan(await hal.locator('.batu:disabled').count() === i + 1, `batu ${suku[i]} tidak masuk ke celah ${i}`);
+    }
+    return lama;
+  }
+  async function buah() {
+    const lama = await soal();
+    const n = Number(lama);
+    for (let y = height * 0.2; y < height * 0.62; y += 22) for (let x = 30; x < width - 20; x += 26) {
+      const lalu = Number(await hal.textContent('.hitungan'));
+      if (lalu >= n) break;
+      await hal.mouse.click(x, y);
+      pastikan(Number(await hal.textContent('.hitungan')) >= lalu, 'ketukan cepat di pohon malah mengembalikan buah');
+    }
+    pastikan(Number(await hal.textContent('.hitungan')) === n, `hanya memetik ${await hal.textContent('.hitungan')} dari ${n} buah`);
+    await hal.waitForTimeout(900); // buah selesai terbang ke keranjang
+    return lama;
+  }
+  async function tito() {
+    const lama = await soal();
+    for (let k; (k = hal.locator('.barisan .kartu:not(.kosong)')) && await k.count();) await k.first().click();
+    for (const j of JSON.parse(lama)) await hal.click(`.pilihan [data-kartu="${j}"]`);
+    return lama;
+  }
+
+  await hal.goto(alamat);
+  await hal.waitForSelector('.mulai');
+  await hal.waitForTimeout(1200);
+
+  if (bagian === 'awal') {
+  await foto('judul');
+  await hal.click('.mulai');
+  await hal.waitForSelector('.tempat');
+  await hal.waitForTimeout(700);
+  await foto('pulau');
+
+  // Tiga soal pertama: satu di setiap permainan, lalu hadiah.
+  await hal.click('.tempat.jembatan');
+  await hal.waitForSelector('.batu');
+  await hal.waitForTimeout(600);
+  await foto('jembatan');
+  await berubah(await jembatan());
+  await pulang();
+  await hal.click('.tempat.buah');
+  await hal.waitForSelector('.kartu-soal');
+  await hal.waitForTimeout(600);
+  const l1 = await buah();
+  await foto('buah');
+  await hal.click('[aria-label="Berikan kepada Bobo"]');
+  await berubah(l1);
+  await pulang();
+  await hal.click('.tempat.tito');
+  await hal.waitForSelector('.pilihan');
+  await tito();
+  await hal.click('.jalan');
+  await hal.waitForSelector('.palet');
+  await hal.waitForTimeout(600);
+  for (let i = 0; i < 9; i++) {
+    await hal.locator('.cat').nth(i).click();
+    await hal.mouse.click(width * (0.32 + (i % 3) * 0.18), height * (0.28 + Math.floor(i / 3) * 0.09));
+  }
+  await foto('sanggar');
+  await hal.click('[aria-label="Selesai mewarnai"]');
+  await hal.waitForSelector('.tempat');
+  await hal.waitForTimeout(900);
+  await foto('pajangan');
+
+  }
+
+  if (bagian === 'tinggi') {
+  // Tingkat tertinggi.
+  const t = (nilai) => ({ nilai, lancar: 0, bantuan: 0 });
+  await atur({ tingkat: { jembatan: t(4), buah: t(5), tito: t(4) } });
+  await hal.click('.tempat.jembatan');
+  await hal.waitForSelector('.batu');
+  await hal.waitForTimeout(600);
+  const salah = await hal.evaluate(() => { const s = JSON.parse(document.querySelector('#lapisan').dataset.soal); return s[1]; });
+  const kiri = width / 2 - (width / 8.65) * 1.75;
+  for (let i = 0; i < 2; i++) { await seret(`.batu[data-suku="${salah}"]`, kiri, height * 0.6); await hal.waitForTimeout(600); }
+  pastikan(await hal.locator('.batu.bersinar').count() === 1, 'petunjuk batu tidak muncul setelah dua kali keliru');
+  await foto('jembatan4');
+  await berubah(await jembatan());
+  await pulang();
+  await hal.click('.tempat.buah');
+  await hal.waitForSelector('.kartu-soal');
+  await hal.waitForTimeout(600);
+  const l2 = await buah();
+  await foto('buah5');
+  await hal.click('[aria-label="Berikan kepada Bobo"]');
+  await berubah(l2);
+  await pulang();
+  await atur({ tingkat: { tito: t(4) } });
+  await hal.click('.tempat.tito');
+  await hal.waitForSelector('.pilihan');
+  await hal.waitForTimeout(600);
+  for (let i = 0; i < 2; i++) {
+    if (!i) await hal.click('.pilihan [data-kartu="kiri"]');
+    await hal.click('.jalan');
+    await hal.waitForSelector('.terkunci');
+    await hal.waitForSelector('.terkunci', { state: 'detached' });
+  }
+  pastikan(await hal.locator('.pilihan .bersinar').count() === 1, 'petunjuk kartu tidak muncul setelah dua kali meleset');
+  await tito();
+  await foto('tito4');
+
+  }
+
+  if (bagian === 'malam') {
+  // Senja, lalu malam, lalu kunci orang tua.
+  await atur({ sesi: { tanggal: hari, batas: 1800, terpakai: 1600 } });
+  await hal.waitForSelector('.tempat');
+  await hal.waitForTimeout(900);
+  await foto('senja');
+  await atur({ sesi: { terpakai: 1797 } });
+  await hal.waitForSelector('.zzz');
+  await hal.waitForTimeout(900);
+  await foto('malam');
+  await hal.click('[aria-label="Ruang orang tua"]');
+  const tahan = await hal.locator('.tahan').boundingBox();
+  await hal.mouse.move(tahan.x + 50, tahan.y + 30);
+  await hal.mouse.down();
+  await hal.waitForSelector('.lembar form');
+  await hal.mouse.up();
+  const [a, b] = (await hal.textContent('.lembar h2')).match(/\d+/g).map(Number);
+  await hal.fill('.lembar input', String(a * b));
+  await hal.click('.lembar form button');
+  await hal.waitForSelector('.lembar.penuh');
+  await foto('orangtua');
+  catatan('rekam');
+  const rekam = hal.locator('.rekaman li').first();
+  await rekam.getByText('Rekam', { exact: true }).click();
+  await rekam.getByText('Berhenti').click({ delay: 400 });
+  await rekam.getByText('Suara Anda').waitFor();
+  catatan('cadangan');
+  const [unduh] = await Promise.all([hal.waitForEvent('download'), hal.click('text="Cadangkan"')]);
+  const berkas = await unduh.path();
+  await hal.click('text="Hapus semua data"');
+  await hal.click('.bahaya');
+  await hal.waitForSelector('text="Semua data sudah dihapus."');
+  await hal.setInputFiles('input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+  await hal.waitForSelector('text=bukan cadangan CERIA');
+  await hal.setInputFiles('input[type=file]', berkas);
+  await hal.waitForSelector('text="Data sudah dipulihkan."');
+  await rekam.getByText('Suara Anda').waitFor();
+  await hal.click('text="Tambah 10 menit"');
+  await hal.click('[aria-label="Tutup dan kembali bermain"]');
+  await hal.waitForSelector('.tempat');
+
+  // Mode pesawat: aplikasi tetap terbuka dari simpanan peramban.
+  catatan('tanpa jaringan');
+  await hal.evaluate(() => navigator.serviceWorker.ready);
+  await hal.context().setOffline(true);
+  await hal.reload();
+  await hal.click('.mulai');
+  await hal.click('.tempat.tito');
+  await hal.waitForSelector('.pilihan');
+  }
+  await hal.close();
+}
+
+const antre = ['awal', 'tinggi', 'malam'].filter((b) => !process.argv[2] || b === process.argv[2])
+  .flatMap((b) => [[b, 'iphone', 390, 844], [b, 'android', 360, 720]]);
+await Promise.all(Array.from({ length: 3 }, async () => {
+  for (let u; (u = antre.shift());) await Promise.race([alur(...u), new Promise((_, x) => setTimeout(x, BATAS, new Error(`melewati ${BATAS / 1000} detik, tahap terakhir: ${tahap[u.join()]}`)))]).catch((e) => galat.push(`${u[1]} ${u[0]}: ${e.message}`));
+}));
+await browser.close();
+await server.close();
+console.log(galat.length ? galat.join('\n') : 'Tanpa galat. Gambar di hasil/');
+process.exit(galat.length ? 1 : 0);

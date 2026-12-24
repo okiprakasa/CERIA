@@ -1,0 +1,20 @@
+/** Lama bermain. Waktu dalam detik dan hanya bertambah saat aplikasi terlihat. */
+export interface Sesi { tanggal: string; terpakai: number; batas: number }
+export type Fase = 'siang' | 'senja' | 'malam';
+
+const SENJA = 5 * 60;
+
+export const hariIni = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export const sesiBaru = (menit: number, tanggal = hariIni()): Sesi => ({ tanggal, terpakai: 0, batas: menit * 60 });
+
+/** Hari baru berarti sesi baru; pada hari yang sama waktu yang sudah terpakai tetap dihitung. */
+export const segarkan = (s: Sesi, menit: number, tanggal = hariIni()): Sesi =>
+  s.tanggal === tanggal ? s : sesiBaru(menit, tanggal);
+
+export const sisa = (s: Sesi) => Math.max(0, s.batas - s.terpakai);
+
+export const fase = (s: Sesi): Fase => (sisa(s) <= 0 ? 'malam' : sisa(s) <= SENJA ? 'senja' : 'siang');
+
+export const tambahWaktu = (s: Sesi, menit: number): Sesi => ({ ...s, batas: Math.max(s.batas, s.terpakai) + menit * 60 });

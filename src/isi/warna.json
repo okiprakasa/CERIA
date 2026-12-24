@@ -1,0 +1,42 @@
+[
+  {
+    "nama": "merah",
+    "kode": "#ef4b4b"
+  },
+  {
+    "nama": "jingga",
+    "kode": "#ff9434"
+  },
+  {
+    "nama": "kuning",
+    "kode": "#ffd23f"
+  },
+  {
+    "nama": "hijau",
+    "kode": "#4fbf5f"
+  },
+  {
+    "nama": "toska",
+    "kode": "#2ec4b6"
+  },
+  {
+    "nama": "biru",
+    "kode": "#3d8bfd"
+  },
+  {
+    "nama": "ungu",
+    "kode": "#9160e8"
+  },
+  {
+    "nama": "merah muda",
+    "kode": "#ff86b3"
+  },
+  {
+    "nama": "cokelat",
+    "kode": "#a0683c"
+  },
+  {
+    "nama": "putih",
+    "kode": "#ffffff"
+  }
+]

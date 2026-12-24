@@ -1,0 +1,36 @@
+{
+  "tempat": [
+    {
+      "id": "jembatan",
+      "label": "Jembatan",
+      "x": -2.6,
+      "z": 0.7
+    },
+    {
+      "id": "buah",
+      "label": "Buah",
+      "x": 0.2,
+      "z": -2.5
+    },
+    {
+      "id": "tito",
+      "label": "Tito",
+      "x": 2.6,
+      "z": 0.9
+    }
+  ],
+  "hadiah": [
+    "mobil",
+    "bunga",
+    "kucing",
+    "payung",
+    "ikan",
+    "kereta",
+    "kelinci",
+    "boneka",
+    "kepiting",
+    "penyu",
+    "kado",
+    "sepatu"
+  ]
+}
