@@ -3,7 +3,7 @@ import { el, tombol } from '../../antarmuka/el';
 import { IKON } from '../../antarmuka/ikon';
 import { Adegan } from '../../dunia/adegan';
 import { jala, type Bagian } from '../../dunia/bentuk';
-import { Wawo } from '../../dunia/tokoh';
+import { Nuri, Lila, Wawo } from '../../dunia/tokoh';
 import { efek, ucap } from '../../inti/suara';
 import { pujian, type PembuatPermainan } from '../jenis';
 import { buatSoal, type Lentera, type SoalLentera } from './soal';
@@ -36,7 +36,12 @@ export const buat: PembuatPermainan = (k) => {
   const wawo = new Wawo();
   wawo.grup.position.set(0, 0, 0.8);
   wawo.grup.scale.setScalar(1.15);
-  a.scene.add(wawo.grup);
+  const [lila, nuri] = [new Lila(), new Nuri()];
+  lila.grup.position.set(-1.95, 0, 0.5);
+  nuri.grup.position.set(1.95, 0, 0.5);
+  nuri.grup.scale.setScalar(0.92);
+  const warga = [wawo, lila, nuri];
+  a.scene.add(...warga.map((w) => w.grup));
 
   const baki = el('div', { kelas: 'pilihan-lentera' });
   k.lapisan.append(el('div', { kelas: 'bawah' }, baki));
@@ -52,7 +57,7 @@ export const buat: PembuatPermainan = (k) => {
   let nomor = 0;
   let terpasang = -1; // waktu lentera terakhir dipasang
   a.tiapBingkai.push((dt, t) => {
-    wawo.perbarui(dt);
+    for (const w of warga) w.perbarui(dt);
     gantungan.forEach((g, i) => { g.grup.rotation.z = Math.sin(t * 1.4 + i * 0.7) * 0.05; });
     tanda.forEach((m, i) => { m.scale.setScalar(i === soal.kosong.length - sisa.length ? 1 + Math.sin(t * 4) * 0.14 : 0.8); });
   });
@@ -87,7 +92,7 @@ export const buat: PembuatPermainan = (k) => {
     soal = buatSoal(k.tingkat(), Math.random);
     sisa = [...soal.kosong];
     keliru = keliruIni = 0;
-    wawo.sikap = 'diam';
+    for (const w of warga) w.sikap = 'diam';
     k.lapisan.classList.remove('terkunci');
     const n = soal.deret.length;
     const tepi = n / 2 + 0.25;
@@ -155,7 +160,7 @@ export const buat: PembuatPermainan = (k) => {
     k.lapisan.classList.add('terkunci');
     const suara = ucap(`lentera.${j}`, 'lentera.nyala', pujian());
     for (let i = 0; i < gantungan.length; i++) { nyalakan(i); await a.jeda(0.14); }
-    wawo.sikap = 'senang';
+    for (const w of warga) w.sikap = 'senang';
     efek('benar');
     a.rayakan(new THREE.Vector3(0, 3, 1.5));
     await a.tunggu(suara);

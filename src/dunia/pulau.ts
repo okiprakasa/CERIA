@@ -4,7 +4,7 @@ import type { Karya, NamaPermainan } from '../inti/data';
 import { Adegan } from './adegan';
 import { adaBenda, bendaBerwarna } from './benda';
 import { bayangan, jala, type Bagian } from './bentuk';
-import { Bobo, Cimi, Tito, Wawo } from './tokoh';
+import { Bobo, Cimi, Nuri, Lila, Tito, Wawo, type Tokoh } from './tokoh';
 
 export type NamaPulau = 'hutan' | 'salju';
 export const TEMPAT = peta.tempat as { id: NamaPermainan; label: string; x: number; z: number; pulau: NamaPulau }[];
@@ -49,7 +49,9 @@ const ALAM: Record<NamaPulau, () => Bagian[]> = {
     ['cakram', '#a8e6e0', 2.3, 0.01, 0.6, 2.5, 0.06, 2], ['kotak', '#c5f1ec', 1.9, 0.38, 0.2, 0.7, 0.7, 0.7, 0, 15], ['kotak', '#c5f1ec', 2.8, 0.34, 0.35, 0.62, 0.62, 0.62, 0, -20], ['kotak', '#d8f7f3', 2.35, 0.95, 0.2, 0.55, 0.55, 0.55, 0, 35],
     ...cemaraSalju(-3.6, -1.7, 1), ...cemaraSalju(-2.5, -2.6, 1.2), ...cemaraSalju(-1.2, -3.4, 0.95), ...cemaraSalju(1.4, -3.3, 1.05), ...cemaraSalju(2.7, -2.4, 1.15), ...cemaraSalju(3.8, -1.3, 0.9), ...cemaraSalju(-4.1, -0.4, 0.75),
     ...kristal(-0.9, -2.2, 0.9, '#ffb9a3'), ...kristal(1, -2, 0.8, '#a5ead2'), ...kristal(4, 0.1, 0.6, '#cdb2f5'), ...kristal(-3.9, 1.1, 0.6, '#a5ead2'),
-    ...lampu(-1.2, 2.3, '#ffcf66'), ...lampu(1.2, 2.3, '#ffcf66'), ...lampu(0.1, -3.1, '#ffcf66'),
+    // Papan luncur Nuri
+    ['kotak', '#c08a52', 1.5, 0.16, 2.35, 0.36, 0.07, 1], ['kotak', '#f58a3c', 1.36, 0.06, 2.35, 0.06, 0.12, 1.1], ['kotak', '#f58a3c', 1.64, 0.06, 2.35, 0.06, 0.12, 1.1],
+    ...lampu(-2.1, 2.7, '#ffcf66'), ...lampu(2.1, 2.7, '#ffcf66'), ...lampu(0.1, -3.1, '#ffcf66'),
   ],
 };
 
@@ -87,6 +89,8 @@ export class Pulau extends Adegan {
   readonly awan: THREE.Object3D[];
   /** Pulau di kejauhan yang bisa didatangi. */
   readonly tujuan: THREE.Object3D;
+  /** Tokoh yang memperkenalkan diri saat diketuk. */
+  readonly penyapa: { tokoh: Tokoh; kunci: string }[] = [];
   berputar = false;
   private cincin: THREE.Mesh[];
 
@@ -104,7 +108,7 @@ export class Pulau extends Adegan {
 
     this.tanah.add(jala(ALAM[nama]()));
 
-    const warga = nama === 'hutan' ? [new Bobo(), new Tito()] : [new Wawo()];
+    const warga = nama === 'hutan' ? [new Bobo(), new Tito()] : [new Wawo(), new Lila(), new Nuri()];
     if (nama === 'hutan') {
       const [bobo, tito] = warga;
       bobo.grup.position.set(-0.35, 0.02, -2.3);
@@ -115,6 +119,11 @@ export class Pulau extends Adegan {
     } else {
       warga[0].grup.position.set(0, 0.02, -0.9);
       warga[0].grup.scale.setScalar(0.8);
+      warga[1].grup.position.set(-0.75, 0, 2.5);
+      warga[1].grup.scale.setScalar(0.72);
+      warga[2].grup.position.set(0.75, 0, 2.5);
+      warga[2].grup.scale.setScalar(0.66);
+      this.penyapa.push(...(['wawo', 'lila', 'nuri'] as const).map((n, i) => ({ tokoh: warga[i], kunci: `${n}.halo` })));
     }
     this.cimi.grup.position.set(0, 0, 1.2);
     this.tanah.add(...warga.map((w) => w.grup), this.cimi.grup);

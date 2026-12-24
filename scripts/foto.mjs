@@ -41,7 +41,7 @@ async function alur(bagian, nama, width, height) {
         const p = g.get('utama');
         p.onsuccess = () => {
           const d = p.result ?? {};
-          for (const [k, v] of Object.entries(u)) d[k] = { ...d[k], ...v };
+          for (const [k, v] of Object.entries(u)) d[k] = Array.isArray(v) ? v : { ...d[k], ...v };
           g.put(d, 'utama').onsuccess = () => { b.result.close(); ya(); };
         };
       };
@@ -197,6 +197,15 @@ async function alur(bagian, nama, width, height) {
   await hal.click('.tujuan.salju');
   await hal.waitForSelector('.tempat.lentera');
   await hal.waitForTimeout(700);
+  const disapa = new Set();
+  // Di atas 53% layar ada papan tempat, jadi hanya bagian tengah yang diketuk.
+  for (let y = height * 0.44; y < height * 0.64 && disapa.size < 3; y += 12) for (const x of y < height * 0.53 ? [0.5] : [0.43, 0.5, 0.57]) {
+    await hal.mouse.click(width * x, y);
+    const s = await hal.getAttribute('#lapisan', 'data-sapa');
+    if (s) disapa.add(s);
+  }
+  pastikan(disapa.size === 3, `tokoh yang menjawab ketukan hanya: ${[...disapa]}`);
+  await hal.waitForTimeout(250);
   await foto('salju');
   await hal.click('.tempat.lentera');
   await hal.waitForSelector('.lampu');
@@ -210,6 +219,15 @@ async function alur(bagian, nama, width, height) {
   await foto('es');
   for (let i = 0; i < 2; i++) await berubah(await es());
   await pulang();
+  // Pajangan penuh adalah keadaan terberat bagi kedua pulau.
+  await atur({ karya: ['mobil', 'bunga', 'kucing', 'payung', 'ikan', 'kereta', 'kelinci', 'boneka'].map((benda) => ({ benda, warna: [] })) });
+  await hal.waitForSelector('.tujuan.salju');
+  await hal.waitForTimeout(700);
+  await foto('hutanpenuh');
+  await hal.click('.tujuan.salju');
+  await hal.waitForSelector('.tempat.es');
+  await hal.waitForTimeout(700);
+  await foto('saljupenuh');
   const t = (nilai) => ({ nilai, lancar: 0, bantuan: 0 });
   // Tanpa suara, bongkah yang tepat langsung bersinar.
   await atur({ setelan: { suara: false }, tingkat: { lentera: t(4), es: t(3) } });

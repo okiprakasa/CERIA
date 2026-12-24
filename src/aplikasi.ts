@@ -82,6 +82,7 @@ export class Aplikasi {
     this.lapisan.replaceChildren();
     this.lapisan.className = '';
     delete this.lapisan.dataset.soal;
+    delete this.lapisan.dataset.sapa;
     this.atas.replaceChildren();
   }
   private async ganti(isi: () => void | Promise<void>) {
@@ -168,6 +169,15 @@ export class Aplikasi {
         return;
       }
       if (p.kena(x, y, [p.tujuan])) { berlayar.click(); return; }
+      const s = p.penyapa.find(({ tokoh }) => p.kena(x, y, [tokoh.grup]));
+      if (s) {
+        efek('ketuk');
+        void ucap(s.kunci);
+        this.lapisan.dataset.sapa = s.kunci;
+        s.tokoh.sikap = 'senang';
+        void p.jeda(1.6).then(() => { s.tokoh.sikap = 'diam'; });
+        return;
+      }
       const dekat = papan.find(({ id }) => { const l = p.keLayar(p.posisi(id, 0.4)); return Math.hypot(l.x - x, l.y - y) < 48; });
       dekat?.b.click();
     };

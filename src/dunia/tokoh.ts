@@ -148,3 +148,55 @@ export class Wawo extends Tokoh {
     this.lentera.rotation.z = -this.sirip[1].rotation.z; // lentera selalu tegak
   }
 }
+
+/** Kakak beradik Pulau Salju: anak desa biasa yang terampil, bukan putri dan tanpa sihir. */
+abstract class Saudari extends Tokoh {
+  protected abstract kepala: THREE.Mesh;
+  protected abstract tangan: THREE.Mesh[];
+  protected lincah = 1;
+  perbarui(dt: number) {
+    this.t += dt;
+    const senang = this.sikap === 'senang';
+    this.badan.position.y = senang ? Math.abs(Math.sin(this.t * 7)) * 0.28 : 0;
+    this.badan.rotation.z = Math.sin(this.t * 1.3 * this.lincah) * 0.03 * this.lincah;
+    this.kepala.rotation.z = Math.sin(this.t * this.lincah) * 0.06;
+    this.tangan.forEach((k, i) => { k.rotation.z = (i ? -1 : 1) * (senang ? 2.5 + Math.sin(this.t * 11) * 0.3 : 0.3 + Math.sin(this.t * 1.8 * this.lincah) * 0.06); });
+  }
+}
+const wajah = (kulit: string): Bagian[] => [['bola', kulit, 0, 0.4, 0, 0.92, 0.88, 0.84],
+  ...dua((s) => ['bola', H, s * 0.18, 0.4, 0.4, 0.11, 0.15, 0.07]), ...dua((s) => ['bola', '#ffffff', s * 0.18 + 0.025, 0.44, 0.435, 0.04, 0.045, 0.02]),
+  ...dua((s) => ['bola', '#e88f7e', s * 0.29, 0.27, 0.33, 0.15, 0.09, 0.08]), ['lengkung', '#8c3f3a', 0, 0.26, 0.39, 0.2, 0.15, 0.2, 0, 0, 180]];
+
+/** Lila, sang kakak pengukir es: rambut hitam pendek berponi, gaun musim dingin putih berbintik emas dengan tepi ungu tua, sarung tangan kuning hangat. */
+export class Lila extends Saudari {
+  protected kepala: THREE.Mesh;
+  protected tangan: THREE.Mesh[];
+  constructor() {
+    super();
+    const [M, E, R, U] = ['#fffaf2', '#f2b632', '#26232f', '#5b3a78'];
+    this.grup.add(bayangan(0, 0, 1.1));
+    this.engsel([['cawan', M, 0, 0.72, 0, 0.98, 0.95, 0.84, 180], ['bola', M, 0, 1.12, 0, 0.72, 0.4, 0.62], ['tabung', U, 0, 0.29, 0, 1.0, 0.13, 0.86], ['tabung', U, 0, 0.98, 0, 0.8, 0.08, 0.69], ['donat', U, 0, 1.24, 0, 0.72, 0.68, 1.5, 90],
+      ...[[0, 0.78], [-0.22, 0.72], [0.22, 0.72], [-0.14, 0.5], [0.14, 0.5]].map(([x, y]): Bagian => ['bola', E, x, y, 0.4 + (0.95 - y) * 0.09, 0.1, 0.14, 0.06]),
+      ...dua((s) => ['bola', '#6e4a30', s * 0.2, 0.1, 0.06, 0.28, 0.22, 0.4])], 0, 0, 0);
+    this.kepala = this.engsel([...wajah('#c98f64'), ['bola', R, 0, 0.5, -0.1, 1.06, 0.96, 0.9], ...dua((s) => ['bola', R, s * 0.42, 0.26, -0.02, 0.26, 0.6, 0.5]),
+      ['kotak', R, 0, 0.67, 0.3, 0.72, 0.2, 0.26, -18], ...dua((s) => ['bola', '#3fae9c', s * 0.5, 0.36, 0.06, 0.2, 0.26, 0.26]), ['lengkung', '#3fae9c', 0, 0.42, 0.02, 1.24, 1.32, 0.9]], 0, 1.24, 0);
+    this.tangan = [1, -1].map((s) => this.engsel([['bola', M, 0, -0.18, 0, 0.24, 0.52, 0.26], ['bola', E, 0, -0.44, 0.02, 0.25, 0.26, 0.25]], s * 0.36, 1.12, 0.04));
+  }
+}
+
+/** Nuri, sang adik peluncur: rambut keriting dikucir dua, jaket tebal jingga, sepatu bot hijau. */
+export class Nuri extends Saudari {
+  protected kepala: THREE.Mesh;
+  protected tangan: THREE.Mesh[];
+  protected lincah = 1.8;
+  constructor() {
+    super();
+    const [J, G, R] = ['#f58a3c', '#3f9c5a', '#4a2c20'];
+    this.grup.add(bayangan(0, 0, 1.1));
+    this.engsel([['bola', J, 0, 0.94, 0, 0.92, 0.46, 0.8], ['bola', J, 0, 0.7, 0, 0.98, 0.46, 0.86], ['kotak', '#fff1dc', 0, 0.82, 0.38, 0.08, 0.5, 0.12], ['donat', '#fff1dc', 0, 1.14, 0, 0.7, 0.66, 1.6, 90],
+      ...dua((s) => ['tabung', '#3b4a6b', s * 0.19, 0.4, 0, 0.28, 0.34, 0.3]), ...dua((s) => ['tabung', G, s * 0.19, 0.2, 0, 0.32, 0.28, 0.34]), ...dua((s) => ['bola', G, s * 0.19, 0.1, 0.1, 0.34, 0.22, 0.46])], 0, 0, 0);
+    this.kepala = this.engsel([...wajah('#b87d54'), ['bola', R, 0, 0.54, -0.12, 1, 0.9, 0.82], ...[-0.27, 0, 0.27].map((x): Bagian => ['batu', R, x, 0.76 - Math.abs(x) * 0.25, 0.22, 0.34, 0.28, 0.32]),
+      ...dua((s) => ['batu', R, s * 0.62, 0.72, -0.08, 0.52, 0.52, 0.5]), ...dua((s) => ['bola', '#ffd23f', s * 0.44, 0.66, -0.06, 0.18, 0.2, 0.2])], 0, 1.14, 0);
+    this.tangan = [1, -1].map((s) => this.engsel([['bola', J, 0, -0.17, 0, 0.3, 0.46, 0.32], ['bola', G, 0, -0.42, 0.02, 0.23, 0.24, 0.24]], s * 0.4, 1.02, 0.04));
+  }
+}
