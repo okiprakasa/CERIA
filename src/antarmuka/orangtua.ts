@@ -61,7 +61,9 @@ export function kunciOrangTua(): Promise<boolean> {
       clearTimeout(jam);
       jam = window.setTimeout(soal, 3000);
     });
-    for (const p of ['pointerup', 'pointercancel', 'contextmenu'] as const) tahan.addEventListener(p, (e) => { e.preventDefault(); lepas(); });
+    for (const p of ['pointerup', 'pointercancel'] as const) tahan.addEventListener(p, lepas);
+    // Android mengirim contextmenu saat jari masih menahan; menunya dicegah, hitungannya tetap berjalan.
+    tahan.addEventListener('contextmenu', (e) => e.preventDefault());
     isi.append(el('h2', {}, 'Untuk orang tua'), el('p', {}, 'Tahan tombol ini selama 3 detik.'), tahan, batal());
 
     function soal() {

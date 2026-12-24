@@ -247,10 +247,13 @@ async function alur(bagian, nama, width, height) {
   await foto('malam');
   await hal.click('[aria-label="Ruang orang tua"]');
   const tahan = await hal.locator('.tahan').boundingBox();
-  await hal.mouse.move(tahan.x + 50, tahan.y + 30);
-  await hal.mouse.down();
-  await hal.waitForSelector('.lembar form');
-  await hal.mouse.up();
+  // Tekan lama dengan sentuhan; Android mengirim contextmenu di tengahnya dan itu tidak boleh membatalkan.
+  const cdp = await hal.context().newCDPSession(hal);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: tahan.x + 50, y: tahan.y + 30 }] });
+  await hal.waitForTimeout(600);
+  await hal.locator('.tahan').dispatchEvent('contextmenu');
+  await hal.waitForSelector('.lembar form', { timeout: 5000 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   const [a, b] = (await hal.textContent('.lembar h2')).match(/\d+/g).map(Number);
   await hal.fill('.lembar input', String(a * b));
   await hal.click('.lembar form button');
