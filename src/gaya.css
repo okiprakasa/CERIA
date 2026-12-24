@@ -39,7 +39,8 @@ button:disabled { opacity: .45; }
 .tempat { position: absolute; left: 0; top: 0; min-width: 88px; min-height: 76px; padding: 6px 10px 8px; border-radius: 24px; background: var(--kertas); box-shadow: var(--bayang); display: grid; justify-items: center; font-size: 17px; }
 .tempat::after { content: ""; position: absolute; bottom: -9px; left: 50%; width: 22px; height: 22px; background: var(--kertas); rotate: 45deg; translate: -50%; border-radius: 5px; z-index: -1; }
 .tempat span { width: 42px; height: 42px; }
-.tempat.jembatan span { color: #3d8bfd; } .tempat.buah span { color: #ef4b4b; } .tempat.tito span { color: #9160e8; }
+.tempat.jembatan span { color: #3d8bfd; } .tempat.buah span { color: #ef4b4b; } .tempat.tito span { color: #9160e8; } .tempat.lentera span { color: #f0a020; } .tempat.es span { color: #2aa79b; }
+.tujuan { position: absolute; left: 0; top: 0; min-height: 64px; padding: 0 20px; border-radius: 32px; background: var(--kertas); box-shadow: var(--bayang); font-size: 17px; }
 .zzz { position: absolute; top: 34%; left: 56%; font-weight: 800; font-size: 54px; color: #fff; letter-spacing: 8px; animation: denyut 3s ease-in-out infinite; }
 
 /* Jembatan */
@@ -73,6 +74,16 @@ i.buah.coret::after { content: ""; position: absolute; left: -3px; right: -3px; 
 .kartu.aktif { scale: 1.16; outline: 5px solid #ffd23f; z-index: 1; }
 .jalan { width: 72px; height: 64px; padding: 12px 14px 12px 20px; border-radius: 32px; background: var(--hijau); color: #fff; box-shadow: 0 4px 0 #1f7a37; }
 #lapisan.terkunci button, #lapisan.terkunci ~ #atas [aria-label="Dengarkan lagi"] { pointer-events: none; }
+
+/* Lentera Pola */
+.pilihan-lentera { display: flex; justify-content: center; gap: 12px; }
+.lampu { width: 76px; height: 84px; padding: 14px; border-radius: 24px; background: var(--kertas); box-shadow: var(--bayang); }
+.lampu.bintang { color: #f0b400; } .lampu.bulan { color: #8d62dc; } .lampu.bola { color: #ef5f5f; } .lampu.kotak { color: #2aa79b; }
+
+/* Es Kejutan */
+.kartu-soal.inggris { grid-auto-flow: column; align-items: center; gap: 12px; min-height: 64px; }
+.kartu-soal.inggris span { width: 40px; height: 40px; color: #2aa79b; }
+.kartu-soal.inggris b { font-size: 32px; line-height: 1.1; }
 
 /* Sanggar Warna */
 .palet { position: absolute; left: 50%; translate: -50%; bottom: calc(var(--bawah) + 116px); display: grid; grid-template-columns: repeat(5, 64px); gap: 6px; }

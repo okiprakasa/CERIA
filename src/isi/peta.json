@@ -4,19 +4,36 @@
       "id": "jembatan",
       "label": "Jembatan",
       "x": -2.6,
-      "z": 0.7
+      "z": 0.7,
+      "pulau": "hutan"
     },
     {
       "id": "buah",
       "label": "Buah",
       "x": 0.2,
-      "z": -2.5
+      "z": -2.5,
+      "pulau": "hutan"
     },
     {
       "id": "tito",
       "label": "Tito",
       "x": 2.6,
-      "z": 0.9
+      "z": 0.9,
+      "pulau": "hutan"
+    },
+    {
+      "id": "lentera",
+      "label": "Lentera",
+      "x": -2.3,
+      "z": 0.8,
+      "pulau": "salju"
+    },
+    {
+      "id": "es",
+      "label": "Es",
+      "x": 2.3,
+      "z": 0.6,
+      "pulau": "salju"
     }
   ],
   "hadiah": [

@@ -14,5 +14,11 @@ export const IKON = {
   jembatan: garis('<path d="M4 17h40M4 38c0-24 40-24 40 0M16 17v6M32 17v6"/>'),
   buah: garis('<path d="M24 16c-9-6-17 1-15 12 2 9 9 14 15 10 6 4 13-1 15-10 2-11-6-18-15-12z" fill="currentColor"/><path d="M24 15c0-5 2-8 6-9"/>'),
   tito: garis('<path d="M6 32V22h7l5-9h13l5 9h6v10z"/><circle cx="15" cy="34" r="4" fill="currentColor"/><circle cx="33" cy="34" r="4" fill="currentColor"/>'),
+  lentera: garis('<path d="M24 4v8M15 12h18M17 40h14"/><path d="M15 13c-7 8-5 20 2 26h14c7-6 9-18 2-26z" fill="currentColor"/>'),
+  es: garis('<path d="M24 5v38M8 14l32 20M40 14 8 34"/>'),
+  bintang: garis('<path d="m24 6 5.500 12 13 1.500-9.500 9 2.500 13L24 35l-11.500 6.500 2.500-13-9.500-9 13-1.500z" fill="currentColor"/>'),
+  bulan: garis('<path d="M30 7a17 17 0 1 0 11 25A15 15 0 0 1 30 7z" fill="currentColor"/>'),
+  bola: garis('<circle cx="24" cy="24" r="16" fill="currentColor"/>'),
+  kotak: garis('<path d="M9 9h30v30H9z" fill="currentColor"/>'),
   warna: garis('<path d="M24 6c8 10 13 16 13 23a13 13 0 0 1-26 0c0-7 5-13 13-23z" fill="currentColor"/>'),
 };

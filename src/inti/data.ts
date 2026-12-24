@@ -2,9 +2,9 @@ import { awal, type Tingkat } from './tingkat';
 import { sesiBaru, type Sesi } from './sesi';
 
 export const VERSI = 1;
-export const PERMAINAN = ['jembatan', 'buah', 'tito'] as const;
+export const PERMAINAN = ['jembatan', 'buah', 'tito', 'lentera', 'es'] as const;
 export type NamaPermainan = (typeof PERMAINAN)[number];
-export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 4, buah: 5, tito: 5 };
+export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 4, buah: 5, tito: 5, lentera: 4, es: 4 };
 export const PILIHAN_LAMA = [15, 20, 30, 45];
 
 export interface Karya { benda: string; warna: string[] }
