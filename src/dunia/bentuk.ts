@@ -48,7 +48,12 @@ export function gabung(bagian: readonly Bagian[]): THREE.BufferGeometry {
   const potongan = bagian.map(([b, w, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0]) => {
     let g: THREE.BufferGeometry;
     if (b === 'kotak') g = new RoundedBoxGeometry(sx, sy, sz, 2, Math.min(sx, sy, sz) * 0.22);
-    else g = PEMBUAT[b]().scale(sx, sy, sz);
+    else {
+      // Bagian kecil (mata, kancing, bunga) memakai lebih sedikit segitiga; bedanya tidak terlihat di HP.
+      const besar = Math.max(sx, sy, sz);
+      g = b === 'bola' && besar < 0.7 ? new THREE.SphereGeometry(0.5, besar < 0.3 ? 8 : 12, besar < 0.3 ? 6 : 8) : PEMBUAT[b]();
+      g.scale(sx, sy, sz);
+    }
     if (g.index) g = g.toNonIndexed();
     g.deleteAttribute('uv');
     g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx * D, ry * D, rz * D)).setPosition(x, y, z));

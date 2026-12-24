@@ -20,6 +20,8 @@ Kesukaannya diambil sebagai rasa, bukan ditiru tokohnya: penemu cilik, hewan pen
 - **Cimi**, anak kucing oranye berkacamata penemu dan tas perkakas. Pemandu dan tokoh utama.
 - **Bobo**, beruang madu yang selalu lapar.
 - **Wawo**, anak walrus bertopi rajut kuning dan bersyal belang. Penjaga lentera di Pulau Salju.
+- **Lila**, kakak pengukir es.
+- **Nuri**, adik Lila yang suka meluncur. Keduanya anak desa biasa, bukan putri dan tanpa sihir. Ketuk tokoh di Pulau Salju untuk mendengar perkenalannya.
 - **Tito**, mobil kayu kecil buatan Cimi. Menuruti perintah panah.
 
 ## Pulau Hutan (versi 1)
