@@ -9,6 +9,7 @@ npx playwright install chromium
 npm run dev
 npm run cek    # tipe, uji, build
 npm run foto   # memainkan semua permainan dan menyimpan tangkapan layar
+npm run foto -- salju android   # satu bagian dan satu ukuran saja
 ```
 
 Penerbitan: **Settings > Pages > Source: GitHub Actions**, lalu setiap push ke `main` terbit otomatis.
