@@ -131,7 +131,7 @@ export class Aplikasi {
         this.pindah = true;
         efek('ketuk');
         void ucap(`tempat.${t.id}`);
-        void p.jalanKe(t.id).then(() => { this.pindah = false; return this.masuk(t.id); });
+        void p.jalanKe(t.id).then(() => { this.pindah = false; return this.main(t.id); });
       }, el('span', { ikon: IKON[t.id] }), el('b', {}, t.label));
       this.lapisan.append(b);
       return { b, id: t.id };
@@ -186,10 +186,6 @@ export class Aplikasi {
     void this.petunjuk(...(sapa ? ['sapa.halo'] : []), 'pulau.pilih');
   }
 
-  private masuk(nama: NamaPermainan): Promise<void> {
-    return this.main(S.data.menujuHadiah >= PER_HADIAH ? 'sanggar' : nama);
-  }
-
   private main(nama: NamaPermainan | 'sanggar'): Promise<void> {
     return this.ganti(async () => {
       let modul: { buat: PembuatPermainan };
@@ -199,6 +195,8 @@ export class Aplikasi {
       this.lapisan.className = `main-${nama}`;
       this.atas.append(tombol('bulat', 'Pulang ke pulau', IKON.rumah, () => { void this.ganti(() => this.pulau()); }), this.tetes, this.ulangi());
       this.gambarTetes();
+      // Hitungan dimulai lagi begitu hadiah dibuka, supaya hadiah yang ditinggalkan tidak menutup permainan.
+      if (nama === 'sanggar') { S.data.menujuHadiah = 0; void S.simpan(); }
       this.permainan = modul.buat({
         lapisan: this.lapisan,
         tingkat: () => (nama === 'sanggar' ? 1 : S.data.tingkat[nama].nilai),
@@ -209,7 +207,6 @@ export class Aplikasi {
           simpan: (k) => {
             S.data.karya = [...S.data.karya, k].slice(-60);
             S.data.hadiahKe++;
-            S.data.menujuHadiah = 0;
             void S.simpan();
             // Tampilkan karya baru di pulau; anak memilih sendiri tempat berikutnya.
             void this.ganti(() => this.pulau());

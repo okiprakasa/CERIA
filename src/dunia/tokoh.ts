@@ -24,7 +24,7 @@ export abstract class Tokoh {
   abstract perbarui(dt: number): void;
 }
 
-/** Cimi, anak kucing penemu: oranye, kacamata bulat, tas perkakas. */
+/** Cimi, kucing penemu: oranye, kacamata bulat, tas perkakas. */
 export class Cimi extends Tokoh {
   private kepala: THREE.Mesh;
   private ekor: THREE.Mesh;
@@ -70,31 +70,6 @@ export class Cimi extends Tokoh {
   }
 }
 
-/** Bobo, beruang madu yang selalu lapar. */
-export class Bobo extends Tokoh {
-  private kepala: THREE.Mesh;
-  private tangan: THREE.Mesh[];
-  constructor() {
-    super();
-    const [B, M] = ['#4a3a3c', '#e9b77a'];
-    this.grup.add(bayangan(0, 0, 1.8));
-    this.engsel([['bola', B, 0, 0.85, 0, 1.5, 1.6, 1.3], ['lengkung', '#ffcf66', 0, 1.24, 0.5, 0.85, 0.7, 2.6, -22, 0, 180],
-      ...dua((s) => ['bola', B, s * 0.45, 0.2, 0.35, 0.5, 0.42, 0.75]), ...dua((s) => ['bola', M, s * 0.45, 0.2, 0.68, 0.32, 0.28, 0.14])], 0, 0, 0);
-    this.kepala = this.engsel([['bola', B, 0, 0.45, 0, 1.2, 1.05, 1.05], ['bola', M, 0, 0.33, 0.38, 0.74, 0.58, 0.5], ['bola', H, 0, 0.45, 0.62, 0.24, 0.17, 0.14],
-      ['lengkung', H, 0, 0.29, 0.58, 0.26, 0.2, 0.3, 0, 0, 180], ...dua((s) => ['bola', B, s * 0.48, 0.88, 0, 0.38, 0.38, 0.24]), ...dua((s) => ['bola', M, s * 0.48, 0.88, 0.09, 0.22, 0.22, 0.12]),
-      ...dua((s) => ['bola', '#ffffff', s * 0.27, 0.62, 0.43, 0.2, 0.22, 0.12]), ...dua((s) => ['bola', H, s * 0.26, 0.61, 0.49, 0.12, 0.15, 0.07])], 0, 1.45, 0.05);
-    this.tangan = [1, -1].map((s) => this.engsel([['bola', B, 0, -0.32, 0, 0.4, 0.9, 0.42]], s * 0.68, 1.25, 0.1));
-  }
-  perbarui(dt: number) {
-    this.t += dt;
-    const senang = this.sikap === 'senang';
-    this.badan.position.y = senang ? Math.abs(Math.sin(this.t * 6)) * 0.22 : 0;
-    this.badan.scale.set(1 + Math.sin(this.t * 2) * 0.012, 1 + Math.sin(this.t * 2) * 0.018, 1);
-    this.kepala.rotation.z = Math.sin(this.t * (senang ? 6 : 0.9)) * 0.08;
-    this.tangan.forEach((k, i) => { k.rotation.z = (i ? -1 : 1) * (senang ? 2.3 + Math.sin(this.t * 11) * 0.3 : 0.35 + Math.sin(this.t * 1.7) * 0.05); });
-  }
-}
-
 /** Tito, mobil kayu buatan Cimi: lampu bulat jadi mata, kunci putar di punggung. */
 export class Tito extends Tokoh {
   private roda: THREE.Mesh[];
@@ -119,7 +94,7 @@ export class Tito extends Tokoh {
   }
 }
 
-/** Wawo, anak walrus penjaga lentera: kulit ungu kakao, topi rajut kuning, syal belang. */
+/** Wawo, walrus penjaga lentera: kulit ungu kakao, topi rajut kuning, syal belang. */
 export class Wawo extends Tokoh {
   private kepala: THREE.Mesh;
   private sirip: THREE.Mesh[];
@@ -149,7 +124,7 @@ export class Wawo extends Tokoh {
   }
 }
 
-/** Kakak beradik Pulau Salju: anak desa biasa yang terampil, bukan putri dan tanpa sihir. */
+/** Kakak beradik Lila (Pulau Hutan) dan Nuri (Pulau Salju): anak desa biasa yang terampil, bukan putri dan tanpa sihir. */
 abstract class Saudari extends Tokoh {
   protected abstract kepala: THREE.Mesh;
   protected abstract tangan: THREE.Mesh[];
@@ -167,7 +142,7 @@ const wajah = (kulit: string): Bagian[] => [['bola', kulit, 0, 0.4, 0, 0.92, 0.8
   ...dua((s) => ['bola', H, s * 0.18, 0.4, 0.4, 0.11, 0.15, 0.07]), ...dua((s) => ['bola', '#ffffff', s * 0.18 + 0.025, 0.44, 0.435, 0.04, 0.045, 0.02]),
   ...dua((s) => ['bola', '#e88f7e', s * 0.29, 0.27, 0.33, 0.15, 0.09, 0.08]), ['lengkung', '#8c3f3a', 0, 0.26, 0.39, 0.2, 0.15, 0.2, 0, 0, 180]];
 
-/** Lila, sang kakak pengukir es: rambut hitam pendek berponi, gaun musim dingin putih berbintik emas dengan tepi ungu tua, sarung tangan kuning hangat. */
+/** Lila, sang kakak penyuka buah: rambut hitam pendek berponi, gaun musim dingin putih berbintik emas dengan tepi ungu tua, sarung tangan kuning hangat. */
 export class Lila extends Saudari {
   protected kepala: THREE.Mesh;
   protected tangan: THREE.Mesh[];
@@ -184,14 +159,14 @@ export class Lila extends Saudari {
   }
 }
 
-/** Nuri, sang adik peluncur: rambut keriting dikucir dua, jaket tebal jingga, sepatu bot hijau. */
+/** Nuri, sang adik peluncur: rambut putih keriting dikucir dua, jaket tebal jingga, sepatu bot hijau. */
 export class Nuri extends Saudari {
   protected kepala: THREE.Mesh;
   protected tangan: THREE.Mesh[];
   protected lincah = 1.8;
   constructor() {
     super();
-    const [J, G, R] = ['#f58a3c', '#3f9c5a', '#4a2c20'];
+    const [J, G, R] = ['#f58a3c', '#3f9c5a', '#f6f4fb'];
     this.grup.add(bayangan(0, 0, 1.1));
     this.engsel([['bola', J, 0, 0.94, 0, 0.92, 0.46, 0.8], ['bola', J, 0, 0.7, 0, 0.98, 0.46, 0.86], ['kotak', '#fff1dc', 0, 0.82, 0.38, 0.08, 0.5, 0.12], ['donat', '#fff1dc', 0, 1.14, 0, 0.7, 0.66, 1.6, 90],
       ...dua((s) => ['tabung', '#3b4a6b', s * 0.19, 0.4, 0, 0.28, 0.34, 0.3]), ...dua((s) => ['tabung', G, s * 0.19, 0.2, 0, 0.32, 0.28, 0.34]), ...dua((s) => ['bola', G, s * 0.19, 0.1, 0.1, 0.34, 0.22, 0.46])], 0, 0, 0);

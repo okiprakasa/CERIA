@@ -17,11 +17,10 @@
 Kesukaannya diambil sebagai rasa, bukan ditiru tokohnya: penemu cilik, hewan penolong, kendaraan lucu, es dan salju.
 
 ## Tokoh (orisinal)
-- **Cimi**, anak kucing oranye berkacamata penemu dan tas perkakas. Pemandu dan tokoh utama.
-- **Bobo**, beruang madu yang selalu lapar.
-- **Wawo**, anak walrus bertopi rajut kuning dan bersyal belang. Penjaga lentera di Pulau Salju.
-- **Lila**, kakak pengukir es: rambut hitam pendek berponi, gaun musim dingin putih berbintik emas dengan tepi ungu tua, sarung tangan kuning.
-- **Nuri**, adik Lila yang suka meluncur: rambut keriting dikucir dua, jaket jingga, sepatu bot hijau. Keduanya anak desa biasa, bukan putri dan tanpa sihir. Ketuk tokoh di Pulau Salju untuk mendengar perkenalannya.
+- **Cimi**, kucing oranye berkacamata penemu dan tas perkakas. Pemandu dan tokoh utama.
+- **Wawo**, walrus bertopi rajut kuning dan bersyal belang. Penjaga lentera di Pulau Salju.
+- **Lila**, kakak penyuka buah di Pulau Hutan: rambut hitam pendek berponi, gaun musim dingin putih berbintik emas dengan tepi ungu tua, sarung tangan kuning.
+- **Nuri**, adik Lila di Pulau Salju yang suka meluncur: rambut putih keriting dikucir dua, jaket jingga, sepatu bot hijau. Keduanya anak desa biasa, bukan putri dan tanpa sihir. Ketuk Wawo atau Nuri untuk mendengar perkenalan mereka.
 - **Tito**, mobil kayu kecil buatan Cimi. Menuruti perintah panah.
 
 ## Pulau Hutan (versi 1)
@@ -31,8 +30,8 @@ Kamera miring dari atas, pulau dapat diputar dengan satu jari. Tiga tempat bersi
 Gambar 3D muncul (kucing). Anak menyeret batu bersuku kata ke celah jembatan: KU + CING. Batu berbunyi saat disentuh. Setelah benar, Cimi menyeberang dan kata Inggrisnya diucapkan ("cat").
 - T1: 2 suku kata terbuka, 2 batu. T2: 3-4 batu dengan pengecoh. T3: suku kata tertutup dan ng/ny. T4: 3 suku kata.
 
-### 2. Pesta Buah Bobo
-Bobo meminta sejumlah buah; anak memetik dan menaruhnya di keranjang. Tiap buah dihitung dengan suara.
+### 2. Pesta Buah Lila
+Lila meminta sejumlah buah; anak memetik dan menaruhnya di keranjang. Tiap buah dihitung dengan suara.
 - T1: hitung 1-10. T2: hitung 11-20. T3: penjumlahan sampai 10 dengan benda. T4: pengurangan sampai 10. T5: jumlah sampai 20.
 
 ### 3. Tito Si Penurut
@@ -51,7 +50,7 @@ Benda terkurung di bongkahan es. Anak mendengar kata Inggris, lalu mengetuk bend
 - T1: 3 bongkah, arti Indonesia ikut diucapkan. T2: kata lebih banyak. T3: 4 bongkah, hanya bahasa Inggris. T4: semua kata.
 
 ### Hadiah: Sanggar Warna
-Tiap 3 soal selesai, anak mendapat satu benda 3D polos untuk diwarnai: pilih warna, ketuk bagian. Hasilnya dipajang di pulau. Tanpa penilaian.
+Tiap 3 soal selesai, anak mendapat satu benda 3D polos untuk diwarnai: pilih warna, ketuk bagian. Hasilnya dipajang di pulau. Tanpa penilaian. Bila ditinggalkan sebelum selesai, hadiah ditawarkan lagi setelah 3 soal berikutnya; permainan selalu tetap bisa dibuka.
 
 ## Kesulitan otomatis
 3 benar pada percobaan pertama berturut-turut: naik. 2 soal berturut-turut butuh bantuan: turun. Lihat `src/inti/tingkat.ts`. Anak tidak melihat angka tingkat.
@@ -77,7 +76,7 @@ Satu tahap = satu sesi Claude Code.
 1. **Dunia**: pulau, kamera, Cimi, pindah adegan, suara, simpanan. Selesai bila tempat bisa dimasuki dan ditinggalkan di dua ukuran layar.
 2. **Tito Si Penurut**, sekaligus pola permainan (`Permainan`: `mulai`, `akhiri`).
 3. **Jembatan Suku Kata**, dengan 40 kata.
-4. **Pesta Buah Bobo**.
+4. **Pesta Buah Lila**.
 5. **Sanggar Warna, sesi 30 menit, ruang orang tua, rekaman**.
 6. **Uji di HP asli**: iPhone dan Android, mode pesawat, 30 menit terus-menerus. Amati anak bermain tanpa dibantu; catat bagian yang membuatnya berhenti.
 

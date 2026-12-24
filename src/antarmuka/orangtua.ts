@@ -7,7 +7,7 @@ import { KELOMPOK, UCAPAN } from '../inti/ucapan';
 import { el, tombol } from './el';
 import { IKON } from './ikon';
 
-const JUDUL: Record<NamaPermainan, string> = { jembatan: 'Jembatan Suku Kata', buah: 'Pesta Buah Bobo', tito: 'Tito Si Penurut', lentera: 'Lentera Pola', es: 'Es Kejutan' };
+const JUDUL: Record<NamaPermainan, string> = { jembatan: 'Jembatan Suku Kata', buah: 'Pesta Buah Lila', tito: 'Tito Si Penurut', lentera: 'Lentera Pola', es: 'Es Kejutan' };
 const ISI_TINGKAT: Record<NamaPermainan, string[]> = {
   jembatan: ['2 suku kata terbuka', 'Dengan batu pengecoh', 'Suku kata tertutup, ng, ny', '3 suku kata'],
   buah: ['Menghitung 1-10', 'Menghitung 11-20', 'Penjumlahan sampai 10', 'Pengurangan sampai 10', 'Jumlah sampai 20'],

@@ -3,7 +3,7 @@ import { el, tombol } from '../../antarmuka/el';
 import { IKON } from '../../antarmuka/ikon';
 import { Adegan } from '../../dunia/adegan';
 import { jala, type Bagian } from '../../dunia/bentuk';
-import { Nuri, Lila, Wawo } from '../../dunia/tokoh';
+import { Nuri, Wawo } from '../../dunia/tokoh';
 import { efek, ucap } from '../../inti/suara';
 import { pujian, type PembuatPermainan } from '../jenis';
 import { buatSoal, type Lentera, type SoalLentera } from './soal';
@@ -34,13 +34,11 @@ export const buat: PembuatPermainan = (k) => {
     ...cemara(-3.6, -4, 1.5), ...cemara(3.8, -4.5, 1.7), ...cemara(-5.6, -6, 1.8), ...cemara(5.8, -6.5, 1.6),
   ]));
   const wawo = new Wawo();
-  wawo.grup.position.set(0, 0, 0.8);
+  wawo.grup.position.set(-0.9, 0, 0.8);
   wawo.grup.scale.setScalar(1.15);
-  const [lila, nuri] = [new Lila(), new Nuri()];
-  lila.grup.position.set(-1.95, 0, 0.5);
-  nuri.grup.position.set(1.95, 0, 0.5);
-  nuri.grup.scale.setScalar(0.92);
-  const warga = [wawo, lila, nuri];
+  const nuri = new Nuri();
+  nuri.grup.position.set(1.2, 0, 0.8);
+  const warga = [wawo, nuri];
   a.scene.add(...warga.map((w) => w.grup));
 
   const baki = el('div', { kelas: 'pilihan-lentera' });

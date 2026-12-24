@@ -131,7 +131,7 @@ async function alur(bagian, nama, width, height) {
   await hal.waitForTimeout(600);
   const l1 = await buah();
   await foto('buah');
-  await hal.click('[aria-label="Berikan kepada Bobo"]');
+  await hal.click('[aria-label="Berikan kepada Lila"]');
   await berubah(l1);
   await pulang();
   await hal.click('.tempat.tito');
@@ -171,7 +171,7 @@ async function alur(bagian, nama, width, height) {
   await hal.waitForTimeout(600);
   const l2 = await buah();
   await foto('buah5');
-  await hal.click('[aria-label="Berikan kepada Bobo"]');
+  await hal.click('[aria-label="Berikan kepada Lila"]');
   await berubah(l2);
   await pulang();
   await atur({ tingkat: { tito: t(4) } });
@@ -199,12 +199,12 @@ async function alur(bagian, nama, width, height) {
   await hal.waitForTimeout(700);
   const disapa = new Set();
   // Di atas 53% layar ada papan tempat, jadi hanya bagian tengah yang diketuk.
-  for (let y = height * 0.44; y < height * 0.64 && disapa.size < 3; y += 12) for (const x of y < height * 0.53 ? [0.5] : [0.43, 0.5, 0.57]) {
+  for (let y = height * 0.44; y < height * 0.64 && disapa.size < 2; y += 12) for (const x of y < height * 0.53 ? [0.5] : [0.43, 0.5, 0.57]) {
     await hal.mouse.click(width * x, y);
     const s = await hal.getAttribute('#lapisan', 'data-sapa');
     if (s) disapa.add(s);
   }
-  pastikan(disapa.size === 3, `tokoh yang menjawab ketukan hanya: ${[...disapa]}`);
+  pastikan(disapa.size === 2, `tokoh yang menjawab ketukan hanya: ${[...disapa]}`);
   await hal.waitForTimeout(250);
   await foto('salju');
   await hal.click('.tempat.lentera');
@@ -248,6 +248,15 @@ async function alur(bagian, nama, width, height) {
   await hal.waitForTimeout(600); // goyangan selesai
   await lentera();
   await hal.waitForSelector('.palet'); // soal ketiga: hadiah
+  await pulang();
+  // Hadiah yang ditinggalkan tidak boleh menutup permainan.
+  await hal.click('.tempat.es');
+  await hal.waitForSelector('.kartu-soal');
+  await hal.waitForTimeout(600);
+  await berubah(await es());
+  await pulang();
+  await hal.click('.tempat.lentera');
+  await hal.waitForSelector('.lampu');
   await pulang();
   await hal.click('.tujuan.hutan');
   await hal.waitForSelector('.tempat.jembatan');
