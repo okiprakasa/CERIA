@@ -25,7 +25,7 @@ const bebas = (s: Papan, x: number, y: number) =>
   x >= 0 && y >= 0 && x < s.ukuran && y < s.ukuran && !s.rintangan.some((r) => r.x === x && r.y === y);
 const tiba = (s: Papan, l: Letak) => l.x === s.tujuan.x && l.y === s.tujuan.y;
 
-function gerak(l: Letak, k: Kartu): Letak {
+export function gerak(l: Letak, k: Kartu): Letak {
   if (k === 'kiri') return { ...l, arah: (l.arah + 3) % 4 };
   if (k === 'kanan') return { ...l, arah: (l.arah + 1) % 4 };
   return { ...l, x: l.x + DX[l.arah], y: l.y + DY[l.arah] };

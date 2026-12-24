@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-export type Bentuk = 'bola' | 'kotak' | 'tabung' | 'cakram' | 'kerucut' | 'cawan' | 'kubah' | 'donat' | 'lengkung' | 'batu' | 'bintang' | 'sabit';
+export type Bentuk = 'bola' | 'kotak' | 'tabung' | 'cakram' | 'kerucut' | 'cawan' | 'kubah' | 'donat' | 'lengkung' | 'batu' | 'bintang' | 'sabit' | 'papan' | 'limas' | 'tonjol';
 /** [bentuk, warna, x, y, z, lebar, tinggi, tebal, putar x, putar y, putar z (derajat)] */
 export type Bagian = [Bentuk, string, number, number, number, number, number, number, number?, number?, number?];
 
@@ -39,6 +39,9 @@ const PEMBUAT: Record<Exclude<Bentuk, 'kotak'>, () => THREE.BufferGeometry> = {
   lengkung: () => new THREE.TorusGeometry(0.4, 0.1, 8, 14, Math.PI),
   batu: () => new THREE.IcosahedronGeometry(0.5, 1),
   bintang, sabit,
+  papan: () => new THREE.BoxGeometry(1, 1, 1),
+  limas: () => new THREE.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4),
+  tonjol: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 10, 1),
 };
 
 const D = Math.PI / 180;

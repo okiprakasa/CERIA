@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bayangan, jala, type Bagian } from './bentuk';
+import { bayangan, jala, type Bagian, type Bentuk } from './bentuk';
 
 const H = '#2b2b38';
 const O = '#ff9a3c';
@@ -91,6 +91,33 @@ export class Tito extends Tokoh {
     this.kunci.rotation.z += dt * (jalan ? 7 : 0.8);
     this.badan.position.y = this.sikap === 'senang' ? Math.abs(Math.sin(this.t * 8)) * 0.3 : Math.sin(this.t * (jalan ? 24 : 3)) * 0.012;
     this.badan.rotation.z = this.sikap === 'senang' ? Math.sin(this.t * 8) * 0.12 : 0;
+  }
+}
+
+/** Baut, robot kecil buatan Cimi di Pulau Penemu: badan bulat, wajah layar, puncak kepala yang membedakan tiap robot. */
+export class Baut extends Tokoh {
+  private kepala: THREE.Mesh;
+  private tangan: THREE.Mesh[];
+  private roda: THREE.Mesh;
+  constructor(warna = '#35b8a6', puncak: Bentuk = 'bola', hias = '#ffd23f') {
+    super();
+    const [P, A] = ['#fff6e6', '#8b98ab'];
+    this.grup.add(bayangan(0, 0, 1));
+    this.engsel([['bola', warna, 0, 0.62, 0, 0.82, 0.78, 0.74], ['bola', P, 0, 0.62, 0.2, 0.5, 0.48, 0.42], ['bintang', hias, 0, 0.62, 0.42, 0.24, 0.24, 0.08], ['tabung', A, 0, 0.96, 0, 0.3, 0.12, 0.3]], 0, 0, 0);
+    this.kepala = this.engsel([['kotak', warna, 0, 0.32, 0, 0.96, 0.62, 0.72], ['kotak', '#26324d', 0, 0.32, 0.33, 0.76, 0.44, 0.12],
+      ...dua((s) => ['bola', '#8ff3ff', s * 0.18, 0.36, 0.4, 0.15, 0.2, 0.06]), ['lengkung', '#8ff3ff', 0, 0.24, 0.4, 0.2, 0.14, 0.2, 0, 0, 180],
+      ...dua((s) => ['tabung', A, s * 0.52, 0.32, 0, 0.26, 0.12, 0.26, 0, 0, 90]), ['tonjol', A, 0, 0.7, 0, 0.07, 0.2, 0.07], [puncak, hias, 0, 0.92, 0, 0.34, 0.34, 0.24]], 0, 0.98, 0);
+    this.tangan = [1, -1].map((s) => this.engsel([['tonjol', A, 0, -0.14, 0, 0.12, 0.3, 0.12], ['bola', warna, 0, -0.32, 0, 0.24, 0.22, 0.24]], s * 0.42, 0.78, 0.04));
+    this.roda = this.engsel([['tabung', '#3b4a6b', 0, 0, 0, 0.36, 0.42, 0.36, 0, 0, 90], ['kotak', hias, 0, 0, 0, 0.44, 0.1, 0.24]], 0, 0.18, 0);
+  }
+  perbarui(dt: number) {
+    this.t += dt;
+    const { t, sikap } = this;
+    const senang = sikap === 'senang';
+    if (sikap === 'jalan') this.roda.rotation.x += dt * 9;
+    this.badan.position.y = senang ? Math.abs(Math.sin(t * 7)) * 0.28 : Math.sin(t * 2.6) * 0.015;
+    this.kepala.rotation.z = Math.sin(t * (senang ? 7 : 1.1)) * (senang ? 0.12 : 0.05);
+    this.tangan.forEach((k, i) => { k.rotation.z = (i ? -1 : 1) * (senang ? 2.4 + Math.sin(t * 11) * 0.3 : 0.35 + Math.sin(t * 1.7) * 0.06); });
   }
 }
 

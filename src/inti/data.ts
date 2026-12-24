@@ -2,9 +2,9 @@ import { awal, type Tingkat } from './tingkat';
 import { sesiBaru, type Sesi } from './sesi';
 
 export const VERSI = 1;
-export const PERMAINAN = ['jembatan', 'buah', 'tito', 'lentera', 'es'] as const;
+export const PERMAINAN = ['jembatan', 'buah', 'tito', 'lentera', 'es', 'istana', 'robot', 'gerbang', 'detektif'] as const;
 export type NamaPermainan = (typeof PERMAINAN)[number];
-export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 4, buah: 5, tito: 5, lentera: 4, es: 4 };
+export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 4, buah: 5, tito: 5, lentera: 4, es: 4, istana: 4, robot: 6, gerbang: 5, detektif: 5 };
 export const PILIHAN_LAMA = [15, 20, 30, 45];
 
 export interface Karya { benda: string; warna: string[] }
@@ -16,6 +16,8 @@ export interface Data {
   menujuHadiah: number;
   hadiahKe: number;
   karya: Karya[];
+  /** Bagian Istana Balok yang sudah selesai, terus bertambah dari satu istana ke istana berikutnya. */
+  istana: number;
   sesi: Sesi;
   setelan: { lama: number; suara: boolean; musik: boolean };
 }
@@ -30,6 +32,7 @@ export const dataAwal = (): Data => ({
   menujuHadiah: 0,
   hadiahKe: 0,
   karya: [],
+  istana: 0,
   sesi: sesiBaru(30),
   setelan: { lama: 30, suara: true, musik: true },
 });
@@ -63,6 +66,7 @@ export function rapikan(mentah: unknown): Data {
     menujuHadiah: bulat(d.menujuHadiah, 0, 3, 0),
     hadiahKe: bulat(d.hadiahKe, 0, 1e6, 0),
     karya: karya.slice(-60),
+    istana: bulat(d.istana, 0, 1e6, 0),
     sesi: typeof sesi.tanggal === 'string'
       ? { tanggal: sesi.tanggal, terpakai: bulat(sesi.terpakai, 0, 86400, 0), batas: bulat(sesi.batas, 60, 86400, lama * 60) }
       : sesiBaru(lama),

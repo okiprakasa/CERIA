@@ -10,6 +10,8 @@ export interface Konteks {
   petunjuk(...kunci: string[]): Promise<void>;
   /** Dipanggil setelah satu soal selesai. `false` berarti aplikasi akan berpindah adegan. */
   selesai(benarLangsung: boolean): boolean;
+  /** Hanya untuk Istana Balok: bagian yang sudah selesai. */
+  istana: { ke(): number; maju(): void };
   /** Hanya untuk Sanggar Warna. */
   hadiah: { benda: string; simpan(k: Karya): void };
 }

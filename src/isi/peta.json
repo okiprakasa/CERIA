@@ -34,6 +34,34 @@
       "x": 2.3,
       "z": 0.6,
       "pulau": "salju"
+    },
+    {
+      "id": "istana",
+      "label": "Istana",
+      "x": 0,
+      "z": -2.7,
+      "pulau": "salju"
+    },
+    {
+      "id": "robot",
+      "label": "Robot",
+      "x": -2.6,
+      "z": 0.7,
+      "pulau": "penemu"
+    },
+    {
+      "id": "gerbang",
+      "label": "Gerbang",
+      "x": 0,
+      "z": -2.7,
+      "pulau": "penemu"
+    },
+    {
+      "id": "detektif",
+      "label": "Detektif",
+      "x": 2.6,
+      "z": 0.7,
+      "pulau": "penemu"
     }
   ],
   "hadiah": [
