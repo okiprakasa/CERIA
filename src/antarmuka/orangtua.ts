@@ -18,7 +18,9 @@ const ISI_TINGKAT: Record<NamaPermainan, string[]> = {
 
 type AcaraPasang = Event & { prompt(): Promise<unknown> };
 let acaraPasang: AcaraPasang | null = null;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); acaraPasang = e as AcaraPasang; });
+let saatPasangBerubah: (() => void) | null = null;
+const aturPasang = (e: AcaraPasang | null) => { acaraPasang = e; saatPasangBerubah?.(); };
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); aturPasang(e as AcaraPasang); });
 
 export const terpasang = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 export const iphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -92,6 +94,7 @@ export function ruangOrangTua(): Promise<void> {
 
     async function tutup() {
       tertutup = true;
+      saatPasangBerubah = null;
       await batalRekam();
       hentikanUcapan();
       l.remove();
@@ -222,8 +225,24 @@ export function ruangOrangTua(): Promise<void> {
         tombol('teks', 'Pulihkan', undefined, () => berkas.click(), 'Pulihkan')), berkas, hapus);
     }
 
-    const pasang = () => (terpasang() || !acaraPasang ? null : bagian('Pasang aplikasi',
-      tombol('teks utama', 'Pasang CERIA', undefined, () => { void acaraPasang?.prompt(); acaraPasang = null; }, 'Pasang di HP ini')));
+    /** Tombol bila peramban mengizinkan, atau langkah manual. Isinya menyusul bila izin datang belakangan. */
+    function pasang() {
+      if (terpasang()) return null;
+      const isi = el('div', {});
+      const tulis = () => {
+        if (acaraPasang) {
+          isi.replaceChildren(tombol('teks utama', 'Pasang CERIA', undefined, () => { const e = acaraPasang; aturPasang(null); void e?.prompt(); }, 'Pasang di HP ini'));
+          return;
+        }
+        const langkah = iphone()
+          ? ['Buka CERIA di Safari.', 'Ketuk tombol Bagikan.', 'Pilih "Tambah ke Layar Utama".']
+          : ['Buka CERIA di Chrome.', 'Ketuk menu titik tiga di kanan atas.', 'Pilih "Tambahkan ke layar utama" atau "Instal aplikasi".'];
+        isi.replaceChildren(el('ol', {}, ...langkah.map((t) => el('li', {}, t))), el('p', { kelas: 'redup' }, 'Bila CERIA sudah terpasang, buka dari ikonnya di layar utama.'));
+      };
+      saatPasangBerubah = tulis;
+      tulis();
+      return bagian('Pasang aplikasi', isi);
+    }
 
     function gambar() {
       l.replaceChildren(el('header', {}, el('h2', {}, 'Ruang orang tua'), tombol('bulat', 'Tutup dan kembali bermain', IKON.cek, () => void tutup())),

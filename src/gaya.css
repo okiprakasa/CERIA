@@ -47,7 +47,8 @@ button:disabled { opacity: .45; }
 .baki { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 12px calc(var(--bawah) + 26px); min-height: 27vh; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px; background: #fff3d6; border-radius: 34px 34px 0 0; }
 .batu { min-width: 98px; height: 78px; padding: 0 16px; border-radius: 24px 28px 22px 30px; background: linear-gradient(#dbe2ec, #b9c4d3); box-shadow: 0 6px 0 #8f9cb0; font-weight: 800; font-size: 32px; letter-spacing: .02em; touch-action: none; transition: transform .25s; }
 .batu.diseret { transition: none; z-index: 2; position: relative; }
-.batu:disabled { opacity: 0; }
+/* Batu terpasang tak terlihat dan tidak boleh menghalangi sentuhan ke batu lain. */
+#lapisan .batu:disabled { opacity: 0; pointer-events: none; transition: none; }
 
 /* Pesta buah */
 .kartu-soal { position: absolute; top: calc(var(--atas) + 84px); left: 50%; translate: -50%; width: max-content; max-width: calc(100vw - 24px); padding: 8px 18px 12px; border-radius: 26px; background: var(--kertas); box-shadow: var(--bayang); display: grid; justify-items: center; gap: 6px; }

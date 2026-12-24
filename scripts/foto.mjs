@@ -256,6 +256,11 @@ async function alur(bagian, nama, width, height) {
   await hal.click('.lembar form button');
   await hal.waitForSelector('.lembar.penuh');
   await foto('orangtua');
+  // Bagian pemasangan selalu ada: langkah manual, lalu tombol bila peramban mengizinkan.
+  await hal.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = async () => { window.dipasang = true; }; dispatchEvent(e); });
+  await hal.click('text="Pasang di HP ini"');
+  pastikan(await hal.evaluate(() => window.dipasang === true), 'tombol pasang tidak memanggil peramban');
+  await hal.waitForSelector('text=Tambahkan ke layar utama');
   catatan('rekam');
   const rekam = hal.locator('.rekaman li').first();
   await rekam.getByText('Rekam', { exact: true }).click();
