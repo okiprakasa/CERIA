@@ -4,7 +4,7 @@ import type { Karya, NamaPermainan } from '../inti/data';
 import { Adegan } from './adegan';
 import { adaBenda, bendaBerwarna } from './benda';
 import { bayangan, jala, type Bagian } from './bentuk';
-import { Bobo, Cimi, Nuri, Lila, Tito, Wawo, type Tokoh } from './tokoh';
+import { Nuri, Cimi, Lila, Wawo, Tito, type Tokoh } from './tokoh';
 
 export type NamaPulau = 'hutan' | 'salju';
 export const TEMPAT = peta.tempat as { id: NamaPermainan; label: string; x: number; z: number; pulau: NamaPulau }[];
@@ -108,22 +108,20 @@ export class Pulau extends Adegan {
 
     this.tanah.add(jala(ALAM[nama]()));
 
-    const warga = nama === 'hutan' ? [new Bobo(), new Tito()] : [new Wawo(), new Lila(), new Nuri()];
+    const warga = nama === 'hutan' ? [new Lila(), new Tito()] : [new Wawo(), new Nuri()];
     if (nama === 'hutan') {
-      const [bobo, tito] = warga;
-      bobo.grup.position.set(-0.35, 0.02, -2.3);
-      bobo.grup.scale.setScalar(0.62);
+      const [lila, tito] = warga;
+      lila.grup.position.set(-0.35, 0.02, -2.3);
+      lila.grup.scale.setScalar(0.72);
       tito.grup.position.set(2.3, 0.08, 1.37);
       tito.grup.rotation.y = 0.5;
       tito.grup.scale.setScalar(0.72);
     } else {
       warga[0].grup.position.set(0, 0.02, -0.9);
       warga[0].grup.scale.setScalar(0.8);
-      warga[1].grup.position.set(-0.75, 0, 2.5);
-      warga[1].grup.scale.setScalar(0.72);
-      warga[2].grup.position.set(0.75, 0, 2.5);
-      warga[2].grup.scale.setScalar(0.66);
-      this.penyapa.push(...(['wawo', 'lila', 'nuri'] as const).map((n, i) => ({ tokoh: warga[i], kunci: `${n}.halo` })));
+      warga[1].grup.position.set(0.75, 0, 2.5);
+      warga[1].grup.scale.setScalar(0.66);
+      this.penyapa.push(...(['wawo', 'nuri'] as const).map((n, i) => ({ tokoh: warga[i], kunci: `${n}.halo` })));
     }
     this.cimi.grup.position.set(0, 0, 1.2);
     this.tanah.add(...warga.map((w) => w.grup), this.cimi.grup);

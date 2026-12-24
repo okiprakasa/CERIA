@@ -3,7 +3,7 @@ import { el, tombol } from '../../antarmuka/el';
 import { IKON } from '../../antarmuka/ikon';
 import { Adegan, halus } from '../../dunia/adegan';
 import { bahan, bayangan, gabung, jala, type Bagian } from '../../dunia/bentuk';
-import { Bobo } from '../../dunia/tokoh';
+import { Lila } from '../../dunia/tokoh';
 import { efek, ucap } from '../../inti/suara';
 import { pujian, type PembuatPermainan } from '../jenis';
 import { buatSoal, type Buah, type SoalBuah } from './soal';
@@ -25,21 +25,21 @@ export const buat: PembuatPermainan = (k) => {
     ['kotak', '#ff9cc0', 0.2, 0.02, 1.7, 5.6, 0.05, 2.4], ['kotak', '#ffffff', 0.2, 0.035, 1.7, 5.6, 0.05, 0.3],
   ]), bayangan(0, -0.7, 5.6, 0.01));
 
-  const bobo = new Bobo();
-  bobo.grup.position.set(-1.6, 0.05, 1.3);
-  bobo.grup.rotation.y = 0.35;
-  bobo.grup.scale.setScalar(0.95);
-  a.tiapBingkai.push((dt) => bobo.perbarui(dt));
+  const lila = new Lila();
+  lila.grup.position.set(-1.6, 0.05, 1.3);
+  lila.grup.rotation.y = 0.35;
+  lila.grup.scale.setScalar(1.1);
+  a.tiapBingkai.push((dt) => lila.perbarui(dt));
   const keranjang = jala([['cawan', '#c08a52', 0, 0.4, 0, 2.1, 0.8, 1.9], ['donat', '#a06a36', 0, 0.8, 0, 2.2, 2, 1.3, 90], ['tabung', '#8a5a34', 0, 0.74, 0, 1.75, 0.08, 1.6]]);
   keranjang.position.copy(KERANJANG);
   const tumpukan = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.3, 1.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   tumpukan.position.copy(KERANJANG).setY(1.3);
-  a.scene.add(bobo.grup, keranjang, tumpukan, bayangan(KERANJANG.x, KERANJANG.z, 2.4, 0.07));
+  a.scene.add(lila.grup, keranjang, tumpukan, bayangan(KERANJANG.x, KERANJANG.z, 2.4, 0.07));
 
   const kartu = el('div', { kelas: 'kartu-soal' });
   const hitungan = el('div', { kelas: 'hitungan' }, '0');
   const kembali = tombol('bulat', 'Kembalikan satu buah', IKON.balik, () => kembalikan());
-  const siap = tombol('bulat besar hijau', 'Berikan kepada Bobo', IKON.cek, () => { void periksa(); });
+  const siap = tombol('bulat besar hijau', 'Berikan kepada Lila', IKON.cek, () => { void periksa(); });
   k.lapisan.append(kartu, hitungan, el('div', { kelas: 'bawah' }, kembali, siap));
   a.saatTata = () => {
     const p = a.keLayar(KERANJANG.clone().setY(0.3).setZ(KERANJANG.z + 1));
@@ -112,7 +112,7 @@ export const buat: PembuatPermainan = (k) => {
     keliru = 0;
     sibuk = false;
     k.lapisan.classList.remove('terkunci');
-    bobo.sikap = 'diam';
+    lila.sikap = 'diam';
     k.lapisan.dataset.soal = String(soal.jawab);
     tulisKartu();
     segarkan();
@@ -178,7 +178,7 @@ export const buat: PembuatPermainan = (k) => {
     sibuk = true;
     k.lapisan.classList.add('terkunci');
     siap.disabled = kembali.disabled = true;
-    bobo.sikap = 'senang';
+    lila.sikap = 'senang';
     efek('benar');
     a.rayakan(new THREE.Vector3(0, 2.6, 2));
     const { jenis, a: x, b: y, jawab } = soal;
