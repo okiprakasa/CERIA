@@ -1,9 +1,20 @@
 // Memainkan aplikasi hasil build di ukuran iPhone dan Android: setiap permainan, hadiah, tidur, dan ruang orang tua.
-// Tiap bagian memakai peramban bersih dan berjalan bersamaan (paling banyak 3). Pilih bagian: node scripts/foto.mjs malam
+// Tiap bagian memakai peramban bersih dan berjalan bersamaan (paling banyak 3). Pilih bagian dan ukuran: node scripts/foto.mjs salju malam android
 // Tangkapan layar masuk ke hasil/. Gagal bila ada galat halaman, alur macet, atau anggaran gambar terlampaui.
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+
+const BAGIAN = ['awal', 'tinggi', 'salju', 'istana', 'penemu', 'logika', 'malam'];
+const UKURAN = [['iphone', 390, 844], ['android', 360, 720]];
+const pilihan = process.argv.slice(2);
+const asing = pilihan.filter((p) => !BAGIAN.includes(p) && !UKURAN.some(([n]) => n === p));
+if (asing.length) {
+  console.error(`Tidak dikenal: ${asing.join(', ')}. Bagian: ${BAGIAN.join(', ')}. Ukuran: ${UKURAN.map(([n]) => n).join(', ')}.`);
+  process.exit(1);
+}
+/** Yang disebut saja; semuanya bila tidak ada yang disebut. */
+const saring = (daftar, nama) => { const p = daftar.filter((d) => pilihan.includes(nama(d))); return p.length ? p : daftar; };
 
 mkdirSync('hasil', { recursive: true });
 const server = await preview({ preview: { port: 4173 } });
@@ -15,6 +26,7 @@ const browser = await chromium.launch({
 const galat = [];
 const BATAS = 55_000;
 const tahap = {};
+const gambar = [];
 const pastikan = (ya, pesan) => { if (!ya) throw new Error(pesan); };
 
 async function alur(bagian, nama, width, height) {
@@ -27,7 +39,7 @@ async function alur(bagian, nama, width, height) {
     catatan(n);
     const [panggil, segitiga] = (await hal.getAttribute('#dunia', 'data-gambar')).split('/').map(Number);
     if (panggil > 60 || segitiga > 60_000) galat.push(`${nama} ${n}: ${panggil} draw call, ${segitiga} segitiga melewati anggaran`);
-    console.log(`${nama} ${n}: ${panggil} draw call, ${segitiga} segitiga`);
+    gambar.push({ n: `${nama}-${n}`, panggil, segitiga });
     await hal.screenshot({ path: `hasil/${nama}-${n}.png` });
   };
   const soal = () => hal.getAttribute('#lapisan', 'data-soal');
@@ -456,12 +468,16 @@ async function alur(bagian, nama, width, height) {
   await hal.close();
 }
 
-const antre = ['awal', 'tinggi', 'salju', 'istana', 'penemu', 'logika', 'malam'].filter((b) => !process.argv[2] || b === process.argv[2])
-  .flatMap((b) => [[b, 'iphone', 390, 844], [b, 'android', 360, 720]]);
+const antre = saring(BAGIAN, (b) => b).flatMap((b) => saring(UKURAN, ([n]) => n).map((u) => [b, ...u]));
 await Promise.all(Array.from({ length: 3 }, async () => {
   for (let u; (u = antre.shift());) await Promise.race([alur(...u), new Promise((_, x) => setTimeout(x, BATAS, new Error(`melewati ${BATAS / 1000} detik, tahap terakhir: ${tahap[u.join()]}`)))]).catch((e) => galat.push(`${u[1]} ${u[0]}: ${e.message}`));
 }));
 await browser.close();
 await server.close();
+if (gambar.length) {
+  const berat = (k) => gambar.reduce((a, b) => (b[k] > a[k] ? b : a));
+  const [p, s] = [berat('panggil'), berat('segitiga')];
+  console.log(`${gambar.length} gambar. Terberat: ${p.panggil} draw call (${p.n}), ${s.segitiga} segitiga (${s.n})`);
+}
 console.log(galat.length ? galat.join('\n') : 'Tanpa galat. Gambar di hasil/');
 process.exit(galat.length ? 1 : 0);
