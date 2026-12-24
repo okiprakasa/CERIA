@@ -4,7 +4,7 @@ import { ajakanPasang, iphone, kunciOrangTua, ruangOrangTua, terpasang } from '.
 import { el, tombol } from './antarmuka/el';
 import { IKON } from './antarmuka/ikon';
 import type { Panggung } from './dunia/panggung';
-import { Pulau, TEMPAT, type NamaPulau } from './dunia/pulau';
+import { Pulau, PULAU, TEMPAT, type NamaPulau } from './dunia/pulau';
 import { TINGKAT_MAKS, type NamaPermainan } from './inti/data';
 import { fase, segarkan } from './inti/sesi';
 import * as S from './inti/simpanan';
@@ -18,10 +18,16 @@ const MUAT: Record<NamaPermainan | 'sanggar', () => Promise<{ buat: PembuatPerma
   tito: () => import('./permainan/tito'),
   lentera: () => import('./permainan/lentera'),
   es: () => import('./permainan/es'),
+  istana: () => import('./permainan/istana'),
+  robot: () => import('./permainan/robot'),
+  gerbang: () => import('./permainan/gerbang'),
+  detektif: () => import('./permainan/detektif'),
   sanggar: () => import('./permainan/sanggar'),
 };
 const PER_HADIAH = 3;
-const NAMA_PULAU: Record<NamaPulau, string> = { hutan: 'Pulau Hutan', salju: 'Pulau Salju' };
+const NAMA_PULAU: Record<NamaPulau, string> = { hutan: 'Pulau Hutan', salju: 'Pulau Salju', penemu: 'Pulau Penemu' };
+/** Tuan rumah memperkenalkan diri pada kunjungan pertama. */
+const SAPAAN: Partial<Record<NamaPulau, string>> = { salju: 'wawo.halo', penemu: 'baut.halo' };
 
 /** Alur aplikasi: judul, pulau, permainan, hadiah, tidur. Hanya di sini adegan berpindah. */
 export class Aplikasi {
@@ -35,7 +41,7 @@ export class Aplikasi {
   private pindah = false;
   private senjaDisebut = false;
   private pulauKini: NamaPulau = 'hutan';
-  private wawoMenyapa = false;
+  private dikunjungi = new Set<NamaPulau>();
 
   constructor(private panggung: Panggung, private saatJudul: (diJudul: boolean) => void) {
     document.body.append(this.lapisan, this.atas, this.tirai);
@@ -107,7 +113,7 @@ export class Aplikasi {
     this.bersih();
     this.layar = 'judul';
     this.saatJudul(true);
-    const p = new Pulau(S.data.karya);
+    const p = new Pulau(S.data);
     p.berputar = true;
     this.panggung.pasang(p);
     this.lapisan.append(el('h1', {}, 'CERIA'), tombol('mulai', 'Main', IKON.main, () => {
@@ -123,7 +129,7 @@ export class Aplikasi {
     this.layar = 'pulau';
     this.panggung.fase = fase(S.data.sesi);
     if (this.panggung.fase === 'malam') { this.malam(); return; }
-    const p = new Pulau(S.data.karya, this.pulauKini);
+    const p = new Pulau(S.data, this.pulauKini);
     this.panggung.pasang(p);
     const papan = TEMPAT.filter((t) => t.pulau === p.nama).map((t) => {
       const b = tombol(`tempat ${t.id}`, t.label, undefined, () => {
@@ -136,25 +142,27 @@ export class Aplikasi {
       this.lapisan.append(b);
       return { b, id: t.id };
     });
-    const ke: NamaPulau = p.nama === 'hutan' ? 'salju' : 'hutan';
-    const berlayar = tombol(`tujuan ${ke}`, `Ke ${NAMA_PULAU[ke]}`, undefined, () => {
+    const berlayar = PULAU.filter((n) => n !== p.nama).map((ke) => ({ ke, b: tombol(`tujuan ${ke}`, `Ke ${NAMA_PULAU[ke]}`, undefined, () => {
       if (this.pindah) return;
       efek('jalan');
       void this.ganti(() => {
         this.pulauKini = ke;
         this.pulau();
         if (this.layar !== 'pulau') return;
-        const sapa = ke === 'salju' && !this.wawoMenyapa;
-        this.wawoMenyapa ||= sapa;
-        void this.petunjuk(`pulau.${ke}`, ...(sapa ? ['wawo.halo'] : []), 'pulau.pilih');
+        const sapaan = this.dikunjungi.has(ke) ? undefined : SAPAAN[ke];
+        this.dikunjungi.add(ke);
+        void this.petunjuk(`pulau.${ke}`, ...(sapaan ? [sapaan] : []), 'pulau.pilih');
       });
-    }, el('b', {}, NAMA_PULAU[ke]));
-    this.lapisan.append(berlayar);
+    }, el('b', {}, NAMA_PULAU[ke])) }));
+    this.lapisan.append(...berlayar.map(({ b }) => b));
     p.tiapBingkai.push(() => {
-      const j = p.keLayar(p.tujuan.position.clone().setY(1.9));
-      berlayar.style.transform = `translate(${j.x}px, ${j.y}px) translate(-50%, -100%)`;
+      for (const [i, { b }] of berlayar.entries()) {
+        const j = p.keLayar(p.tujuan[i].grup.position.clone().setY(1.9));
+        const x = Math.min(p.lebarLayar - 84, Math.max(84, j.x));
+        b.style.transform = `translate(${x}px, ${j.y}px) translate(-50%, -100%)`;
+      }
       for (const { b, id } of papan) {
-        const l = p.keLayar(p.posisi(id, id === 'buah' ? 3 : 1.9));
+        const l = p.keLayar(p.posisi(id, id === 'buah' ? 3 : id === 'istana' || id === 'gerbang' ? 2.5 : 1.9));
         const x = Math.min(p.lebarLayar - 52, Math.max(52, l.x));
         b.style.transform = `translate(${x}px, ${l.y}px) translate(-50%, -100%)`;
       }
@@ -168,7 +176,8 @@ export class Aplikasi {
         void p.goyang(o);
         return;
       }
-      if (p.kena(x, y, [p.tujuan])) { berlayar.click(); return; }
+      const jauh = p.tujuan.findIndex(({ grup }) => p.kena(x, y, [grup]));
+      if (jauh >= 0) { berlayar[jauh].b.click(); return; }
       const s = p.penyapa.find(({ tokoh }) => p.kena(x, y, [tokoh.grup]));
       if (s) {
         efek('ketuk');
@@ -202,6 +211,7 @@ export class Aplikasi {
         tingkat: () => (nama === 'sanggar' ? 1 : S.data.tingkat[nama].nilai),
         petunjuk: this.petunjuk,
         selesai: (langsung) => (nama === 'sanggar' ? false : this.soalSelesai(nama, langsung)),
+        istana: { ke: () => S.data.istana, maju: () => { S.data.istana++; void S.simpan(); } },
         hadiah: {
           benda: peta.hadiah[S.data.hadiahKe % peta.hadiah.length],
           simpan: (k) => {
@@ -242,7 +252,7 @@ export class Aplikasi {
     this.layar = 'malam';
     this.panggung.fase = 'malam';
     void S.simpan();
-    const p = new Pulau(S.data.karya, this.pulauKini);
+    const p = new Pulau(S.data, this.pulauKini);
     p.cimi.sikap = 'tidur';
     p.cimi.grup.scale.setScalar(1.5);
     this.panggung.pasang(p);

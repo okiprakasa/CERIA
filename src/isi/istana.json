@@ -1,0 +1,48 @@
+{
+  "tema": [
+    {"putih": "#fbf7ff", "muda": "#a9dcf5", "biru": "#3f7fe0", "ungu": "#b794f0", "toska": "#3dbcae", "kuning": "#ffcf3f"},
+    {"putih": "#fff6e6", "muda": "#ffd0b8", "biru": "#ee6f5b", "ungu": "#f2a03d", "toska": "#5bb8c9", "kuning": "#ffe27a"},
+    {"putih": "#f6fbef", "muda": "#c3ecc0", "biru": "#2f9c6a", "ungu": "#ff9cc0", "toska": "#e0a45e", "kuning": "#ffcf3f"}
+  ],
+  "bagian": [
+    {"nama": "lantai", "balok": [
+      ["balok", "putih", -5, 0, -5, 2, 4, 1], ["balok", "putih", 3, 0, -5, 2, 4, 1],
+      ["balok", "muda", -3, 0, -5, 3, 2, 1], ["balok", "muda", 0, 0, -5, 3, 2, 1],
+      ["balok", "muda", -3, 0, -3, 3, 2, 1], ["balok", "muda", 0, 0, -3, 3, 2, 1],
+      ["balok", "putih", -5, 0, -1, 4, 2, 1], ["balok", "toska", -1, 0, -1, 2, 2, 1], ["balok", "putih", 1, 0, -1, 4, 2, 1]]},
+    {"nama": "gerbang", "balok": [
+      ["pintu", "putih", -1, 1, -1, 2, 2, 3], ["balok", "putih", -3, 1, -1, 2, 2, 2], ["balok", "putih", 1, 1, -1, 2, 2, 2],
+      ["atap", "biru", -3, 3, -1, 2, 2, 2], ["atap", "biru", 1, 3, -1, 2, 2, 2],
+      ["balok", "muda", -1, 4, -1, 2, 2, 1], ["atap", "biru", -1, 5, -1, 2, 2, 2]]},
+    {"nama": "dinding", "balok": [
+      ["balok", "putih", -2, 1, -5, 4, 2, 2], ["balok", "putih", -2, 1, -3, 4, 2, 2],
+      ["balok", "putih", -4, 1, -5, 2, 4, 2], ["balok", "putih", 2, 1, -5, 2, 4, 2],
+      ["balok", "muda", -5, 1, -5, 1, 4, 2], ["balok", "muda", 4, 1, -5, 1, 4, 2],
+      ["balok", "biru", -5, 3, -5, 3, 2, 1], ["balok", "biru", 2, 3, -5, 3, 2, 1]]},
+    {"nama": "menara depan", "balok": [
+      ["tabung", "muda", -5, 1, -1, 2, 2, 3], ["tabung", "muda", 3, 1, -1, 2, 2, 3],
+      ["tabung", "putih", -5, 4, -1, 2, 2, 2], ["tabung", "putih", 3, 4, -1, 2, 2, 2],
+      ["kerucut", "biru", -5, 6, -1, 2, 2, 2], ["kerucut", "biru", 3, 6, -1, 2, 2, 2],
+      ["bintang", "kuning", -5, 8, -1, 2, 2, 2], ["bintang", "kuning", 3, 8, -1, 2, 2, 2]]},
+    {"nama": "menara utama", "balok": [
+      ["balok", "putih", -2, 3, -5, 2, 4, 2], ["balok", "putih", 0, 3, -5, 2, 4, 2],
+      ["balok", "biru", -2, 5, -5, 4, 4, 1], ["jendela", "putih", -1, 6, -4, 2, 2, 2],
+      ["tabung", "muda", -2, 6, -5, 1, 1, 1], ["tabung", "muda", 1, 6, -5, 1, 1, 1],
+      ["tabung", "muda", -2, 6, -2, 1, 1, 1], ["tabung", "muda", 1, 6, -2, 1, 1, 1]]},
+    {"nama": "puncak", "balok": [
+      ["kerucut", "biru", -2, 7, -5, 1, 1, 2], ["kerucut", "biru", 1, 7, -5, 1, 1, 2],
+      ["kerucut", "biru", -2, 7, -2, 1, 1, 2], ["kerucut", "biru", 1, 7, -2, 1, 1, 2],
+      ["balok", "putih", -1, 8, -4, 2, 2, 2], ["balok", "muda", -1, 10, -4, 2, 2, 1],
+      ["atap", "biru", -1, 11, -4, 2, 2, 3], ["bintang", "kuning", -1, 14, -4, 2, 2, 2]]},
+    {"nama": "menara belakang", "balok": [
+      ["tabung", "putih", -5, 4, -5, 2, 2, 3], ["tabung", "putih", 3, 4, -5, 2, 2, 3],
+      ["kerucut", "biru", -5, 7, -5, 2, 2, 2], ["kerucut", "biru", 3, 7, -5, 2, 2, 2],
+      ["bintang", "kuning", -5, 9, -5, 2, 2, 2], ["bintang", "kuning", 3, 9, -5, 2, 2, 2],
+      ["atap", "ungu", -5, 3, -3, 3, 2, 2], ["atap", "ungu", 2, 3, -3, 3, 2, 2]]},
+    {"nama": "taman", "balok": [
+      ["balok", "toska", -1, 0, 1, 2, 2, 1], ["balok", "toska", -1, 0, 3, 2, 2, 1], ["balok", "toska", -1, 0, 5, 2, 2, 1],
+      ["pohon", "muda", -8, 0, 1, 2, 2, 3], ["pohon", "muda", 6, 0, 1, 2, 2, 3],
+      ["bunga", "ungu", -7, 0, 6, 1, 1, 1], ["bunga", "ungu", 6, 0, 6, 1, 1, 1],
+      ["lentera", "kuning", -3, 0, 6, 1, 1, 3], ["lentera", "kuning", 2, 0, 6, 1, 1, 3]]}
+  ]
+}

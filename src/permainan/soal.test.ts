@@ -5,6 +5,10 @@ import { buatSoal as jembatan } from './jembatan/soal';
 import { buatSoal as buah, TEMPAT_BUAH } from './buah/soal';
 import { buatSoal as es } from './es/soal';
 import { buatSoal as lentera, PANJANG_MAKS } from './lentera/soal';
+import { BAGIAN, berdiri, bertabrakan, buatSoal as istana, kunci, menopang, siap, TEMA } from './istana/soal';
+import { buatSoal as robot, jalankan as jalankanRobot, terpendek as dasarRobot } from './robot/soal';
+import { buatSoal as gerbang, menyala, saran } from './gerbang/soal';
+import { buatSoal as detektif, cocok, penyelesaian } from './detektif/soal';
 import { buatSoal as tito, jalankan, terpendek, type SoalTito } from './tito/soal';
 
 const ulangi = (n: number, f: (benih: number) => void) => { for (let i = 0; i < n; i++) f(i); };
@@ -89,5 +93,77 @@ test('es: kata berbeda, yang diminta ada di pilihan, kosakata sesuai tingkat', (
     for (const k of s.minta) expect(s.pilihan).toContain(k);
     for (const k of s.pilihan) { expect(k.tingkat).toBeLessThanOrEqual(t); expect(['bola', 'buku']).not.toContain(k.kata); }
     expect(s.denganArti).toBe(t <= 2);
+  }
+}));
+
+test('istana: balok tidak bertabrakan, selalu ditopang, dan urutannya bisa dipasang', () => {
+  const semua = BAGIAN.flat();
+  semua.forEach((b, i) => {
+    expect(semua.slice(0, i).filter((c) => bertabrakan(b, c))).toEqual([]);
+    expect(b.y === 0 || semua.slice(0, i).some((c) => menopang(c, b))).toBe(true);
+    for (const t of TEMA) expect(t[b.warna]).toMatch(/^#[0-9a-f]{6}$/);
+  });
+  for (const target of BAGIAN) {
+    const pasang = new Set<number>();
+    target.forEach((_, i) => { expect(siap(target, i, pasang)).toBe(true); pasang.add(i); });
+  }
+  expect(berdiri(0).balok).toEqual([]);
+  expect(berdiri(BAGIAN.length)).toEqual({ balok: semua, tema: 0 });
+  expect(berdiri(BAGIAN.length + 1)).toEqual({ balok: BAGIAN[0], tema: 1 });
+});
+test('istana: baki cukup untuk semua balok, pengecoh sesuai tingkat', () => ulangi(60, (i) => {
+  for (const t of [1, 2, 3, 4]) {
+    const s = istana(i, t, acakBenih(i));
+    for (const m of s.baki) expect(s.target.filter((b) => kunci(b) === m.kunci)).toHaveLength(m.jumlah);
+    expect(s.baki.reduce((n, m) => n + m.jumlah, 0)).toBe(s.target.length);
+    expect(s.baki.filter((m) => !m.jumlah)).toHaveLength([0, 2, 2, 3][t - 1]);
+    expect(s.baki.length).toBeLessThanOrEqual(8);
+  }
+}));
+
+test('robot: contoh menyelesaikan soal, isi awal tidak, dan resep memang dibutuhkan', () => ulangi(150, (i) => {
+  for (const t of [1, 2, 3, 4, 5, 6]) {
+    const s = robot(t, acakBenih(i));
+    expect(jalankanRobot(s, s.contoh).sampai).toBe(true);
+    expect(jalankanRobot(s, s.isi).sampai).toBe(false);
+    for (const k of ['utama', 'resep'] as const) {
+      expect(s.contoh[k].length).toBeLessThanOrEqual(s.isi[k].length);
+      expect(s.isi[k].length).toBeLessThanOrEqual(t === 1 ? 10 : 4);
+      expect(s.contoh[k].every((c) => s.kartu.includes(c))).toBe(true);
+    }
+    if (t > 1) expect(dasarRobot(s, s.isi.utama.length)).toBeNull();
+    if (t === 6) expect(jalankanRobot({ ...s, ungu: [] }, s.contoh).sampai).toBe(false);
+  }
+}));
+test('robot: menabrak menunjuk kartu di kotak yang benar, resep tidak memanggil dirinya', () => {
+  const s = { ukuran: 3, mulai: { x: 0, y: 2, arah: 0 }, lampu: [{ x: 0, y: 0 }], rintangan: [], ungu: [] };
+  expect(jalankanRobot(s, { utama: ['resep', 'nyala'], resep: ['maju', 'maju'] }).sampai).toBe(true);
+  expect(jalankanRobot(s, { utama: ['ulang', 'resep'], resep: ['maju'] })).toMatchObject({ sampai: false, salah: { kotak: 'resep', kartu: 0 } });
+  expect(jalankanRobot(s, { utama: ['resep'], resep: ['resep', 'maju'] }).langkah).toHaveLength(2);
+});
+
+test('gerbang: ada jawaban, tetapi bukan semua nyala atau semua mati; saran selalu menuju jawaban', () => ulangi(200, (i) => {
+  for (const t of [1, 2, 3, 4, 5]) {
+    const s = gerbang(t, acakBenih(i));
+    const n = s.sakelar.length;
+    expect(s.jawab.length).toBeGreaterThan(0);
+    for (const v of [true, false]) expect(menyala(s, Array(n).fill(v))).toBe(false);
+    const kini: boolean[] = Array(n).fill(false);
+    for (let j = 0; j < n && !menyala(s, kini); j++) { const k = saran(s, kini); kini[k] = !kini[k]; }
+    expect(menyala(s, kini)).toBe(true);
+    expect(gerbang(t, acakBenih(i), s.jawab[0]).jawab[0]).not.toEqual(s.jawab[0]);
+  }
+}));
+test('gerbang: rangkaian di setiap tingkat cukup beragam', () => {
+  for (const t of [1, 2, 3, 4, 5]) expect(new Set(Array.from({ length: 400 }, (_, i) => JSON.stringify(gerbang(t, acakBenih(i)).gerbang))).size).toBeGreaterThanOrEqual(10);
+});
+
+test('detektif: tepat satu susunan cocok dan setiap petunjuk dibutuhkan', () => ulangi(60, (i) => {
+  for (const t of [1, 2, 3, 4, 5]) {
+    const s = detektif(t, acakBenih(i));
+    expect(penyelesaian(s.robot, s.petunjuk)).toEqual([s.jawab]);
+    expect(s.petunjuk.every((p) => cocok(p, s.jawab))).toBe(true);
+    for (const p of s.petunjuk) expect(penyelesaian(s.robot, s.petunjuk.filter((q) => q !== p)).length).toBeGreaterThan(1);
+    expect(s.petunjuk.length).toBeLessThanOrEqual(6);
   }
 }));
