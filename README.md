@@ -1,7 +1,7 @@
 # CERIA
 **C**erdas, **E**ksploratif, **R**iang, **I**majinatif, **A**syik. Game 3D belajar untuk anak, dipasang sebagai PWA di Android dan iPhone. Tanpa akun, tanpa iklan, data hanya tersimpan di HP.
 
-Versi 1: Pulau Hutan dengan tiga permainan (Jembatan Suku Kata, Pesta Buah Lila, Tito Si Penurut), Pulau Salju dengan tiga permainan (Lentera Pola, Es Kejutan, Istana Balok), Pulau Penemu untuk 7-9 tahun dengan tiga permainan (Program Baut, Gerbang Lampu, Detektif Robot), Sanggar Warna, sesi 60 menit, dan ruang orang tua. Tahap 1-5 selesai; tahap 6 (uji di HP asli) belum. Rancangan ada di [docs/RANCANGAN.md](docs/RANCANGAN.md).
+Versi 1: Pulau Hutan dengan tiga permainan (Jembatan Suku Kata, Pesta Buah Lila, Tito Si Penurut), Pulau Salju dengan tiga permainan (Lentera Pola, Es Kejutan, Istana Balok), Pulau Penemu untuk 7-9 tahun dengan tiga permainan (Program Baut, Gerbang Lampu, Detektif Robot), Pulau Laut dengan tiga permainan (Tulis di Pasir, Botol Pesan, Timbangan Mutiara), Sanggar Warna, sesi 60 menit, dan ruang orang tua. Tahap 1-5 selesai; tahap 6 (uji di HP asli) belum. Rancangan ada di [docs/RANCANGAN.md](docs/RANCANGAN.md).
 
 ```
 npm install

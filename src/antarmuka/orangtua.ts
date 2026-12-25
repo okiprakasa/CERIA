@@ -7,7 +7,7 @@ import { KELOMPOK, UCAPAN } from '../inti/ucapan';
 import { el, tombol } from './el';
 import { IKON } from './ikon';
 
-const JUDUL: Record<NamaPermainan, string> = { jembatan: 'Jembatan Suku Kata', buah: 'Pesta Buah Lila', tito: 'Tito Si Penurut', lentera: 'Lentera Pola', es: 'Es Kejutan', istana: 'Istana Balok', robot: 'Program Baut', gerbang: 'Gerbang Lampu', detektif: 'Detektif Robot' };
+const JUDUL: Record<NamaPermainan, string> = { jembatan: 'Jembatan Suku Kata', buah: 'Pesta Buah Lila', tito: 'Tito Si Penurut', lentera: 'Lentera Pola', es: 'Es Kejutan', istana: 'Istana Balok', robot: 'Program Baut', gerbang: 'Gerbang Lampu', detektif: 'Detektif Robot', pasir: 'Tulis di Pasir', botol: 'Botol Pesan', timbang: 'Timbangan Mutiara' };
 const ISI_TINGKAT: Record<NamaPermainan, string[]> = {
   jembatan: ['2 suku kata terbuka', 'Dengan batu pengecoh', 'Suku kata tertutup, ng, ny', '3 suku kata'],
   buah: ['Menghitung 1-10', 'Menghitung 11-20', 'Penjumlahan sampai 10', 'Pengurangan sampai 10', 'Jumlah sampai 20'],
@@ -18,6 +18,9 @@ const ISI_TINGKAT: Record<NamaPermainan, string[]> = {
   robot: ['Urutan panjang', 'Resep (fungsi)', 'Resep dipakai berkali-kali', 'Mengulang resep', 'Memperbaiki program', 'Percabangan (jika)'],
   gerbang: ['DAN, ATAU, dan BUKAN', 'Lebih banyak BUKAN', 'Empat sakelar', 'Empat sakelar, dua lampu', 'Gerbang BEDA'],
   detektif: ['3 robot', '4 robot', '4 robot tanpa petunjuk pasti', '5 robot', '5 robot tanpa petunjuk pasti'],
+  pasir: ['Huruf dan angka yang mudah', 'Huruf dan angka yang lebih sulit', 'Suku kata', 'Kata pendek'],
+  botol: ['Benda dan warna', 'Benda, warna, dan ukuran', 'Jumlah, benda, dan warna', 'Benda dan hiasannya'],
+  timbang: ['Menyamakan jumlah sampai 6', 'Menambah atau mengambil sampai 10', 'Mencari pelengkap sampai 10', 'Pelengkap sampai 10 dengan angka', 'Pelengkap sampai 20 dengan angka'],
 };
 
 type AcaraPasang = Event & { prompt(): Promise<unknown> };

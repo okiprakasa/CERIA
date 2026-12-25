@@ -6,7 +6,7 @@
 | Pemain | Anak perempuan 5-7 tahun, sudah bisa membaca suku kata. Pulau Penemu untuk 7-9 tahun |
 | Perangkat | HP Android dan iPhone |
 | Bentuk | Pulau petualangan 3D |
-| Materi | Membaca, berhitung, bahasa Inggris, logika, dasar pemrograman |
+| Materi | Membaca, menulis, berhitung, bahasa Inggris, logika, dasar pemrograman |
 | Kesukaan | Menggambar, mewarnai, putri es, mobil bertokoh, kucing pahlawan, anak penemu |
 | Suara | Suara perangkat, dapat diganti rekaman orang tua |
 | Sesi | 60 menit |
@@ -21,11 +21,12 @@ Kesukaannya diambil sebagai rasa, bukan ditiru tokohnya: penemu cilik, hewan pen
 - **Wawo**, walrus bertopi rajut kuning dan bersyal belang. Penjaga lentera di Pulau Salju.
 - **Lila**, kakak penyuka buah di Pulau Hutan: rambut hitam pendek berponi, gaun musim dingin putih berbintik emas dengan tepi ungu tua, sarung tangan kuning.
 - **Nuri**, adik Lila di Pulau Salju yang suka meluncur: rambut putih keriting dikucir dua, jaket jingga, sepatu bot hijau. Keduanya anak desa biasa, bukan putri dan tanpa sihir. Ketuk Wawo atau Nuri untuk mendengar perkenalan mereka.
+- **Gugu**, gurita kecil penjaga pantai di Pulau Laut: kulit koral, topi jerami berpita toska, dan kalung bintang laut.
 - **Tito**, mobil kayu kecil buatan Cimi. Menuruti perintah panah.
 - **Baut**, robot kecil buatan Cimi di Pulau Penemu: badan bulat, wajah layar, satu roda. Lima saudaranya berbeda warna dan bentuk puncak kepala.
 
 ## Pulau Hutan (versi 1)
-Kamera miring dari atas, pulau dapat diputar dengan satu jari. Tiga tempat bersinar pelan; ketuk untuk masuk. Pulau Salju dan Pulau Penemu terlihat jelas di kejauhan dan bisa didatangi; Laut masih samar dengan tanda awan.
+Kamera miring dari atas, pulau dapat diputar dengan satu jari. Tiga tempat bersinar pelan; ketuk untuk masuk. Tiga pulau lain selalu terlihat dan bisa didatangi: dua di kejauhan, satu di depan.
 
 ### 1. Jembatan Suku Kata
 Gambar 3D muncul (kucing). Anak menyeret batu bersuku kata ke celah jembatan: KU + CING. Batu berbunyi saat disentuh. Setelah benar, Cimi menyeberang dan kata Inggrisnya diucapkan ("cat").
@@ -70,6 +71,23 @@ Anak mengatur sakelar, menebak hasilnya, lalu menekan tombol daya. Sinyal naik b
 Anak menempatkan robot ke rumahnya menurut petunjuk bergambar yang juga bisa didengar. Selalu tepat satu susunan yang cocok dan setiap petunjuk dibutuhkan. Saat diperiksa, petunjuk yang belum cocok ditandai.
 - T1: 3 robot. T2: 4 robot. T3: 4 robot tanpa petunjuk pasti. T4: 5 robot. T5: 5 robot tanpa petunjuk pasti.
 
+## Pulau Laut
+Pantai cerah dengan laguna, palem, dan karang. Mengisi bekal masuk SD yang belum ada di pulau lain: menulis, membaca frasa, dan kesamaan jumlah.
+
+### 10. Tulis di Pasir (menulis)
+Anak menelusuri huruf di bingkai pasir dengan satu jari, mulai dari titik hijau berpanah. Titik putih memperlihatkan arahnya. Garis hanya maju mengikuti urutan goresan, jadi arah terbalik dan jalan pintas tidak dihitung; jari boleh diangkat lalu dilanjutkan. Setelah selesai, benda yang namanya berawalan atau memuat huruf itu muncul dari pasir; huruf yang jarang dipakai (misalnya q dan x) dan angka memunculkan kerang.
+- T1: bentuk satu goresan yang mudah. T2: beberapa goresan atau bentuk yang sulit (2 dan 8). T3: suku kata. T4: kata pendek bergambar.
+- Keluar alur baru dihitung butuh bantuan bila lebih sering daripada banyaknya goresan. Bentuk huruf ada di `src/isi/goresan.json`.
+
+### 11. Botol Pesan (membaca frasa)
+Pesan 2-3 kata dari dalam botol; anak membacanya, lalu mengetuk rakit yang cocok. Setiap pengecoh berbeda tepat satu kata, jadi semua kata perlu dibaca. Bila keliru, pilihan itu disebutkan dan kata yang membedakannya bersinar. Ketuk kertas untuk mendengar pesannya; mulai T2 ini dihitung bantuan. Satu soal berisi dua pesan.
+- T1: benda dan warna, hanya kata yang paling mudah. T2: semua kata, ditambah ukuran. T3: jumlah, benda, dan warna. T4: benda dan hiasannya ("bebek bertopi hijau").
+
+### 12. Timbangan Mutiara (kesamaan jumlah)
+Kedua piring harus sama banyak. Timbangannya miring sesuai selisihnya.
+- T1: menambah satu per satu sampai 6. T2: menambah atau mengambil sampai 10. T3: memilih kantong pelengkap sampai 10, mutiaranya terlihat. T4: sama, tetapi hanya angka. T5: pelengkap sampai 20.
+- T1-T2 selesai setelah seimbang sejenak, jadi mengetuk terus-menerus akan kelewatan.
+
 ### Hadiah: Sanggar Warna
 Tiap 3 soal selesai, anak mendapat satu benda 3D polos untuk diwarnai: pilih warna, ketuk bagian. Hasilnya dipajang di pulau. Tanpa penilaian. Bila ditinggalkan sebelum selesai, hadiah ditawarkan lagi setelah 3 soal berikutnya; permainan selalu tetap bisa dibuka.
 
@@ -101,4 +119,4 @@ Satu tahap = satu sesi Claude Code.
 5. **Sanggar Warna, sesi 60 menit, ruang orang tua, rekaman**.
 6. **Uji di HP asli**: iPhone dan Android, mode pesawat, 30 menit terus-menerus. Amati anak bermain tanpa dibantu; catat bagian yang membuatnya berhenti.
 
-Pulau Salju dikerjakan lebih dulu atas permintaan pemilik (Desember 2026), begitu juga Istana Balok dan Pulau Penemu, jadi tahap 6 mencakup ketiga pulau.
+Pulau Salju dikerjakan lebih dulu atas permintaan pemilik (Desember 2026), begitu juga Istana Balok, Pulau Penemu, dan Pulau Laut, jadi tahap 6 mencakup keempat pulau.

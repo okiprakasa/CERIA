@@ -9,6 +9,11 @@ import { BAGIAN, berdiri, bertabrakan, buatSoal as istana, kunci, menopang, siap
 import { buatSoal as robot, jalankan as jalankanRobot, terpendek as dasarRobot } from './robot/soal';
 import { buatSoal as gerbang, menyala, saran } from './gerbang/soal';
 import { buatSoal as detektif, cocok, penyelesaian } from './detektif/soal';
+import isiUcapan from '../isi/ucapan.json';
+import { buatSoal as pasir, Jejak, tulis, type Titik } from './pasir/soal';
+import { beda, buatSoal as botol, jumlah } from './botol/soal';
+import { buatSoal as timbang, MAKS } from './timbang/soal';
+import { UCAPAN } from '../inti/ucapan';
 import { buatSoal as tito, jalankan, terpendek, type SoalTito } from './tito/soal';
 
 const ulangi = (n: number, f: (benih: number) => void) => { for (let i = 0; i < n; i++) f(i); };
@@ -167,3 +172,89 @@ test('detektif: tepat satu susunan cocok dan setiap petunjuk dibutuhkan', () => 
     expect(s.petunjuk.length).toBeLessThanOrEqual(6);
   }
 }));
+
+/** Jari yang mengikuti titik-titik dengan sedikit goyangan. */
+const gores = (titik: readonly Titik[], longgar: number, goyang = 0) => {
+  const j = new Jejak(titik, longgar);
+  const p = titik.map((t, i) => ({ x: t.x + Math.sin(i) * goyang, y: t.y + Math.cos(i) * goyang }));
+  j.mulai(p[0]);
+  let keluar = 0;
+  for (let i = 4; i < p.length + 4; i += 4) if (j.geser(p[i - 4], p[Math.min(i, p.length - 1)]) === 'keluar') keluar++;
+  return { selesai: j.selesai, keluar };
+};
+test('pasir: semua huruf dan angka bisa ditulis dengan jari yang kurang rapi', () => {
+  for (const t of [...'abcdefghijklmnopqrstuvwxyz0123456789']) {
+    expect(UCAPAN.has(/\d/.test(t) ? `angka.${t}` : `huruf.${t}`)).toBe(true);
+    for (const g of tulis(t).goresan) for (const longgar of [0.2, 0.45]) expect([t, gores(g, longgar, longgar * 0.5)]).toEqual([t, { selesai: true, keluar: 0 }]);
+  }
+});
+test('pasir: arah terbalik, lompatan, dan coretan asal tidak menyelesaikan goresan', () => {
+  for (const t of ['l', 'c', 'o', 's', 'z', '8', 'w']) {
+    const g = tulis(t).goresan[0];
+    const terbalik = new Jejak(g, 0.35);
+    // Lingkaran penuh berawal dan berakhir di titik yang sama, jadi hanya bentuk terbuka yang diperiksa terbalik.
+    if (!'o8'.includes(t)) expect(terbalik.mulai(g[g.length - 1])).toBe(false);
+    // Mengetuk ujungnya saja, atau berputar kecil di titik mulai, tidak cukup.
+    const lompat = new Jejak(g, 0.35);
+    lompat.mulai(g[0]);
+    lompat.geser(g[0], { x: g[0].x + 0.1, y: g[0].y });
+    lompat.mulai(g[g.length - 1]);
+    expect(lompat.selesai).toBe(false);
+  }
+  const l = tulis('l').goresan[0];
+  const j = new Jejak(l, 0.3);
+  expect(j.mulai({ x: 0, y: 1.8 })).toBe(true);
+  expect(j.geser({ x: 0, y: 1.8 }, { x: 1.5, y: 1.2 })).toBe('keluar');
+  expect(j.geser({ x: 1.5, y: 1.2 }, { x: 1.5, y: 0 })).toBe('luar');
+  expect(j.selesai).toBe(false);
+  // Mengangkat jari lalu melanjutkan dari tempat terakhir.
+  expect(j.mulai(l[j.di])).toBe(true);
+  expect(j.geser(l[j.di], { x: 0, y: 0 })).toBe('jalan');
+  expect(j.selesai).toBe(true);
+});
+test('pasir: jenis tulisan sesuai tingkat dan tidak langsung terulang', () => ulangi(200, (i) => {
+  for (const t of [1, 2, 3, 4]) {
+    const s = pasir(t, acakBenih(i), ['bola', 'l']);
+    expect(['bola', 'l']).not.toContain(s.tulisan);
+    if (t === 1) expect(s.goresan).toHaveLength(1);
+    if (t >= 3) expect(s.tulisan).toHaveLength(t === 3 ? 2 : 4);
+    if (t === 4) expect(s.gambar).toBe(s.tulisan);
+    if (s.gambar) expect(s.gambar).toContain(s.tulisan);
+    if (t >= 3) expect(s.gambar).toBeDefined();
+    expect(new Set(s.milik).size).toBe(s.tulisan.length);
+  }
+}));
+
+test('botol: pengecoh berbeda tepat satu sifat, setiap kata menentukan, semua kata punya suara', () => ulangi(300, (i) => {
+  for (const t of [1, 2, 3, 4]) {
+    const p = botol(t, acakBenih(i), 'ikan');
+    expect(p.kata).toHaveLength(t === 1 ? 2 : 3);
+    expect(p.pilihan).toHaveLength(p.kata.length + 1);
+    expect(p.pilihan[p.benar].benda).not.toBe('ikan');
+    for (const k of p.kata) { expect(UCAPAN.has(k.kunci)).toBe(true); expect(p.pilihan[p.benar][k.sifat]).toBe(k.teks); }
+    const salah = p.pilihan.map((_, j) => j).filter((j) => j !== p.benar);
+    expect(new Set(salah.map((j) => beda(p, j))).size).toBe(p.kata.length);
+    for (const j of salah) expect(p.kata.filter((k) => p.pilihan[j][k.sifat] !== k.teks)).toHaveLength(1);
+    for (const m of p.pilihan) expect(jumlah(m)).toBeGreaterThan(0);
+  }
+}));
+
+test('timbang: jawaban menyeimbangkan, kantong berbeda dan memuat jawaban', () => ulangi(400, (i) => {
+  for (const t of [1, 2, 3, 4, 5]) {
+    const s = timbang(t, acakBenih(i), 7);
+    expect(s.tujuan).not.toBe(7);
+    expect(s.awal + s.jawab).toBe(s.tujuan);
+    expect(s.jawab).not.toBe(0);
+    expect(s.tujuan).toBeLessThanOrEqual([6, 10, 10, 10, MAKS][t - 1]);
+    if (t === 5) expect(s.tujuan).toBeGreaterThan(10);
+    if (t !== 2) expect(s.jawab).toBeGreaterThan(0);
+    expect(new Set(s.kantong).size).toBe(t <= 2 ? 0 : 3);
+    if (t > 2) { expect(s.kantong).toContain(s.jawab); expect(s.kantong.every((n) => n >= 1 && n <= 10)).toBe(true); }
+  }
+}));
+
+test('setiap kunci ucapan yang disebut di kode memang ada', () => {
+  const kode = Object.values(import.meta.glob('../**/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>).join('\n');
+  const awalan = [...new Set(Object.keys(isiUcapan.petunjuk).map((k) => k.split('.')[0]))].join('|');
+  for (const [, k] of kode.matchAll(new RegExp(`'((?:${awalan})\\.[a-z0-9]+)'`, 'g'))) expect([k, UCAPAN.has(k)]).toEqual([k, true]);
+});

@@ -62,6 +62,27 @@
       "x": 2.6,
       "z": 0.7,
       "pulau": "penemu"
+    },
+    {
+      "id": "pasir",
+      "label": "Pasir",
+      "x": -2.6,
+      "z": 0.7,
+      "pulau": "laut"
+    },
+    {
+      "id": "botol",
+      "label": "Botol",
+      "x": 2.6,
+      "z": 0.7,
+      "pulau": "laut"
+    },
+    {
+      "id": "timbang",
+      "label": "Timbangan",
+      "x": 0,
+      "z": -2.7,
+      "pulau": "laut"
     }
   ],
   "hadiah": [
@@ -76,6 +97,8 @@
     "kepiting",
     "penyu",
     "kado",
-    "sepatu"
+    "sepatu",
+    "perahu",
+    "kerang"
   ]
 }

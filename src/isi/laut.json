@@ -1,0 +1,7 @@
+{
+  "benda": ["ikan", "penyu", "bebek", "kerang", "kepiting", "perahu"],
+  "warna": ["merah", "kuning", "biru", "hijau", "ungu"],
+  "mudah": {"benda": ["ikan", "bebek", "penyu"], "warna": ["merah", "biru", "hijau"]},
+  "ukuran": ["besar", "kecil"],
+  "hiasan": ["bertopi", "berpita"]
+}

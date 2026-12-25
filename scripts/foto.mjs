@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
-const BAGIAN = ['awal', 'tinggi', 'salju', 'istana', 'penemu', 'logika', 'malam'];
+const BAGIAN = ['awal', 'tinggi', 'salju', 'istana', 'penemu', 'logika', 'laut', 'pantai', 'malam'];
 const UKURAN = [['iphone', 390, 844], ['android', 360, 720]];
 const pilihan = process.argv.slice(2);
 const asing = pilihan.filter((p) => !BAGIAN.includes(p) && !UKURAN.some(([n]) => n === p));
@@ -404,6 +404,115 @@ async function alur(bagian, nama, width, height) {
   pastikan(await hal.locator('.tempat.detektif').count() === 1, 'pulang dari permainan tidak kembali ke Pulau Penemu');
   await hal.click('.tujuan.hutan');
   await hal.waitForSelector('.tempat.jembatan');
+  }
+  }
+
+  if (bagian === 'laut' || bagian === 'pantai') {
+  const t = (nilai) => ({ nilai, lancar: 0, bantuan: 0 });
+  const masuk = async (nama, tunggu) => { await hal.click(`.tempat.${nama}`); await hal.waitForSelector(tunggu); await hal.waitForTimeout(700); };
+  async function pasir(batas = 99) {
+    const lama = await soal();
+    for (const g of JSON.parse(lama)[1].slice(0, batas)) {
+      await hal.mouse.move(...g[0]);
+      await hal.mouse.down();
+      for (const p of g.slice(1)) await hal.mouse.move(...p);
+      await hal.mouse.up();
+    }
+    return lama;
+  }
+  const botol = async () => { const lama = await soal(); const [, x, y] = JSON.parse(lama); await hal.mouse.click(x, y); return lama; };
+  async function timbang() {
+    const lama = await soal();
+    const [, n, kantong] = JSON.parse(lama);
+    if (kantong) await hal.click(`.kantong[data-isi="${n}"]`);
+    else for (let i = 0; i < Math.abs(n); i++) await hal.click(`[aria-label="${n > 0 ? 'Tambah' : 'Ambil'} satu mutiara"]`);
+    return lama;
+  }
+  if (bagian === 'laut') {
+  await hal.click('.mulai');
+  await hal.click('.tujuan.laut');
+  await hal.waitForSelector('.tempat.pasir');
+  await hal.waitForTimeout(700);
+  for (let y = height * 0.56; y < height * 0.63 && !await hal.getAttribute('#lapisan', 'data-sapa'); y += 10) await hal.mouse.click(width * 0.57, y);
+  pastikan(await hal.getAttribute('#lapisan', 'data-sapa') === 'gugu.halo', 'Gugu tidak menjawab ketukan');
+  await foto('laut');
+  await masuk('pasir', '.papan-pasir .awal');
+  await foto('pasir1');
+  await berubah(await pasir());
+  await pulang();
+  await masuk('botol', '.pesan b');
+  await foto('botol1');
+  for (let i = 0; i < 2; i++) await berubah(await botol());
+  await pulang();
+  await masuk('timbang', '.kantong, .bulat.besar');
+  await foto('timbang1');
+  await timbang();
+  await hal.waitForSelector('.palet'); // soal ketiga: hadiah
+  await pulang();
+  pastikan(await hal.locator('.tempat.pasir').count() === 1, 'pulang dari permainan tidak kembali ke Pulau Laut');
+  await atur({ karya: ['mobil', 'bunga', 'kucing', 'payung', 'perahu', 'kereta', 'kerang', 'boneka'].map((benda) => ({ benda, warna: [] })) });
+  await hal.click('.tujuan.laut');
+  await hal.waitForSelector('.tempat.pasir');
+  await hal.waitForTimeout(700);
+  await foto('lautpenuh');
+  } else {
+  await atur({ menujuHadiah: 0, tingkat: { pasir: t(4), botol: t(4), timbang: t(5) } });
+  await hal.click('.tujuan.laut');
+  await masuk('pasir', '.papan-pasir .awal');
+  // Mencoret jauh dari alur tidak menghasilkan apa-apa.
+  const [x, y] = JSON.parse(await soal())[1][0][0];
+  await hal.mouse.move(x, y + 90); await hal.mouse.down(); await hal.mouse.move(x + 60, y + 95, { steps: 4 }); await hal.mouse.up();
+  pastikan(await hal.locator('.papan-pasir .jejak[points]:not([points=""])').count() === 0, 'coretan di luar alur ikut tergambar');
+  // Telapak yang menempel tidak menghalangi jari, dan titik hijau pindah ke tempat jari terangkat.
+  const cdp = await hal.context().newCDPSession(hal);
+  const sentuh = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const papan = await hal.locator('.papan-pasir').boundingBox();
+  const telapak = { x: papan.x + papan.width - 12, y: papan.y + papan.height - 12, id: 1 };
+  const [g] = JSON.parse(await soal())[1];
+  const separuh = g.slice(0, Math.ceil(g.length / 2)).map(([x, y]) => ({ x, y, id: 2 }));
+  const letak = () => hal.getAttribute('.papan-pasir .awal', 'transform');
+  const semula = await letak();
+  await sentuh('touchStart', telapak);
+  await sentuh('touchStart', telapak, separuh[0]);
+  for (const p of separuh) await sentuh('touchMove', telapak, p);
+  await sentuh('touchEnd', telapak);
+  await sentuh('touchEnd');
+  pastikan(await letak() !== semula, 'telapak menghalangi jari, atau titik hijau tidak pindah ke tempat terakhir');
+  const kata = await pasir(3);
+  await foto('pasir4');
+  pastikan(await soal() === kata, 'soal berganti sebelum kata selesai ditulis');
+  await pulang();
+  await masuk('pasir', '.papan-pasir .awal');
+  await berubah(await pasir());
+  await pulang();
+  await masuk('botol', '.pesan b');
+  await hal.click('.pesan');
+  await hal.waitForSelector('.pesan .dibaca');
+  const [, bx, by] = JSON.parse(await soal());
+  // Rakit di seberang jawaban pasti keliru; kata pembedanya bersinar.
+  for (let i = 0; i < 2; i++) await hal.mouse.click(width - bx, by);
+  pastikan(await hal.locator('.pesan .bersinar').count() === 1, 'kata pembeda tidak bersinar setelah keliru');
+  await foto('botol4');
+  for (let i = 0; i < 2; i++) await berubah(await botol());
+  await pulang();
+  await atur({ menujuHadiah: 0, tingkat: { botol: t(3), timbang: t(5) } });
+  await hal.click('.tujuan.laut');
+  await masuk('botol', '.pesan b');
+  await foto('botol3');
+  await pulang();
+  await masuk('timbang', '.kantong');
+  const n = JSON.parse(await soal())[1];
+  for (let i = 0; i < 2; i++) { await hal.locator(`.kantong:not([data-isi="${n}"])`).first().click(); await hal.waitForSelector('.terkunci'); await hal.waitForSelector('.terkunci', { state: 'detached' }); }
+  pastikan(await hal.locator(`.bersinar[data-isi="${n}"]`).count() === 1, 'kantong yang tepat tidak bersinar setelah dua kali keliru');
+  const l = await timbang();
+  await hal.waitForTimeout(1500);
+  await foto('timbang5');
+  await berubah(l);
+  await pulang();
+  await atur({ menujuHadiah: 0, tingkat: { timbang: t(3) } });
+  await hal.click('.tujuan.laut');
+  await masuk('timbang', '.kantong');
+  await foto('timbang3');
   }
   }
 
