@@ -9,7 +9,7 @@
 | Materi | Membaca, berhitung, bahasa Inggris, logika, dasar pemrograman |
 | Kesukaan | Menggambar, mewarnai, putri es, mobil bertokoh, kucing pahlawan, anak penemu |
 | Suara | Suara perangkat, dapat diganti rekaman orang tua |
-| Sesi | 30 menit |
+| Sesi | 60 menit |
 | Data | Hanya di HP, tanpa login |
 | Orang tua | Kunci orang tua |
 | Versi 1 | 1 pulau, 3 permainan |
@@ -76,8 +76,8 @@ Tiap 3 soal selesai, anak mendapat satu benda 3D polos untuk diwarnai: pilih war
 ## Kesulitan otomatis
 3 benar pada percobaan pertama berturut-turut: naik. 2 soal berturut-turut butuh bantuan: turun. Lihat `src/inti/tingkat.ts`. Anak tidak melihat angka tingkat.
 
-## Sesi 30 menit
-Menit ke-25: langit menjadi senja. Menit ke-30: soal berjalan diselesaikan dulu, lalu Cimi tidur dan layar menunjukkan malam. Main lagi hanya lewat kunci orang tua. Waktu berjalan hanya saat aplikasi terlihat.
+## Sesi 60 menit
+Menit ke-55: langit menjadi senja. Menit ke-60: soal berjalan diselesaikan dulu, lalu Cimi tidur dan layar menunjukkan malam. Main lagi hanya lewat kunci orang tua. Waktu berjalan hanya saat aplikasi terlihat.
 
 ## Ruang orang tua
 Kunci: tahan tombol 3 detik, lalu jawab perkalian dua angka dengan satu angka (acak). Tidak ada PIN yang bisa terlupa.
@@ -98,7 +98,7 @@ Satu tahap = satu sesi Claude Code.
 2. **Tito Si Penurut**, sekaligus pola permainan (`Permainan`: `mulai`, `akhiri`).
 3. **Jembatan Suku Kata**, dengan 40 kata.
 4. **Pesta Buah Lila**.
-5. **Sanggar Warna, sesi 30 menit, ruang orang tua, rekaman**.
+5. **Sanggar Warna, sesi 60 menit, ruang orang tua, rekaman**.
 6. **Uji di HP asli**: iPhone dan Android, mode pesawat, 30 menit terus-menerus. Amati anak bermain tanpa dibantu; catat bagian yang membuatnya berhenti.
 
 Pulau Salju dikerjakan lebih dulu atas permintaan pemilik (Desember 2026), begitu juga Istana Balok dan Pulau Penemu, jadi tahap 6 mencakup ketiga pulau.

@@ -52,7 +52,7 @@ async function alur(bagian, nama, width, height) {
         const g = b.result.transaction('data', 'readwrite').objectStore('data');
         const p = g.get('utama');
         p.onsuccess = () => {
-          const d = p.result ?? {};
+          const d = p.result ?? { versi: 2 };
           for (const [k, v] of Object.entries(u)) d[k] = Array.isArray(v) || typeof v !== 'object' ? v : { ...d[k], ...v };
           g.put(d, 'utama').onsuccess = () => { b.result.close(); ya(); };
         };

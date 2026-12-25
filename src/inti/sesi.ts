@@ -7,7 +7,11 @@ const SENJA = 5 * 60;
 export const hariIni = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export const sesiBaru = (menit: number, tanggal = hariIni()): Sesi => ({ tanggal, terpakai: 0, batas: menit * 60 });
+/** Hari dengan waktu bermain khusus, dalam menit. Hari lain mengikuti pilihan orang tua. */
+const HARI_KHUSUS: Record<string, number> = { '2026-12-25': 240 };
+export const jatah = (menit: number, tanggal: string) => HARI_KHUSUS[tanggal] ?? menit;
+
+export const sesiBaru = (menit: number, tanggal = hariIni()): Sesi => ({ tanggal, terpakai: 0, batas: jatah(menit, tanggal) * 60 });
 
 /** Hari baru berarti sesi baru; pada hari yang sama waktu yang sudah terpakai tetap dihitung. */
 export const segarkan = (s: Sesi, menit: number, tanggal = hariIni()): Sesi =>
