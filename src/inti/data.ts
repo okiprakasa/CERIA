@@ -1,11 +1,12 @@
 import { awal, type Tingkat } from './tingkat';
-import { sesiBaru, type Sesi } from './sesi';
+import { jatah, sesiBaru, type Sesi } from './sesi';
 
-export const VERSI = 1;
+/** Versi 2: lama bermain bawaan 60 menit. Simpanan versi 1 ikut dinaikkan sekali. */
+export const VERSI = 2;
 export const PERMAINAN = ['jembatan', 'buah', 'tito', 'lentera', 'es', 'istana', 'robot', 'gerbang', 'detektif'] as const;
 export type NamaPermainan = (typeof PERMAINAN)[number];
 export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 4, buah: 5, tito: 5, lentera: 4, es: 4, istana: 4, robot: 6, gerbang: 5, detektif: 5 };
-export const PILIHAN_LAMA = [15, 20, 30, 45];
+export const PILIHAN_LAMA = [15, 20, 30, 45, 60];
 
 export interface Karya { benda: string; warna: string[] }
 export interface Ringkasan { soal: number; langsung: number }
@@ -33,8 +34,8 @@ export const dataAwal = (): Data => ({
   hadiahKe: 0,
   karya: [],
   istana: 0,
-  sesi: sesiBaru(30),
-  setelan: { lama: 30, suara: true, musik: true },
+  sesi: sesiBaru(60),
+  setelan: { lama: 60, suara: true, musik: true },
 });
 
 type Objek = Record<string, unknown>;
@@ -48,7 +49,8 @@ export function rapikan(mentah: unknown): Data {
   const d = objek(mentah);
   const a = dataAwal();
   const [tingkat, ringkasan, sesi, setelan] = [objek(d.tingkat), objek(d.ringkasan), objek(d.sesi), objek(d.setelan)];
-  const lama = PILIHAN_LAMA.includes(setelan.lama as number) ? (setelan.lama as number) : a.setelan.lama;
+  const lawas = !(typeof d.versi === 'number' && d.versi >= 2);
+  const lama = !lawas && PILIHAN_LAMA.includes(setelan.lama as number) ? (setelan.lama as number) : a.setelan.lama;
   const karya = (Array.isArray(d.karya) ? d.karya : []).map(objek).flatMap((k): Karya[] =>
     typeof k.benda === 'string' && Array.isArray(k.warna) && k.warna.every((w) => typeof w === 'string' && /^#[0-9a-f]{6}$/i.test(w))
       ? [{ benda: k.benda, warna: k.warna as string[] }] : []);
@@ -68,7 +70,10 @@ export function rapikan(mentah: unknown): Data {
     karya: karya.slice(-60),
     istana: bulat(d.istana, 0, 1e6, 0),
     sesi: typeof sesi.tanggal === 'string'
-      ? { tanggal: sesi.tanggal, terpakai: bulat(sesi.terpakai, 0, 86400, 0), batas: bulat(sesi.batas, 60, 86400, lama * 60) }
+      ? {
+        tanggal: sesi.tanggal, terpakai: bulat(sesi.terpakai, 0, 86400, 0),
+        batas: Math.max(lawas ? jatah(lama, sesi.tanggal) * 60 : 0, bulat(sesi.batas, 60, 86400, jatah(lama, sesi.tanggal) * 60)),
+      }
       : sesiBaru(lama),
     setelan: { lama, suara: benar(setelan.suara, true), musik: benar(setelan.musik, true) },
   };
