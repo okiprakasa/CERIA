@@ -4,7 +4,7 @@ import warna from '../isi/warna.json';
 
 export interface Ucapan { teks: string; bahasa: 'id' | 'en' }
 export const KELOMPOK: Record<string, string> = {
-  petunjuk: 'Petunjuk', suku: 'Suku kata', kata: 'Kata', inggris: 'Bahasa Inggris', angka: 'Angka', warna: 'Warna',
+  petunjuk: 'Petunjuk', suku: 'Suku kata', kata: 'Kata', inggris: 'Bahasa Inggris', angka: 'Angka', huruf: 'Huruf', warna: 'Warna',
 };
 
 /** Semua ucapan di aplikasi. Kuncinya juga dipakai untuk rekaman orang tua. */
@@ -18,4 +18,5 @@ for (const k of kata) {
   daftar(`inggris.${k.kata}`, 'inggris', k.inggris, 'en');
 }
 isi.angka.forEach((t, i) => daftar(`angka.${i}`, 'angka', t));
+for (const [h, t] of Object.entries(isi.huruf)) daftar(`huruf.${h}`, 'huruf', t);
 for (const w of warna) daftar(`warna.${w.nama}`, 'warna', w.nama);

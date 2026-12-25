@@ -6,10 +6,10 @@ import { berdiri, TEMA } from '../permainan/istana/soal';
 import { alasIstana, bagianBalok } from './balok';
 import { adaBenda, bendaBerwarna } from './benda';
 import { bayangan, jala, type Bagian } from './bentuk';
-import { Baut, Nuri, Cimi, Lila, Wawo, Tito, type Tokoh } from './tokoh';
+import { Baut, Nuri, Cimi, Gugu, Lila, Wawo, Tito, type Tokoh } from './tokoh';
 
-export type NamaPulau = 'hutan' | 'salju' | 'penemu';
-export const PULAU: readonly NamaPulau[] = ['hutan', 'salju', 'penemu'];
+export type NamaPulau = 'hutan' | 'salju' | 'penemu' | 'laut';
+export const PULAU: readonly NamaPulau[] = ['hutan', 'salju', 'penemu', 'laut'];
 export const TEMPAT = peta.tempat as { id: NamaPermainan; label: string; x: number; z: number; pulau: NamaPulau }[];
 /** Tempat pajangan karya di tepi depan pulau. */
 const PAJANGAN = [[-1.5, 3.4], [1.5, 3.4], [0, 3.75], [-2.9, 2.7], [2.9, 2.7], [-3.8, 1.9], [3.8, 1.9], [0, 2.7]];
@@ -32,6 +32,16 @@ const roda = (x: number, z: number, s: number, w: string): Bagian[] => [
   ...[0, 45, 90, 135].map((p): Bagian => ['papan', w, x, 0.35 * s, z, 1.25 * s, 0.2 * s, 0.2, 0, 0, p])];
 const kincir = (x: number, z: number, w: string): Bagian[] => [
   ['kerucut', '#fff6e6', x, 0.9, z, 0.6, 1.9, 0.6], ...[45, 135].map((p): Bagian => ['papan', w, x, 1.65, z + 0.2, 1.5, 0.2, 0.06, 0, 0, p]), ['bola', '#ffffff', x, 1.65, z + 0.26, 0.24, 0.24, 0.16]];
+
+const palem = (x: number, z: number, s: number, miring = 8): Bagian[] => {
+  const [px, py] = [x + Math.sin(miring * 0.01745) * -1.9 * s, 1.85 * s];
+  return [['tabung', '#b98752', (x + px) / 2, py / 2, z, 0.2 * s, 1.95 * s, 0.2 * s, 0, 0, miring],
+    ...[0, 60, 120, 180, 240, 300].map((p): Bagian => ['bola', p % 120 ? '#3fae5a' : '#58c26b', px + Math.cos(p * 0.01745) * 0.5 * s, py - 0.02 * s, z + Math.sin(p * 0.01745) * 0.5 * s, 1.15 * s, 0.14 * s, 0.4 * s, 0, -p, -20]),
+    ['bola', '#7a4a28', px + 0.12 * s, py - 0.16 * s, z + 0.14 * s, 0.24 * s, 0.24 * s, 0.24 * s], ['bola', '#7a4a28', px - 0.14 * s, py - 0.18 * s, z + 0.08 * s, 0.22 * s, 0.22 * s, 0.22 * s]];
+};
+const karang = (x: number, z: number, s: number, w: string): Bagian[] => [
+  ['tonjol', w, x, 0.3 * s, z, 0.2 * s, 0.7 * s, 0.2 * s], ['tonjol', w, x + 0.22 * s, 0.4 * s, z, 0.16 * s, 0.62 * s, 0.16 * s, 0, 0, -32], ['tonjol', w, x - 0.22 * s, 0.34 * s, z, 0.16 * s, 0.56 * s, 0.16 * s, 0, 0, 34],
+  ['bola', w, x, 0.68 * s, z, 0.28 * s, 0.28 * s, 0.28 * s], ['bola', w, x + 0.4 * s, 0.68 * s, z, 0.24 * s, 0.24 * s, 0.24 * s], ['bola', w, x - 0.38 * s, 0.58 * s, z, 0.24 * s, 0.24 * s, 0.24 * s]];
 
 const ALAM: Record<NamaPulau, () => Bagian[]> = {
   hutan: () => [
@@ -80,42 +90,48 @@ const ALAM: Record<NamaPulau, () => Bagian[]> = {
     ...pohon(-3.9, 0, 0.6, '#58c26b'), ...pohon(4, -0.3, 0.6, '#ffb04d'), ...pohon(1.3, -3.9, 0.6, '#58c26b'),
     ...[[-1.4, -0.9], [1.4, -0.9], [-2.4, 2.4], [2.4, 2.4], [0.9, 2.9], [-0.9, 2.9]].map(([x, z], i): Bagian => ['bola', ['#ff86b3', '#ffffff', '#ffd23f'][i % 3], x, 0.12, z, 0.24, 0.16, 0.24]),
   ],
+  laut: () => [
+    ['cakram', '#f0c987', 0, -0.6, 0, 10.6, 1, 10.6], ['cakram', '#ffe7b3', 0, -0.13, 0, 9.4, 0.26, 9.4],
+    // Tulis di Pasir: kotak pasir basah dengan coretan dan ranting
+    ['kotak', '#c08a52', -2.6, 0.06, 0.7, 2.1, 0.16, 1.7], ['kotak', '#f3cd8c', -2.6, 0.09, 0.7, 1.85, 0.16, 1.45], ['donat', '#c9924e', -2.95, 0.17, 0.75, 0.66, 0.66, 0.4, 90], ['papan', '#c9924e', -2.05, 0.17, 0.7, 0.12, 0.06, 0.95], ['tabung', '#8a5a34', -1.75, 0.3, 0.95, 0.09, 0.95, 0.09, 50, 0, -30],
+    // Botol Pesan: laguna kecil dengan botol
+    ['cakram', '#ffffff', 2.6, 0.005, 0.7, 2.5, 0.05, 2.1], ['cakram', '#6fd3e6', 2.6, 0.02, 0.7, 2.25, 0.06, 1.85], ['bola', '#d9f4fb', 2.55, 0.32, 0.65, 0.85, 0.7, 0.66, 0, 0, -20], ['tabung', '#d9f4fb', 2.7, 0.7, 0.65, 0.28, 0.2, 0.28, 0, 0, -20], ['tabung', '#b98752', 2.77, 0.86, 0.65, 0.24, 0.18, 0.24, 0, 0, -20], ['tabung', '#fff6dc', 2.55, 0.34, 0.94, 0.18, 0.5, 0.18, 0, 0, 55], ['tabung', '#ef5f5f', 2.55, 0.34, 0.94, 0.2, 0.09, 0.2, 0, 0, 55],
+    // Timbangan Mutiara
+    ['tabung', '#b0713a', 0, 0.12, -2.8, 1.1, 0.24, 1.1], ['tabung', '#d6a24a', 0, 0.95, -2.8, 0.16, 1.7, 0.16], ['kotak', '#d6a24a', 0, 1.72, -2.8, 2.3, 0.12, 0.14, 0, 0, 7], ['bola', '#ffd23f', 0, 1.82, -2.8, 0.3, 0.3, 0.3],
+    ...[[-1.05, 1.02], [1.05, 1.28]].flatMap(([x, y]): Bagian[] => [['tonjol', '#d6a24a', x, y + 0.3, -2.8, 0.05, 0.62, 0.05], ['cawan', '#ff9cc0', x, y - 0.06, -2.8, 0.86, 0.18, 0.86]]),
+    ['bola', '#ffffff', -1.18, 1.1, -2.7, 0.28, 0.28, 0.28], ['bola', '#ffffff', -0.9, 1.1, -2.72, 0.28, 0.28, 0.28], ['bola', '#ffffff', -1.04, 1.12, -2.95, 0.28, 0.28, 0.28], ['bola', '#ffffff', 1.05, 1.36, -2.75, 0.28, 0.28, 0.28],
+    ...palem(-3.4, -1.7, 1.15, 10), ...palem(-2.2, -3.1, 1.3, -6), ...palem(3.3, -1.9, 1.2, -10), ...palem(2.1, -3.3, 1.05, 8), ...palem(4.1, -0.5, 0.8, -8),
+    ...karang(-4, 0, 0.7, '#ff8f7f'), ...karang(-1.5, -1.4, 0.6, '#c79af0'), ...karang(1.6, -1.4, 0.6, '#ff8f7f'), ...karang(3.9, 1.7, 0.55, '#ffb347'),
+    // Payung pantai dan tikar
+    ['kotak', '#7fd1c4', -0.65, 0.03, 2.35, 0.9, 0.06, 0.6, 0, 12], ['tabung', '#ffffff', -1.15, 0.5, 2.3, 0.06, 1, 0.06], ['kubah', '#ff7a6b', -1.15, 0.8, 2.3, 1, 0.6, 1], ['bola', '#ffffff', -1.15, 1.12, 2.3, 0.12, 0.12, 0.12],
+    ...[[1.9, 2.7, '#ff8fab'], [0.3, 3.2, '#ffb347'], [-3, 2.2, '#ffb347']].map(([x, z, w]): Bagian => ['bintang', w as string, x as number, 0.08, z as number, 0.44, 0.44, 0.12, -90]),
+  ],
 };
 
-const JAUH: Record<NamaPulau | 'laut', Bagian[]> = {
-  laut: [['bola', '#7fd1c4', 0, 0, 0, 5, 1.6, 4], ['kerucut', '#ffb3a0', 0.8, 1.2, 0, 1, 1.8, 1], ['kerucut', '#ffd9a0', -0.9, 1, 0.4, 0.9, 1.4, 0.9]],
+const JAUH: Record<NamaPulau, Bagian[]> = {
+  laut: [['bola', '#ffe7b3', 0, 0, 0, 6, 1.6, 4], ...[...palem(-1.2, 0, 1.1, 10), ...palem(1.2, -0.2, 0.95, -10), ...karang(0.1, 0.8, 1, '#ff8f7f')].map((b): Bagian => { const c = [...b] as Bagian; c[3] += 0.6; return c; })],
   penemu: [['bola', '#a5dcc4', 0, 0, 0, 6, 1.6, 4], ...[...roda(-1.4, 0, 1.6, '#f0a35e'), ...kincir(0.2, -0.2, '#ff8fab'), ...roda(1.6, 0.1, 1.3, '#c9a5f0')].map((b): Bagian => { const c = [...b] as Bagian; c[3] += 0.55; return c; })],
   salju: [['bola', '#fbf7ff', 0, 0, 0, 6, 1.6, 4], ...cemaraSalju(-1.5, 0, 0.9), ...cemaraSalju(1.5, -0.2, 1), ...kristal(0, 0.4, 1.3, '#ffb9a3').map((b): Bagian => { const c = [...b] as Bagian; c[3] += 0.6; return c; })],
   hutan: [['bola', '#7ed36b', 0, 0, 0, 6, 1.6, 4], ...pohon(-1.5, 0, 1, '#48b562'), ...pohon(0, -0.3, 1.3, '#ff8fab'), ...pohon(1.5, 0, 1, '#ffb04d')],
 };
 
-/** Pulau lain di kejauhan: dua terbuka di kiri dan kanan, satu lagi samar dan tertutup awan. */
+/** Pulau lain yang bisa didatangi: dua di kejauhan dan satu di depan, tempat layar masih lapang. */
+const LETAK_JAUH: [number, number, number][] = [[-4.3, -12, 1], [4.3, -12, 1], [0, 8.6, 0.62]];
 function jauh(a: Adegan, nama: NamaPulau) {
-  const taruh = (isi: THREE.Object3D[], x: number, z: number) => {
-    const g = new THREE.Group();
-    g.add(...isi);
-    g.position.set(x, -0.8, z);
-    a.scene.add(g);
-    return g;
-  };
-  const awan = [JAUH.laut].map((isi) => {
-    const pulau = jala(isi);
-    const bahan = pulau.material as THREE.MeshLambertMaterial;
-    bahan.transparent = true;
-    bahan.opacity = 0.55;
-    const kabut = jala([['bola', '#ffffff', -1.2, 0.9, 1.6, 2, 1.1, 1.2], ['bola', '#ffffff', 0, 1.2, 1.7, 2.4, 1.6, 1.4], ['bola', '#ffffff', 1.3, 0.85, 1.6, 2, 1, 1.2]]);
-    a.tiapBingkai.push((_, t) => { kabut.position.x = Math.sin(t * 0.4) * 0.35; });
-    return taruh([pulau, kabut], 0, -19);
+  return PULAU.filter((n) => n !== nama).map((n, i) => {
+    const [x, z, skala] = LETAK_JAUH[i];
+    const grup = jala(JAUH[n]);
+    grup.position.set(x, -0.8, z);
+    grup.scale.setScalar(skala);
+    a.scene.add(grup);
+    return { nama: n, grup };
   });
-  const tujuan = PULAU.filter((n) => n !== nama).map((n, i) => ({ nama: n, grup: taruh([jala(JAUH[n])], i ? 4.3 : -4.3, -12) }));
-  return { awan, tujuan };
 }
 
 export class Pulau extends Adegan {
   readonly cimi = new Cimi();
   readonly tanah = new THREE.Group();
-  readonly awan: THREE.Object3D[];
-  /** Pulau di kejauhan yang bisa didatangi. */
+  /** Pulau lain yang bisa didatangi. */
   readonly tujuan: { nama: NamaPulau; grup: THREE.Object3D }[];
   /** Tokoh yang memperkenalkan diri saat diketuk. */
   readonly penyapa: { tokoh: Tokoh; kunci: string }[] = [];
@@ -132,11 +148,11 @@ export class Pulau extends Adegan {
     buih.rotation.x = -Math.PI / 2;
     buih.position.y = -0.83;
     this.scene.add(laut, buih, this.tanah);
-    ({ awan: this.awan, tujuan: this.tujuan } = jauh(this, nama));
+    this.tujuan = jauh(this, nama);
 
     this.tanah.add(jala(ALAM[nama]()));
 
-    const warga: Tokoh[] = nama === 'hutan' ? [new Lila(), new Tito()] : nama === 'salju' ? [new Wawo(), new Nuri()] : [new Baut()];
+    const warga: Tokoh[] = nama === 'hutan' ? [new Lila(), new Tito()] : nama === 'salju' ? [new Wawo(), new Nuri()] : nama === 'penemu' ? [new Baut()] : [new Gugu()];
     if (nama === 'hutan') {
       const [lila, tito] = warga;
       lila.grup.position.set(-0.35, 0.02, -2.3);
@@ -144,6 +160,10 @@ export class Pulau extends Adegan {
       tito.grup.position.set(2.3, 0.08, 1.37);
       tito.grup.rotation.y = 0.5;
       tito.grup.scale.setScalar(0.72);
+    } else if (nama === 'laut') {
+      warga[0].grup.position.set(0.95, 0.02, 2.25);
+      warga[0].grup.scale.setScalar(0.8);
+      this.penyapa.push({ tokoh: warga[0], kunci: 'gugu.halo' });
     } else if (nama === 'penemu') {
       warga[0].grup.position.set(0, 0.02, -0.75);
       this.penyapa.push({ tokoh: warga[0], kunci: 'baut.halo' });

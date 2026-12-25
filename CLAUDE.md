@@ -28,7 +28,7 @@ Rancangan lengkap: `docs/RANCANGAN.md`. Baca hanya bagian yang sedang dikerjakan
 - Suara hanya setelah ketukan pertama (aturan iOS).
 
 ## Tampilan
-- Memotret: `npm run foto`, hasilnya di `hasil/`. Utamakan ukuran `android`. Selama mengerjakan, potret bagian yang berubah saja, misalnya `npm run foto -- salju android`. Bagian: awal, tinggi, salju, istana, penemu, logika, malam.
+- Memotret: `npm run foto`, hasilnya di `hasil/`. Utamakan ukuran `android`. Selama mengerjakan, potret bagian yang berubah saja, misalnya `npm run foto -- salju android`. Bagian: awal, tinggi, salju, istana, penemu, logika, laut, pantai, malam.
 - Foto lengkap: `npm run build`, lalu `node scripts/foto.mjs android` dan `node scripts/foto.mjs iphone` bersamaan (75 detik, bukan 2,5 menit). Jangan menjalankan dua `npm run foto` bersamaan karena keduanya menulis `dist/`.
 - Ukuran yang diperiksa hanya `android` (360x720) dan `iphone` (390x844). Tidak ada mode gelap atau tampilan desktop.
 - Acuan: `src/gaya.css` dan `docs/RANCANGAN.md`. Tombol minimal 64 px, teks anak maksimal 3 kata, tokoh harus orisinal.

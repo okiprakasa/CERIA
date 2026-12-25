@@ -202,3 +202,36 @@ export class Nuri extends Saudari {
     this.tangan = [1, -1].map((s) => this.engsel([['bola', J, 0, -0.17, 0, 0.3, 0.46, 0.32], ['bola', G, 0, -0.42, 0.02, 0.23, 0.24, 0.24]], s * 0.4, 1.02, 0.04));
   }
 }
+
+/** Gugu, gurita kecil penjaga pantai di Pulau Laut: kulit koral, topi jerami berpita toska, dan tas jaring berisi botol. */
+export class Gugu extends Tokoh {
+  private kepala: THREE.Mesh;
+  private kaki: THREE.Mesh[];
+  private tangan: THREE.Mesh[];
+  constructor() {
+    super();
+    const [G, P, S] = ['#ff8a7a', '#ffd9c9', '#e8695f'];
+    this.grup.add(bayangan(0, 0, 1.5));
+    this.engsel([['bola', G, 0, 0.5, 0, 0.86, 0.66, 0.8], ['donat', '#2fb3a4', 0, 0.68, 0, 0.84, 0.8, 0.9, 90], ['bintang', '#ffd23f', 0, 0.6, 0.43, 0.24, 0.24, 0.1]], 0, 0, 0);
+    this.kaki = [-65, -22, 22, 65, 130, -130].map((s) => {
+      const m = this.engsel([['bola', G, 0, -0.14, 0.26, 0.3, 0.3, 0.72, 24], ['bola', G, 0, -0.26, 0.58, 0.24, 0.2, 0.36], ['bola', P, 0, -0.17, 0.72, 0.14, 0.12, 0.1]], 0, 0.36, 0);
+      m.rotation.y = s * (Math.PI / 180);
+      return m;
+    });
+    this.kepala = this.engsel([['bola', G, 0, 0.46, -0.02, 1.16, 1.12, 1.04], ...dua((s) => ['bola', '#ffffff', s * 0.23, 0.46, 0.42, 0.28, 0.34, 0.18]), ...dua((s) => ['bola', H, s * 0.22, 0.45, 0.5, 0.16, 0.21, 0.09]), ...dua((s) => ['bola', '#ffffff', s * 0.22 + 0.03, 0.5, 0.545, 0.05, 0.06, 0.03]),
+      ...dua((s) => ['bola', S, s * 0.4, 0.27, 0.34, 0.18, 0.11, 0.1]), ['lengkung', '#8c3f3a', 0, 0.27, 0.46, 0.24, 0.17, 0.24, 0, 0, 180],
+      ['bola', S, -0.4, 0.72, 0.24, 0.13, 0.13, 0.08], ['bola', S, 0.46, 0.62, 0.14, 0.1, 0.1, 0.1],
+      ['tabung', '#f6d27a', 0, 0.88, -0.06, 1.5, 0.08, 1.42, -8], ['kubah', '#f6d27a', 0, 0.9, -0.08, 0.9, 0.86, 0.86, -8], ['tabung', '#2fb3a4', 0, 0.97, -0.08, 0.92, 0.12, 0.88, -8]], 0, 0.72, 0);
+    this.tangan = [1, -1].map((s) => this.engsel([['bola', G, 0, -0.2, 0, 0.24, 0.52, 0.26], ['bola', G, 0, -0.45, 0.06, 0.22, 0.24, 0.24], ['bola', P, 0, -0.5, 0.15, 0.13, 0.13, 0.08]], s * 0.4, 0.66, 0.08));
+  }
+  perbarui(dt: number) {
+    this.t += dt;
+    const { t } = this;
+    const senang = this.sikap === 'senang';
+    this.badan.position.y = senang ? Math.abs(Math.sin(t * 7)) * 0.26 : 0;
+    this.badan.scale.y = 1 + Math.sin(t * 2.1) * 0.02;
+    this.kepala.rotation.z = Math.sin(t * (senang ? 6 : 1.1)) * 0.07;
+    this.kaki.forEach((k, i) => { k.rotation.x = Math.sin(t * (senang ? 9 : 1.6) + i * 1.3) * (senang ? 0.2 : 0.07); });
+    this.tangan.forEach((k, i) => { k.rotation.z = (i ? -1 : 1) * (senang ? 2.4 + Math.sin(t * 11) * 0.35 : 0.55 + Math.sin(t * 1.8 + i) * 0.1); });
+  }
+}

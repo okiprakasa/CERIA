@@ -40,6 +40,7 @@ export class Adegan {
   lebarLayar = 1;
   tinggiLayar = 1;
   private gerakan = new Set<Gerak>();
+  private bergoyang = new WeakMap<THREE.Object3D, Promise<void>>();
   private kubah = new THREE.HemisphereLight();
   private surya = new THREE.DirectionalLight();
   private langit = new THREE.Color();
@@ -106,9 +107,14 @@ export class Adegan {
       o.position.y += Math.sin(p * Math.PI) * lompat;
     });
   }
-  goyang(o: THREE.Object3D) {
+  /** Ketukan berulang tidak menumpuk goyangan, supaya bendanya selalu kembali tegak. */
+  goyang(o: THREE.Object3D): Promise<void> {
+    const lama = this.bergoyang.get(o);
+    if (lama) return lama;
     const z = o.rotation.z;
-    return this.gerak(0.5, (p) => { o.rotation.z = z + Math.sin(p * Math.PI * 5) * 0.16 * (1 - p); });
+    const g = this.gerak(0.5, (p) => { o.rotation.z = z + Math.sin(p * Math.PI * 5) * 0.16 * (1 - p); }).then(() => { this.bergoyang.delete(o); });
+    this.bergoyang.set(o, g);
+    return g;
   }
 
   /** Titik dunia ke piksel layar. */

@@ -39,7 +39,7 @@ button:disabled { opacity: .45; }
 .tempat { position: absolute; left: 0; top: 0; min-width: 88px; min-height: 76px; padding: 6px 10px 8px; border-radius: 24px; background: var(--kertas); box-shadow: var(--bayang); display: grid; justify-items: center; font-size: 17px; }
 .tempat::after { content: ""; position: absolute; bottom: -9px; left: 50%; width: 22px; height: 22px; background: var(--kertas); rotate: 45deg; translate: -50%; border-radius: 5px; z-index: -1; }
 .tempat span { width: 42px; height: 42px; }
-.tempat.jembatan span { color: #3d8bfd; } .tempat.buah span { color: #ef4b4b; } .tempat.tito span { color: #9160e8; } .tempat.lentera span { color: #f0a020; } .tempat.es span { color: #2aa79b; } .tempat.istana span { color: #3f7fe0; } .tempat.robot span { color: #e0567f; } .tempat.gerbang span { color: #e0a100; } .tempat.detektif span { color: #6d3fd0; }
+.tempat.jembatan span { color: #3d8bfd; } .tempat.buah span { color: #ef4b4b; } .tempat.tito span { color: #9160e8; } .tempat.lentera span { color: #f0a020; } .tempat.es span { color: #2aa79b; } .tempat.istana span { color: #3f7fe0; } .tempat.robot span { color: #e0567f; } .tempat.gerbang span { color: #e0a100; } .tempat.detektif span { color: #6d3fd0; } .tempat.pasir span { color: #c9803a; } .tempat.botol span { color: #22957a; } .tempat.timbang span { color: #d65c8e; }
 .tujuan { position: absolute; left: 0; top: 0; min-height: 64px; padding: 0 16px; border-radius: 32px; background: var(--kertas); box-shadow: var(--bayang); font-size: 17px; white-space: nowrap; }
 .zzz { position: absolute; top: 34%; left: 56%; font-weight: 800; font-size: 54px; color: #fff; letter-spacing: 8px; animation: denyut 3s ease-in-out infinite; }
 
@@ -128,6 +128,33 @@ i.buah.coret::after { content: ""; position: absolute; left: -3px; right: -3px; 
 .nomor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #ffe1a6; font-size: 22px; }
 .pilih-robot { width: 64px; height: 64px; padding: 6px; border-radius: 18px; background: var(--kertas); box-shadow: 0 4px 0 rgb(52 64 92 / .18); }
 .papan-kartu.detektif { min-height: 100px; } .papan-kartu.detektif .pilihan { min-height: 68px; }
+
+/* Tulis di Pasir */
+.papan-pasir { position: absolute; pointer-events: auto; touch-action: none; border-radius: 18px; transition: opacity .6s; }
+.papan-pasir.hanyut { opacity: 0; }
+.papan-pasir * { pointer-events: none; }
+.papan-pasir polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.garis-tulis { stroke: #e2b56c; stroke-width: 3; }
+.alur { stroke: #e3b66f; } .alur.kini { stroke: #d39d4d; }
+.jejak { stroke: #8a5426; }
+.putus { stroke: #fff8e6; stroke-width: 5; stroke-dasharray: .1 13; }
+.awal circle { fill: var(--hijau); stroke: #fff; stroke-width: 4; }
+.awal path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.awal.panggil circle { stroke: #ffd23f; stroke-width: 10; }
+.contoh { fill: #fff; stroke: var(--jingga); stroke-width: 6; }
+
+/* Botol Pesan */
+.pesan { position: absolute; top: calc(var(--atas) + 88px); left: 50%; translate: -50%; width: max-content; max-width: calc(100vw - 20px); min-height: 72px; padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; border-radius: 14px 22px 12px 24px; background: #fff6dc; box-shadow: inset 0 0 0 3px #ecd49b, var(--bayang); }
+.pesan i { width: 34px; height: 34px; flex: none; color: #22957a; }
+.pesan b { padding: 4px 5px; border-radius: 12px; font-size: clamp(24px, 7.6vw, 32px); line-height: 1.15; }
+.pesan b.dibaca { background: #ffd23f; }
+
+/* Timbangan Mutiara */
+.kantong { width: 96px; min-height: 96px; padding: 8px 6px; border-radius: 28px 28px 36px 36px; background: #ffd97a; box-shadow: var(--bayang); display: grid; justify-items: center; align-content: center; gap: 6px; transition: opacity .3s; }
+.kantong b { font-size: 40px; line-height: 1; } .kantong .deret i { width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #d99a1c; }
+.kantong.dipakai { opacity: .3; }
+.lajur b.tanya { min-width: 54px; padding: 4px 0; text-align: center; border-radius: 16px; background: #ffd97a; }
+.main-timbang .bawah { gap: 18px; }
 
 /* Sanggar Warna */
 .palet { position: absolute; left: 50%; translate: -50%; bottom: calc(var(--bawah) + 116px); display: grid; grid-template-columns: repeat(5, 64px); gap: 6px; }

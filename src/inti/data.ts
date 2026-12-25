@@ -3,9 +3,9 @@ import { jatah, sesiBaru, type Sesi } from './sesi';
 
 /** Versi 2: lama bermain bawaan 60 menit. Simpanan versi 1 ikut dinaikkan sekali. */
 export const VERSI = 2;
-export const PERMAINAN = ['jembatan', 'buah', 'tito', 'lentera', 'es', 'istana', 'robot', 'gerbang', 'detektif'] as const;
+export const PERMAINAN = ['jembatan', 'buah', 'tito', 'lentera', 'es', 'istana', 'robot', 'gerbang', 'detektif', 'pasir', 'botol', 'timbang'] as const;
 export type NamaPermainan = (typeof PERMAINAN)[number];
-export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 4, buah: 5, tito: 5, lentera: 4, es: 4, istana: 4, robot: 6, gerbang: 5, detektif: 5 };
+export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 4, buah: 5, tito: 5, lentera: 4, es: 4, istana: 4, robot: 6, gerbang: 5, detektif: 5, pasir: 4, botol: 4, timbang: 5 };
 export const PILIHAN_LAMA = [15, 20, 30, 45, 60];
 
 export interface Karya { benda: string; warna: string[] }
