@@ -62,7 +62,7 @@ const BENDA: Record<string, Bagian[]> = {
   kepiting: [['bola', merah, 0, 0.7, 0, 1.5, 0.95, 1], ...kembar(['tabung', merah, 0.25, 1.25, 0.2, 0.1, 0.4, 0.1]), ...kembar(['bola', putih, 0.25, 1.48, 0.2, 0.32, 0.32, 0.3]), ...kembar(['bola', HITAM, 0.25, 1.5, 0.34, 0.15, 0.18, 0.1]), ...kembar(['tabung', jingga, 0.85, 0.95, 0.15, 0.18, 0.6, 0.18, 0, 0, -45]), ...kembar(['bola', jingga, 1.05, 1.35, 0.15, 0.5, 0.62, 0.4, 0, 0, -10]), ...[-0.3, 0, 0.3].flatMap((z) => kembar(['tabung', jingga, 0.78, 0.35, z, 0.13, 0.75, 0.13, 0, 0, 40])), ['lengkung', putih, 0, 0.68, 0.48, 0.4, 0.3, 0.2, 0, 0, 180]],
 };
 
-export const adaBenda = (nama: string) => nama in BENDA;
+export const adaBenda = (nama: string) => Object.hasOwn(BENDA, nama);
 
 /** Satu mesh berwarna asli. */
 export const buatBenda = (nama: string) => new THREE.Mesh(gabung(BENDA[nama]), bahan());
