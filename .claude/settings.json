@@ -1,0 +1,4 @@
+{
+  "permissions": { "deny": ["Read(./.env)", "Read(./.env.local)", "Read(./.env.production)"] },
+  "hooks": { "SessionStart": [{ "hooks": [{ "type": "command", "command": "git config core.hooksPath .githooks" }] }] }
+}

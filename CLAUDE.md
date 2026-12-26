@@ -42,3 +42,13 @@ Rancangan lengkap: `docs/RANCANGAN.md`. Baca hanya bagian yang sedang dikerjakan
 - Panggil tiap subagen sekali per tahap, setelah bagiannya selesai. Sebutkan berkas, layar, dan bagian foto yang berubah supaya tidak membaca semuanya.
 - `penata-tampilan`: sebutkan cara kerja `periksa` dan pakai model sonnet. Untuk `rombak`, pakai model bawaannya.
 - `npm run cek` dan foto lengkap yang sudah lolos di `penguji` tidak diulang bila kode tidak berubah lagi.
+
+## Keamanan
+- Rahasia hanya di server atau `.env`. Jangan menaruhnya di kode, frontend, log, uji, dokumen, atau commit, dan jangan menampilkannya di chat.
+- Variabel berawalan `VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_` terlihat oleh semua pengunjung.
+- API berbayar hanya dipanggil dari server, dengan login, kuota, dan batas panjang masukan.
+- Tabel atau koleksi baru: tutup dulu, baru buka seperlunya, lalu uji sebagai pengguna lain.
+- Tidak ada data kantor atau data pribadi di repo, termasuk di data contoh.
+- Di awal sesi, pastikan `git config core.hooksPath` berisi `.githooks`. Jangan memakai `--no-verify`.
+- Sebelum tayang: build, lalu `node alat/cek-rahasia.mjs`. Jangan tayang bila ada RAHASIA atau BELUM LENGKAP.
+- Bila sebuah fitur hanya bisa jalan dengan membuka rahasia di browser, berhenti dan tanya.
