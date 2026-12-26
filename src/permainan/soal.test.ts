@@ -255,6 +255,6 @@ test('timbang: jawaban menyeimbangkan, kantong berbeda dan memuat jawaban', () =
 
 test('setiap kunci ucapan yang disebut di kode memang ada', () => {
   const kode = Object.values(import.meta.glob('../**/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>).join('\n');
-  const awalan = [...new Set(Object.keys(isiUcapan.petunjuk).map((k) => k.split('.')[0]))].join('|');
+  const awalan = [...new Set(Object.keys({ ...isiUcapan.salam, ...isiUcapan.petunjuk }).map((k) => k.split('.')[0]))].join('|');
   for (const [, k] of kode.matchAll(new RegExp(`'((?:${awalan})\\.[a-z0-9]+)'`, 'g'))) expect([k, UCAPAN.has(k)]).toEqual([k, true]);
 });

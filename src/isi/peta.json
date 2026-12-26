@@ -16,7 +16,7 @@
     },
     {
       "id": "tito",
-      "label": "Tito",
+      "label": "{tito}",
       "x": 2.6,
       "z": 0.9,
       "pulau": "hutan"

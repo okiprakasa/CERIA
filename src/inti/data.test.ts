@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { dataAwal, rapikan } from './data';
+import { isiNama, NAMA_BAWAAN, rapikanNama } from './nama';
 import { fase, segarkan, sesiBaru, tambahWaktu } from './sesi';
 
 test('data rusak atau kosong menjadi data awal yang sah', () => {
@@ -13,18 +14,18 @@ test('nilai di luar batas dijepit, karya tidak sah dibuang', () => {
   expect(d.tingkat.jembatan.nilai).toBe(4);
   expect(d.ringkasan.buah.langsung).toBe(2);
   expect(d.karya).toHaveLength(1);
-  expect(d.setelan).toEqual({ lama: 60, suara: true, musik: false });
+  expect(d.setelan).toEqual({ lama: 45, suara: true, musik: false });
 });
 test('data sah tidak berubah', () => {
   const d = dataAwal();
   d.tingkat.tito.nilai = 3;
   expect(rapikan(JSON.parse(JSON.stringify(d)))).toEqual(d);
 });
-test('simpanan versi 1 naik ke 60 menit sekali, waktu terpakai tetap', () => {
+test('simpanan versi 1 beralih ke 45 menit sekali, waktu terpakai tetap', () => {
   const lama = { versi: 1, setelan: { lama: 30 }, sesi: { tanggal: '2026-01-01', terpakai: 1800, batas: 1800 } };
   const d = rapikan(lama);
-  expect(d.setelan.lama).toBe(60);
-  expect(d.sesi).toEqual({ tanggal: '2026-01-01', terpakai: 1800, batas: 3600 });
+  expect(d.setelan.lama).toBe(45);
+  expect(d.sesi).toEqual({ tanggal: '2026-01-01', terpakai: 1800, batas: 2700 });
   expect(rapikan({ ...lama, sesi: { ...lama.sesi, tanggal: '2026-12-25' } }).sesi.batas).toBe(4 * 3600);
   const pilihan = { ...d, setelan: { ...d.setelan, lama: 30 }, sesi: { ...d.sesi, batas: 1800 } };
   expect(rapikan(pilihan)).toEqual(pilihan);
@@ -44,4 +45,20 @@ test('hari baru memulai sesi baru; tambah waktu setelah malam', () => {
   expect(segarkan(s, 30, '2026-01-01')).toBe(s);
   expect(segarkan(s, 20, '2026-01-02')).toEqual(sesiBaru(20, '2026-01-02'));
   expect(tambahWaktu(s, 10).batas).toBe(2500);
+});
+test('versi 2: bawaan 60 menit menjadi 45, pilihan lain dan waktu tambahan tetap', () => {
+  const v2 = (lama: number, batas: number) => rapikan({ versi: 2, setelan: { lama }, sesi: { tanggal: '2026-12-26', terpakai: 600, batas } });
+  expect([v2(60, 3600).setelan.lama, v2(60, 3600).sesi.batas]).toEqual([45, 2700]);
+  expect(v2(60, 4200).sesi.batas).toBe(3300);
+  expect([v2(30, 1800).setelan.lama, v2(30, 1800).sesi.batas]).toEqual([30, 1800]);
+  expect(rapikan({ versi: 3, setelan: { lama: 60 } }).setelan.lama).toBe(60);
+});
+test('nama tokoh dirapikan, yang kosong kembali ke bawaan', () => {
+  expect(rapikanNama('  Bu   Kucing ', 'cimi')).toBe('Bu Kucing');
+  expect(rapikanNama('<b>{x}', 'cimi')).toBe('bx');
+  expect(rapikanNama('Nama yang panjang sekali', 'cimi')).toBe('Nama yang pa');
+  for (const x of ['', '  ', 5, null]) expect(rapikanNama(x, 'tito')).toBe('Tito');
+  const d = rapikan({ versi: 3, nama: { tito: 'Brum' } });
+  expect(d.nama).toEqual({ ...NAMA_BAWAAN, tito: 'Brum' });
+  expect(isiNama('{tito} dan {cimi} {lain}', d.nama)).toBe('Brum dan Cimi {lain}');
 });

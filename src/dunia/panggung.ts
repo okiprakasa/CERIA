@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import type { Fase } from '../inti/sesi';
+import type { NamaTokoh } from '../inti/nama';
 import type { Adegan } from './adegan';
+import { potretTokoh } from './potret';
 
 /** Satu renderer untuk seluruh aplikasi; memasang satu adegan pada satu waktu. */
 export class Panggung {
   private render: THREE.WebGLRenderer;
   private adegan: Adegan | null = null;
   private lalu = 0;
+  private gambarTokoh: Record<NamaTokoh, string> | null = null;
   private sentuh: { id: number; x: number; y: number; geser: boolean } | null = null;
   fase: Fase = 'siang';
 
@@ -52,6 +55,15 @@ export class Panggung {
     this.adegan.perbarui(dt);
     this.render.render(this.adegan.scene, this.adegan.kamera);
     this.kanvas.dataset.gambar = `${this.render.info.render.calls}/${this.render.info.render.triangles}`;
+  }
+  /** Gambar kecil setiap tokoh, dibuat sekali. Adegan digambar ulang seketika supaya layar tidak berkedip. */
+  potret(): Record<NamaTokoh, string> {
+    if (!this.gambarTokoh) {
+      this.gambarTokoh = potretTokoh(this.render);
+      this.tata();
+      if (this.adegan) this.render.render(this.adegan.scene, this.adegan.kamera);
+    }
+    return this.gambarTokoh;
   }
   tata() {
     this.render.setSize(innerWidth, innerHeight, false);

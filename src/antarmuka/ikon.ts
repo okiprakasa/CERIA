@@ -2,6 +2,7 @@ const garis = (d: string) => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="
 
 export const IKON = {
   rumah: garis('<path d="M7 23 24 8l17 15M12 20v20h24V20"/><path d="M21 40v-9h6v9"/>'),
+  nama: garis('<path d="M7 41v-8L31 9l8 8-24 24zM26 14l8 8"/>'),
   suara: garis('<path d="M8 19v10h7l10 8V11l-10 8z" fill="currentColor"/><path d="M32 18q4 6 0 12M38 12q8 12 0 24"/>'),
   main: garis('<path d="M16 10v28l22-14z" fill="currentColor"/>'),
   cek: garis('<path d="m9 25 10 10 20-22"/>'),

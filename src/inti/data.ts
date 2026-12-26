@@ -1,12 +1,13 @@
+import { NAMA_BAWAAN, rapikanNama, TOKOH, type DaftarNama } from './nama';
 import { awal, type Tingkat } from './tingkat';
 import { jatah, sesiBaru, type Sesi } from './sesi';
 
-/** Versi 2: lama bermain bawaan 60 menit. Simpanan versi 1 ikut dinaikkan sekali. */
-export const VERSI = 2;
+/** Versi 3: lama bermain bawaan 45 menit. Simpanan lama yang masih memakai bawaan sebelumnya ikut disesuaikan sekali. */
+export const VERSI = 3;
 export const PERMAINAN = ['jembatan', 'buah', 'tito', 'lentera', 'es', 'istana', 'robot', 'gerbang', 'detektif', 'pasir', 'botol', 'timbang'] as const;
 export type NamaPermainan = (typeof PERMAINAN)[number];
 export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 4, buah: 5, tito: 5, lentera: 4, es: 4, istana: 4, robot: 6, gerbang: 5, detektif: 5, pasir: 4, botol: 4, timbang: 5 };
-export const PILIHAN_LAMA = [15, 20, 30, 45, 60];
+export const PILIHAN_LAMA = [15, 20, 30, 45, 60, 75, 90, 120];
 
 export interface Karya { benda: string; warna: string[] }
 export interface Ringkasan { soal: number; langsung: number }
@@ -20,6 +21,9 @@ export interface Data {
   /** Bagian Istana Balok yang sudah selesai, terus bertambah dari satu istana ke istana berikutnya. */
   istana: number;
   sesi: Sesi;
+  nama: DaftarNama;
+  /** Layar nama tokoh sudah pernah diselesaikan. */
+  kenal: boolean;
   setelan: { lama: number; suara: boolean; musik: boolean };
 }
 
@@ -34,8 +38,10 @@ export const dataAwal = (): Data => ({
   hadiahKe: 0,
   karya: [],
   istana: 0,
-  sesi: sesiBaru(60),
-  setelan: { lama: 60, suara: true, musik: true },
+  sesi: sesiBaru(45),
+  nama: { ...NAMA_BAWAAN },
+  kenal: false,
+  setelan: { lama: 45, suara: true, musik: true },
 });
 
 type Objek = Record<string, unknown>;
@@ -48,9 +54,11 @@ const benar = (x: unknown, cadangan: boolean) => (typeof x === 'boolean' ? x : c
 export function rapikan(mentah: unknown): Data {
   const d = objek(mentah);
   const a = dataAwal();
-  const [tingkat, ringkasan, sesi, setelan] = [objek(d.tingkat), objek(d.ringkasan), objek(d.sesi), objek(d.setelan)];
-  const lawas = !(typeof d.versi === 'number' && d.versi >= 2);
-  const lama = !lawas && PILIHAN_LAMA.includes(setelan.lama as number) ? (setelan.lama as number) : a.setelan.lama;
+  const [tingkat, ringkasan, sesi, setelan, nama] = [objek(d.tingkat), objek(d.ringkasan), objek(d.sesi), objek(d.setelan), objek(d.nama)];
+  const versi = typeof d.versi === 'number' ? d.versi : 1;
+  const lawas = versi < 2;
+  const bawaanLama = versi === 2 && setelan.lama === 60; // bawaan versi 2
+  const lama = !lawas && !bawaanLama && PILIHAN_LAMA.includes(setelan.lama as number) ? (setelan.lama as number) : a.setelan.lama;
   const karya = (Array.isArray(d.karya) ? d.karya : []).map(objek).flatMap((k): Karya[] =>
     typeof k.benda === 'string' && Array.isArray(k.warna) && k.warna.every((w) => typeof w === 'string' && /^#[0-9a-f]{6}$/i.test(w))
       ? [{ benda: k.benda, warna: k.warna as string[] }] : []);
@@ -72,9 +80,11 @@ export function rapikan(mentah: unknown): Data {
     sesi: typeof sesi.tanggal === 'string'
       ? {
         tanggal: sesi.tanggal, terpakai: bulat(sesi.terpakai, 0, 86400, 0),
-        batas: Math.max(lawas ? jatah(lama, sesi.tanggal) * 60 : 0, bulat(sesi.batas, 60, 86400, jatah(lama, sesi.tanggal) * 60)),
+        batas: Math.max(lawas ? jatah(lama, sesi.tanggal) * 60 : 0, bulat(sesi.batas, 60, 86400, jatah(lama, sesi.tanggal) * 60) - (bawaanLama ? 15 * 60 : 0), 60),
       }
       : sesiBaru(lama),
+    nama: Object.fromEntries(TOKOH.map((t) => [t, rapikanNama(nama[t], t)])) as DaftarNama,
+    kenal: benar(d.kenal, false),
     setelan: { lama, suara: benar(setelan.suara, true), musik: benar(setelan.musik, true) },
   };
 }

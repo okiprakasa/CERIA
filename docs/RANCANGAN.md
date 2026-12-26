@@ -9,7 +9,7 @@
 | Materi | Membaca, menulis, berhitung, bahasa Inggris, logika, dasar pemrograman |
 | Kesukaan | Menggambar, mewarnai, putri es, mobil bertokoh, kucing pahlawan, anak penemu |
 | Suara | Suara perangkat, dapat diganti rekaman orang tua |
-| Sesi | 60 menit |
+| Sesi | 45 menit per hari, dapat diubah orang tua (15-120 menit) |
 | Data | Hanya di HP, tanpa login |
 | Orang tua | Kunci orang tua |
 | Versi 1 | 1 pulau, 3 permainan |
@@ -17,6 +17,7 @@
 Kesukaannya diambil sebagai rasa, bukan ditiru tokohnya: penemu cilik, hewan penolong, kendaraan lucu, es dan salju.
 
 ## Tokoh (orisinal)
+Nama di bawah ini hanya bawaan. Pemain boleh menggantinya (paling banyak 12 huruf) di layar nama tokoh, yang muncul sekali setelah lagu pembuka dan bisa dibuka lagi dari tombol pensil di layar judul atau dari ruang orang tua. Di `src/isi`, nama ditulis sebagai `{cimi}`, `{lila}`, dan seterusnya.
 - **Cimi**, kucing oranye berkacamata penemu dan tas perkakas. Pemandu dan tokoh utama.
 - **Wawo**, walrus bertopi rajut kuning dan bersyal belang. Penjaga lentera di Pulau Salju.
 - **Lila**, kakak penyuka buah di Pulau Hutan: rambut hitam pendek berponi, gaun musim dingin putih berbintik emas dengan tepi ungu tua, sarung tangan kuning.
@@ -94,15 +95,19 @@ Tiap 3 soal selesai, anak mendapat satu benda 3D polos untuk diwarnai: pilih war
 ## Kesulitan otomatis
 3 benar pada percobaan pertama berturut-turut: naik. 2 soal berturut-turut butuh bantuan: turun. Lihat `src/inti/tingkat.ts`. Anak tidak melihat angka tingkat.
 
-## Sesi 60 menit
-Menit ke-55: langit menjadi senja. Menit ke-60: soal berjalan diselesaikan dulu, lalu Cimi tidur dan layar menunjukkan malam. Main lagi hanya lewat kunci orang tua. Waktu berjalan hanya saat aplikasi terlihat.
+## Sesi 45 menit
+Menit ke-40: langit menjadi senja. Menit ke-45: soal berjalan diselesaikan dulu, lalu Cimi tidur dan layar menunjukkan malam. Main lagi hanya lewat kunci orang tua. Waktu berjalan hanya saat aplikasi terlihat.
 
 ## Ruang orang tua
 Kunci: tahan tombol 3 detik, lalu jawab perkalian dua angka dengan satu angka (acak). Tidak ada PIN yang bisa terlupa.
-Isi: lama sesi, tambah waktu, ringkasan per permainan, tingkat, suara dan musik, rekam suara, cadangkan/pulihkan berkas, hapus data.
+Isi: lama sesi, tambah waktu, nama tokoh, ringkasan per permainan, tingkat, suara dan musik, rekam suara, cadangkan/pulihkan berkas, hapus data.
 
 ## Suara
 Urutan: rekaman orang tua, lalu `speechSynthesis` (`id-ID` atau `en-US`), lalu gambar saja. Tiap ucapan punya kunci, misalnya `suku.ku`. Rekaman memakai `MediaRecorder`, disimpan di IndexedDB; pilih format dengan `isTypeSupported` karena iPhone dan Android berbeda. Efek bunyi dibuat dengan Web Audio.
+
+Rekaman menyimpan kalimatnya. Bila nama tokoh di dalam kalimat itu sudah diganti, suara perangkat dipakai sampai direkam ulang.
+
+Lagu pembuka: setelah tombol Main ditekan (aturan iOS), "Ceria!", lalu Cerdas, Eksploratif, Riang, Imajinatif, Asyik dengan nada yang makin tinggi sementara hurufnya melompat. Ketuk layar untuk melewati. Orang tua dapat merekamnya sendiri di kelompok "Pembuka CERIA". Layar nama tokoh memberi tahu orang tua bahwa suara dapat diganti.
 
 ## Simpanan
 IndexedDB, dengan nomor versi. Minta `navigator.storage.persist()`. Di iPhone, minta orang tua memasang ke Layar Utama SEBELUM bermain dan merekam: simpanan aplikasi terpasang terpisah dari Safari.
@@ -116,7 +121,7 @@ Satu tahap = satu sesi Claude Code.
 2. **Tito Si Penurut**, sekaligus pola permainan (`Permainan`: `mulai`, `akhiri`).
 3. **Jembatan Suku Kata**, dengan 40 kata.
 4. **Pesta Buah Lila**.
-5. **Sanggar Warna, sesi 60 menit, ruang orang tua, rekaman**.
+5. **Sanggar Warna, sesi 45 menit, ruang orang tua, rekaman**.
 6. **Uji di HP asli**: iPhone dan Android, mode pesawat, 30 menit terus-menerus. Amati anak bermain tanpa dibantu; catat bagian yang membuatnya berhenti.
 
 Pulau Salju dikerjakan lebih dulu atas permintaan pemilik (Desember 2026), begitu juga Istana Balok, Pulau Penemu, dan Pulau Laut, jadi tahap 6 mencakup keempat pulau.

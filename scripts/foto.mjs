@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
-const BAGIAN = ['awal', 'tinggi', 'salju', 'istana', 'penemu', 'logika', 'laut', 'pantai', 'malam'];
+const BAGIAN = ['awal', 'tinggi', 'salju', 'istana', 'penemu', 'logika', 'laut', 'pantai', 'mutiara', 'malam'];
 const UKURAN = [['iphone', 390, 844], ['android', 360, 720]];
 const pilihan = process.argv.slice(2);
 const asing = pilihan.filter((p) => !BAGIAN.includes(p) && !UKURAN.some(([n]) => n === p));
@@ -43,6 +43,15 @@ async function alur(bagian, nama, width, height) {
     await hal.screenshot({ path: `hasil/${nama}-${n}.png` });
   };
   const soal = () => hal.getAttribute('#lapisan', 'data-soal');
+  /** Dari judul ke pulau: lagu pembuka dilewati, nama tokoh dibiarkan. */
+  const mulai = async () => {
+    await hal.click('.mulai');
+    const tiba = hal.locator('.lewati, .lanjut, .tempat, .zzz').first();
+    await tiba.waitFor();
+    if (await hal.locator('.lewati').count()) await hal.locator('.lewati').click({ timeout: 2000 }).catch(() => undefined);
+    await hal.locator('.lanjut, .tempat, .zzz').first().waitFor();
+    if (await hal.locator('.lanjut').count()) await hal.click('.lanjut');
+  };
   /** Mengubah simpanan lalu memuat ulang. */
   const atur = async (ubah) => {
     await hal.evaluate((u) => new Promise((ya, tidak) => {
@@ -52,14 +61,14 @@ async function alur(bagian, nama, width, height) {
         const g = b.result.transaction('data', 'readwrite').objectStore('data');
         const p = g.get('utama');
         p.onsuccess = () => {
-          const d = p.result ?? { versi: 2 };
+          const d = p.result ?? { versi: 3, kenal: true };
           for (const [k, v] of Object.entries(u)) d[k] = Array.isArray(v) || typeof v !== 'object' ? v : { ...d[k], ...v };
           g.put(d, 'utama').onsuccess = () => { b.result.close(); ya(); };
         };
       };
     }), ubah);
     await hal.reload();
-    await hal.click('.mulai');
+    await mulai();
   };
   const hari = await hal.evaluate(() => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); });
   const seret = async (dari, x, y) => {
@@ -126,10 +135,23 @@ async function alur(bagian, nama, width, height) {
 
   if (bagian === 'awal') {
   await foto('judul');
-  await hal.click('.mulai');
+  const main = await hal.locator('.mulai').boundingBox();
+  for (let i = 0; i < 4; i++) { await hal.mouse.click(main.x + 58, main.y + 58); await hal.waitForTimeout(120); } // ketukan beruntun tidak melewati apa pun
+  await hal.waitForFunction(() => document.querySelector('.arti')?.textContent === 'Eksploratif');
+  await foto('salam');
+  await hal.waitForSelector('.lanjut', { timeout: 30_000 }); // lagu pembuka selesai sendiri
+  await foto('nama');
+  await hal.fill('[data-tokoh="tito"]', 'WWWWW WWWWWW');
+  await hal.fill('[data-tokoh="lila"]', '');
+  await hal.click('.lanjut');
   await hal.waitForSelector('.tempat');
   await hal.waitForTimeout(700);
   await foto('pulau');
+
+  pastikan(await hal.textContent('.tempat.tito') === 'WWWWW WWWWWW', 'nama tokoh pilihan tidak dipakai di pulau: ' + await hal.textContent('.tempat.tito'));
+
+  const labelTito = await hal.locator('.tempat.tito').boundingBox();
+  pastikan(labelTito.x >= 0 && labelTito.x + labelTito.width <= width, 'label nama yang lebar keluar layar');
 
   // Tiga soal pertama: satu di setiap permainan, lalu hadiah.
   await hal.click('.tempat.jembatan');
@@ -203,7 +225,7 @@ async function alur(bagian, nama, width, height) {
   }
 
   if (bagian === 'salju') {
-  await hal.click('.mulai');
+  await mulai();
   await hal.waitForSelector('.tujuan.salju');
   await hal.waitForTimeout(700);
   await hal.click('.tujuan.salju');
@@ -294,7 +316,7 @@ async function alur(bagian, nama, width, height) {
     }
     return lama;
   };
-  await hal.click('.mulai');
+  await mulai();
   await buka();
   await foto('istana');
   // Balok yang bukan milik tempatnya dikembalikan ke baki.
@@ -353,7 +375,7 @@ async function alur(bagian, nama, width, height) {
   }
   const masuk = async (nama, tunggu) => { await hal.click(`.tempat.${nama}`); await hal.waitForSelector(tunggu); await hal.waitForTimeout(500); };
   if (bagian === 'penemu') {
-  await hal.click('.mulai');
+  await mulai();
   await hal.click('.tujuan.penemu');
   await hal.waitForSelector('.tempat.robot');
   await hal.waitForTimeout(800);
@@ -407,7 +429,7 @@ async function alur(bagian, nama, width, height) {
   }
   }
 
-  if (bagian === 'laut' || bagian === 'pantai') {
+  if (bagian === 'laut' || bagian === 'pantai' || bagian === 'mutiara') {
   const t = (nilai) => ({ nilai, lancar: 0, bantuan: 0 });
   const masuk = async (nama, tunggu) => { await hal.click(`.tempat.${nama}`); await hal.waitForSelector(tunggu); await hal.waitForTimeout(700); };
   async function pasir(batas = 99) {
@@ -429,7 +451,7 @@ async function alur(bagian, nama, width, height) {
     return lama;
   }
   if (bagian === 'laut') {
-  await hal.click('.mulai');
+  await mulai();
   await hal.click('.tujuan.laut');
   await hal.waitForSelector('.tempat.pasir');
   await hal.waitForTimeout(700);
@@ -455,7 +477,7 @@ async function alur(bagian, nama, width, height) {
   await hal.waitForSelector('.tempat.pasir');
   await hal.waitForTimeout(700);
   await foto('lautpenuh');
-  } else {
+  } else if (bagian === 'pantai') {
   await atur({ menujuHadiah: 0, tingkat: { pasir: t(4), botol: t(4), timbang: t(5) } });
   await hal.click('.tujuan.laut');
   await masuk('pasir', '.papan-pasir .awal');
@@ -495,6 +517,7 @@ async function alur(bagian, nama, width, height) {
   await foto('botol4');
   for (let i = 0; i < 2; i++) await berubah(await botol());
   await pulang();
+  } else {
   await atur({ menujuHadiah: 0, tingkat: { botol: t(3), timbang: t(5) } });
   await hal.click('.tujuan.laut');
   await masuk('botol', '.pesan b');
@@ -570,7 +593,7 @@ async function alur(bagian, nama, width, height) {
   await hal.evaluate(() => navigator.serviceWorker.ready);
   await hal.context().setOffline(true);
   await hal.reload();
-  await hal.click('.mulai');
+  await mulai();
   await hal.click('.tempat.tito');
   await hal.waitForSelector('.pilihan');
   }

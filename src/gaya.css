@@ -20,6 +20,12 @@ svg { display: block; width: 100%; height: 100%; }
 h1 { position: absolute; top: calc(var(--atas) + 5vh); width: 100%; text-align: center; font-weight: 800; font-size: min(22vw, 104px); line-height: 1; letter-spacing: .04em; color: var(--jingga); -webkit-text-stroke: 14px #fff; paint-order: stroke fill; }
 .mulai { position: absolute; left: 50%; bottom: calc(var(--bawah) + 7vh); translate: -50%; width: 116px; height: 116px; padding: 26px 22px 26px 30px; border-radius: 50%; background: var(--hijau); color: #fff; border: 7px solid #fff; box-shadow: var(--bayang); animation: denyut 1.8s ease-in-out infinite; }
 
+h1 span { display: inline-block; }
+h1 span.lompat { animation: lompat .5s ease-out; color: var(--hijau); }
+.arti { position: absolute; left: 0; right: 0; bottom: calc(var(--bawah) + 11vh); text-align: center; font-weight: 800; font-size: min(13vw, 60px); line-height: 1.1; color: var(--tinta); -webkit-text-stroke: 10px #fff; paint-order: stroke fill; }
+.lewati { position: absolute; inset: 0; background: none; opacity: 1; }
+.ganti-nama { position: absolute; right: 16px; bottom: calc(var(--bawah) + 7vh + 26px); }
+
 /* Baris atas */
 #atas { position: fixed; top: calc(var(--atas) + 10px); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 #atas button { pointer-events: auto; }
@@ -163,10 +169,11 @@ i.buah.coret::after { content: ""; position: absolute; left: -3px; right: -3px; 
 
 .bersinar { animation: sinar .9s ease-in-out infinite alternate; }
 .goyang { animation: goyang .5s; }
+@keyframes lompat { 40% { translate: 0 -22%; scale: 1.18; } }
 @keyframes denyut { 50% { scale: 1.07; } }
 @keyframes sinar { to { box-shadow: 0 0 0 7px #ffd23f, 0 0 26px 10px #ffd23f; } }
 @keyframes goyang { 20%, 60% { rotate: -7deg; } 40%, 80% { rotate: 7deg; } }
-@media (prefers-reduced-motion: reduce) { .mulai, .zzz { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mulai, .zzz, h1 span.lompat { animation: none; } }
 
 /* Ruang orang tua */
 .lembar { position: fixed; inset: 0; z-index: 10; font: 16px/1.5 system-ui, sans-serif; background: #f6f7fa; }
@@ -193,3 +200,19 @@ i.buah.coret::after { content: ""; position: absolute; left: -3px; right: -3px; 
 .kabar { position: absolute; left: 14px; right: 14px; bottom: calc(var(--bawah) + 12px); padding: 12px 16px; border-radius: 12px; background: var(--tinta); color: #fff; } .kabar:empty { display: none; }
 .tahan { height: 72px; border-radius: 20px; font-weight: 700; background: linear-gradient(90deg, #ffd23f 50%, #e9edf5 50%) 100% 0 / 201% 100%; touch-action: none; }
 .tahan.ditahan { background-position: 0 0; transition: background-position 3s linear; }
+
+input { user-select: text; -webkit-user-select: text; }
+
+/* Nama tokoh */
+.daftar-nama { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.daftar-nama label { display: grid; justify-items: center; gap: 6px; }
+.daftar-nama img { width: 88px; height: 88px; border-radius: 24px; background: #d9f1ff; }
+.lembar .daftar-nama input { width: 100%; min-height: 64px; padding: 0 6px; text-align: center; font-size: clamp(16px, 4.8vw, 20px); font-weight: 700; }
+.perkenalan { background: #fff6df; }
+.perkenalan header { font-family: var(--huruf); }
+.perkenalan > .isi > div > .teks { width: 100%; min-height: 64px; background: #ffe9b8; }
+.lembar.perkenalan > .isi { padding-bottom: 20px; }
+.perkenalan footer { padding: 12px 16px calc(var(--bawah) + 14px); background: #fff; border-top: 1px solid #dfe3ec; }
+.lanjut { width: 100%; min-height: 68px; border-radius: 34px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #24783b; color: #fff; font: 800 24px var(--huruf); box-shadow: var(--bayang); }
+.lanjut span { width: 34px; height: 34px; }
+.lembar .info-suara { padding: 12px 14px; } .info-suara h3 { margin-bottom: 2px; } .info-suara .teks { margin-top: 8px; width: 100%; min-height: 64px; }

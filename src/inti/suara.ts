@@ -1,5 +1,5 @@
-import { UCAPAN, type Ucapan } from './ucapan';
-import { data, rekaman, type Rekaman } from './simpanan';
+import { rekamanUcapan, teksUcapan, UCAPAN, type Ucapan } from './ucapan';
+import { data, type Rekaman } from './simpanan';
 
 /** Suara: rekaman orang tua, lalu suara perangkat, lalu diam (gambar tetap menjelaskan). */
 let ctx: AudioContext | null = null;
@@ -101,7 +101,7 @@ const tungguDaftar = () => (daftarSiap ??= new Promise((siap) => {
   setTimeout(siap, 1200);
 }));
 
-function bicara(u: Ucapan): Promise<void> {
+function bicara(u: Ucapan, tinggi = 1.15, paling = Infinity): Promise<void> {
   const suara = suaraPerangkat(u.bahasa);
   const lama = 500 + u.teks.length * 70;
   return new Promise((selesai) => {
@@ -110,12 +110,12 @@ function bicara(u: Ucapan): Promise<void> {
     hentikanTunggu = habis;
     if (!adaSuara(u.bahasa)) return;
     clearTimeout(jam);
-    jam = setTimeout(habis, 3000 + lama * 2);
+    jam = setTimeout(habis, Math.min(paling, 3000 + lama * 2));
     const s = new SpeechSynthesisUtterance(u.teks);
     s.lang = u.bahasa === 'id' ? 'id-ID' : 'en-US';
     if (suara) s.voice = suara;
     s.rate = u.teks.length < 5 ? 0.75 : 0.9;
-    s.pitch = 1.15;
+    s.pitch = tinggi;
     s.onend = s.onerror = habis;
     ucapanAktif = s;
     speechSynthesis.speak(s);
@@ -148,6 +148,40 @@ export function hentikanUcapan(): void {
   hentikanTunggu?.();
 }
 
+async function ucapSatu(kunci: string, ini: number, tinggi?: number, saatMulai?: () => void, paling?: number): Promise<void> {
+  const { r } = await rekamanUcapan(kunci);
+  if (!r) await tungguDaftar();
+  if (ini !== giliran) return;
+  const u = UCAPAN.get(kunci);
+  const ucapan = u && { ...u, teks: teksUcapan(kunci) };
+  saatMulai?.();
+  if (r) await putarRekaman(r).catch(() => (ucapan ? bicara(ucapan, tinggi, paling) : undefined));
+  else if (ucapan) await bicara(ucapan, tinggi, paling);
+}
+
+/** Lagu pembuka orisinal: tiap kata punya akor dan suara yang makin tinggi, ditutup dengan "Ceria!". */
+const SALAM: [kunci: string, tinggi: number, akor: number[]][] = [
+  ['ceria.salam', 1.2, [523, 659, 784]],
+  ['ceria.c', 1, [262, 392, 523]], ['ceria.e', 1.1, [294, 440, 587]], ['ceria.r', 1.2, [330, 494, 659]], ['ceria.i', 1.3, [392, 587, 784]], ['ceria.a', 1.45, [440, 659, 880]],
+  ['ceria.salam', 1.4, [523, 784, 1047]],
+];
+/** Memainkan lagu pembuka. `saat` menerima urutan huruf 0-4, atau -1 untuk seluruh kata. Berhenti bila `hentikanUcapan` dipanggil. */
+export async function salam(saat: (huruf: number) => void): Promise<void> {
+  hentikanUcapan();
+  if (!ctx || !data.setelan.suara) return;
+  const ini = giliran;
+  jalurMusik?.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+  for (const [i, [kunci, tinggi, akor]] of SALAM.entries()) {
+    await ucapSatu(kunci, ini, tinggi, () => {
+      akor.forEach((hz, n) => nada(hz, ctx!.currentTime + n * 0.09, 0.7, 0.09, 'triangle'));
+      saat(i > 0 && i < 6 ? i - 1 : -1);
+    }, 2600);
+    if (ini !== giliran) break;
+  }
+  if (ini === giliran) efek('hadiah');
+  jalurMusik?.gain.setTargetAtTime(0.05, ctx.currentTime, 0.4);
+}
+
 /** Mengucapkan beberapa kunci berurutan. Panggilan baru menghentikan yang lama. */
 export async function ucap(...kunci: string[]): Promise<void> {
   hentikanUcapan();
@@ -155,12 +189,7 @@ export async function ucap(...kunci: string[]): Promise<void> {
   const ini = giliran;
   jalurMusik?.gain.setTargetAtTime(0.018, ctx!.currentTime, 0.1);
   for (const k of kunci) {
-    const r = await rekaman(k);
-    if (!r) await tungguDaftar();
-    if (ini !== giliran) return;
-    const u = UCAPAN.get(k);
-    if (r) await putarRekaman(r).catch(() => (u ? bicara(u) : undefined));
-    else if (u) await bicara(u);
+    await ucapSatu(k, ini);
     if (ini !== giliran) return;
   }
   jalurMusik?.gain.setTargetAtTime(0.05, ctx!.currentTime, 0.4);
