@@ -1,3 +1,4 @@
+import { adaBenda } from '../dunia/benda';
 import { expect, test } from 'vitest';
 import { dataAwal, rapikan } from './data';
 import { isiNama, NAMA_BAWAAN, rapikanNama } from './nama';
@@ -5,6 +6,11 @@ import { fase, segarkan, sesiBaru, tambahWaktu } from './sesi';
 
 test('data rusak atau kosong menjadi data awal yang sah', () => {
   for (const x of [undefined, null, 5, 'x', [], { tingkat: 3, karya: 'a' }]) expect(rapikan(x)).toEqual(dataAwal());
+});
+test('cadangan yang dirusak tidak membuat aplikasi macet', () => {
+  for (const tanggal of ['constructor', '__proto__', '<b>', '']) expect(rapikan({ versi: 3, sesi: { tanggal, terpakai: 5, batas: 60 } }).sesi).toEqual(dataAwal().sesi);
+  for (const nama of ['__proto__', 'constructor', 'toString', 'tidakada']) expect(adaBenda(nama)).toBe(false);
+  expect(adaBenda('mobil')).toBe(true);
 });
 test('nilai di luar batas dijepit, karya tidak sah dibuang', () => {
   const d = rapikan({

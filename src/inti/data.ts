@@ -77,7 +77,7 @@ export function rapikan(mentah: unknown): Data {
     hadiahKe: bulat(d.hadiahKe, 0, 1e6, 0),
     karya: karya.slice(-60),
     istana: bulat(d.istana, 0, 1e6, 0),
-    sesi: typeof sesi.tanggal === 'string'
+    sesi: typeof sesi.tanggal === 'string' && /^\d{4}-\d\d-\d\d$/.test(sesi.tanggal)
       ? {
         tanggal: sesi.tanggal, terpakai: bulat(sesi.terpakai, 0, 86400, 0),
         batas: Math.max(lawas ? jatah(lama, sesi.tanggal) * 60 : 0, bulat(sesi.batas, 60, 86400, jatah(lama, sesi.tanggal) * 60) - (bawaanLama ? 15 * 60 : 0), 60),
