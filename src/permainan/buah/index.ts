@@ -4,6 +4,7 @@ import { IKON } from '../../antarmuka/ikon';
 import { Adegan, halus } from '../../dunia/adegan';
 import { bahan, bayangan, gabung, jala, type Bagian } from '../../dunia/bentuk';
 import { Lila } from '../../dunia/tokoh';
+import { data } from '../../inti/simpanan';
 import { efek, ucap } from '../../inti/suara';
 import { pujian, type PembuatPermainan } from '../jenis';
 import { buatSoal, type Buah, type SoalBuah } from './soal';
@@ -39,7 +40,7 @@ export const buat: PembuatPermainan = (k) => {
   const kartu = el('div', { kelas: 'kartu-soal' });
   const hitungan = el('div', { kelas: 'hitungan' }, '0');
   const kembali = tombol('bulat', 'Kembalikan satu buah', IKON.balik, () => kembalikan());
-  const siap = tombol('bulat besar hijau', 'Berikan kepada Lila', IKON.cek, () => { void periksa(); });
+  const siap = tombol('bulat besar hijau', `Berikan kepada ${data.nama.lila}`, IKON.cek, () => { void periksa(); });
   k.lapisan.append(kartu, hitungan, el('div', { kelas: 'bawah' }, kembali, siap));
   a.saatTata = () => {
     const p = a.keLayar(KERANJANG.clone().setY(0.3).setZ(KERANJANG.z + 1));

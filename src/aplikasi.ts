@@ -1,13 +1,15 @@
 import peta from './isi/peta.json';
 import { ajakanPasang, iphone, kunciOrangTua, ruangOrangTua, terpasang } from './antarmuka/orangtua';
 import { el, tombol } from './antarmuka/el';
+import { perkenalan } from './antarmuka/nama';
 import { IKON } from './antarmuka/ikon';
 import type { Panggung } from './dunia/panggung';
 import { Pulau, PULAU, TEMPAT, type NamaPulau } from './dunia/pulau';
 import { TINGKAT_MAKS, type NamaPermainan } from './inti/data';
+import { isiNama } from './inti/nama';
 import { fase, segarkan } from './inti/sesi';
 import * as S from './inti/simpanan';
-import { bukaSuara, efek, hentikanUcapan, jedaSuara, ucap } from './inti/suara';
+import { bukaSuara, efek, hentikanUcapan, jedaSuara, salam, ucap } from './inti/suara';
 import { catat } from './inti/tingkat';
 import type { PembuatPermainan, Permainan } from './permainan/jenis';
 
@@ -28,8 +30,12 @@ const MUAT: Record<NamaPermainan | 'sanggar', () => Promise<{ buat: PembuatPerma
 };
 const PER_HADIAH = 3;
 const NAMA_PULAU: Record<NamaPulau, string> = { hutan: 'Pulau Hutan', salju: 'Pulau Salju', penemu: 'Pulau Penemu', laut: 'Pulau Laut' };
+const HURUF = [['C', 'Cerdas'], ['E', 'Eksploratif'], ['R', 'Riang'], ['I', 'Imajinatif'], ['A', 'Asyik']] as const;
 /** Tuan rumah memperkenalkan diri pada kunjungan pertama. */
 const SAPAAN: Partial<Record<NamaPulau, string>> = { salju: 'wawo.halo', penemu: 'baut.halo', laut: 'gugu.halo' };
+
+/** Menunggu sampai aplikasi terlihat, supaya ucapan berikutnya tidak hilang. */
+const terlihat = async () => { while (document.hidden) await new Promise((ya) => document.addEventListener('visibilitychange', ya, { once: true })); };
 
 /** Alur aplikasi: judul, pulau, permainan, hadiah, tidur. Hanya di sini adegan berpindah. */
 export class Aplikasi {
@@ -119,12 +125,49 @@ export class Aplikasi {
     p.berputar = true;
     p.tujuan[2].grup.visible = false; // tempatnya dipakai tombol Main
     this.panggung.pasang(p);
-    this.lapisan.append(el('h1', {}, 'CERIA'), tombol('mulai', 'Main', IKON.main, () => {
-      bukaSuara();
-      void S.mintaTetap();
-      this.saatJudul(false);
-      void this.ganti(() => (fase(S.data.sesi) === 'malam' ? this.malam() : this.pulau(true)));
-    }));
+    this.lapisan.append(el('h1', { 'aria-label': 'CERIA' }, ...HURUF.map(([h]) => el('span', {}, h))),
+      tombol('mulai', 'Main', IKON.main, () => { void this.masuk(); }),
+      tombol('bulat ganti-nama', 'Ganti nama tokoh', IKON.nama, () => { void this.gantiNama(); }));
+  }
+
+  /** Dari layar judul: lagu pembuka, berkenalan (sekali), lalu pulau. */
+  private async masuk() {
+    if (this.pindah) return;
+    this.pindah = true;
+    bukaSuara();
+    void S.mintaTetap();
+    this.saatJudul(false);
+    try {
+      if (fase(S.data.sesi) !== 'malam') {
+        await this.salam();
+        await terlihat();
+        if (!S.data.kenal) await perkenalan(this.panggung.potret());
+      }
+    } finally { this.pindah = false; }
+    void this.ganti(() => (fase(S.data.sesi) === 'malam' ? this.malam() : this.pulau(true)));
+  }
+
+  /** Huruf CERIA melompat bergantian bersama artinya. Ketuk di mana saja untuk melewati. */
+  private async salam() {
+    this.lapisan.querySelectorAll('button').forEach((b) => b.remove());
+    const huruf = [...this.lapisan.querySelectorAll('h1 span')];
+    const arti = el('p', { kelas: 'arti' });
+    const lewati = tombol('lewati', 'Lewati', undefined, hentikanUcapan);
+    lewati.disabled = true; // ketukan beruntun pada Main tidak melewati lagunya
+    setTimeout(() => { lewati.disabled = false; }, 700);
+    this.lapisan.append(arti, lewati);
+    await salam((i) => {
+      huruf.forEach((h, n) => h.classList.toggle('lompat', i < 0 || n === i));
+      arti.textContent = i < 0 ? '' : HURUF[i][1];
+    });
+  }
+
+  private async gantiNama() {
+    if (this.pindah || document.querySelector('.lembar')) return;
+    bukaSuara();
+    this.saatJudul(false);
+    await perkenalan(this.panggung.potret(), false);
+    this.saatJudul(true);
   }
 
   private pulau(sapa = false) {
@@ -135,15 +178,16 @@ export class Aplikasi {
     const p = new Pulau(S.data, this.pulauKini);
     this.panggung.pasang(p);
     const papan = TEMPAT.filter((t) => t.pulau === p.nama).map((t) => {
-      const b = tombol(`tempat ${t.id}`, t.label, undefined, () => {
+      const label = isiNama(t.label, S.data.nama);
+      const b = tombol(`tempat ${t.id}`, label, undefined, () => {
         if (this.pindah) return;
         this.pindah = true;
         efek('ketuk');
         void ucap(`tempat.${t.id}`);
         void p.jalanKe(t.id).then(() => { this.pindah = false; return this.main(t.id); });
-      }, el('span', { ikon: IKON[t.id] }), el('b', {}, t.label));
+      }, el('span', { ikon: IKON[t.id] }), el('b', {}, label));
       this.lapisan.append(b);
-      return { b, id: t.id };
+      return { b, id: t.id, tepi: Math.max(52, b.offsetWidth / 2 + 6) };
     });
     const berlayar = PULAU.filter((n) => n !== p.nama).map((ke) => ({ ke, b: tombol(`tujuan ${ke}`, `Ke ${NAMA_PULAU[ke]}`, undefined, () => {
       if (this.pindah) return;
@@ -166,9 +210,9 @@ export class Aplikasi {
         const x = Math.min(p.lebarLayar - 84, Math.max(84, j.x));
         b.style.transform = `translate(${x}px, ${j.y}px) translate(-50%, ${depan ? '18%' : '-100%'})`;
       }
-      for (const { b, id } of papan) {
+      for (const { b, id, tepi } of papan) {
         const l = p.keLayar(p.posisi(id, id === 'buah' ? 3 : id === 'istana' || id === 'gerbang' || id === 'timbang' ? 2.5 : 1.9));
-        const x = Math.min(p.lebarLayar - 52, Math.max(52, l.x));
+        const x = Math.min(p.lebarLayar - tepi, Math.max(tepi, l.x));
         b.style.transform = `translate(${x}px, ${l.y}px) translate(-50%, -100%)`;
       }
     });
@@ -262,7 +306,7 @@ export class Aplikasi {
     if (this.pindah || document.querySelector('.lembar')) return;
     hentikanUcapan();
     if (!(await kunciOrangTua())) return;
-    await ruangOrangTua();
+    await ruangOrangTua(this.panggung.potret());
     this.senjaDisebut = false;
     await this.ganti(() => this.pulau());
   }

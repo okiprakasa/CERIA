@@ -1,6 +1,7 @@
 import { dataAwal, rapikan, type Data } from './data';
 
-export interface Rekaman { tipe: string; isi: ArrayBuffer }
+/** `teks` adalah kalimat saat direkam, supaya rekaman dengan nama tokoh yang sudah diganti tidak diputar. */
+export interface Rekaman { tipe: string; isi: ArrayBuffer; teks?: string }
 
 /** IndexedDB, dengan cadangan di memori bila peramban menolaknya (misalnya mode samaran). */
 let db: IDBDatabase | null = null;
@@ -58,10 +59,10 @@ const keTeks = (b: ArrayBuffer) => {
 };
 
 export async function cadangkan(): Promise<string> {
-  const suara: Record<string, { tipe: string; isi: string }> = {};
+  const suara: Record<string, { tipe: string; isi: string; teks?: string }> = {};
   for (const k of await daftarRekaman()) {
     const r = await rekaman(k);
-    if (r) suara[k] = { tipe: r.tipe, isi: keTeks(r.isi) };
+    if (r) suara[k] = { tipe: r.tipe, isi: keTeks(r.isi), teks: r.teks };
   }
   return JSON.stringify({ aplikasi: 'CERIA', data, rekaman: suara });
 }
@@ -70,9 +71,9 @@ export async function cadangkan(): Promise<string> {
 export async function pulihkan(teks: string, kunciSah: (k: string) => boolean): Promise<void> {
   const b = JSON.parse(teks);
   if (b?.aplikasi !== 'CERIA' || typeof b.data !== 'object' || b.data === null) throw new Error('Bukan berkas cadangan CERIA');
-  const suara = Object.entries((b.rekaman ?? {}) as Record<string, { tipe?: unknown; isi?: unknown }>)
+  const suara = Object.entries((b.rekaman ?? {}) as Record<string, { tipe?: unknown; isi?: unknown; teks?: unknown }>)
     .filter(([k, r]) => kunciSah(k) && typeof r?.tipe === 'string' && typeof r.isi === 'string')
-    .map(([k, r]) => [k, { tipe: r.tipe as string, isi: Uint8Array.from(atob(r.isi as string), (c) => c.charCodeAt(0)).buffer }] as const);
+    .map(([k, r]) => [k, { tipe: r.tipe as string, isi: Uint8Array.from(atob(r.isi as string), (c) => c.charCodeAt(0)).buffer, teks: typeof r.teks === 'string' ? r.teks : undefined }] as const);
   await hapusSemua();
   data = rapikan(b.data);
   for (const [k, r] of suara) await simpanRekaman(k, r);
