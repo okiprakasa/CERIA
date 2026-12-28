@@ -138,6 +138,7 @@ async function alur(bagian, nama, width, height) {
   const main = await hal.locator('.mulai').boundingBox();
   for (let i = 0; i < 4; i++) { await hal.mouse.click(main.x + 58, main.y + 58); await hal.waitForTimeout(120); } // ketukan beruntun tidak melewati apa pun
   await hal.waitForFunction(() => document.querySelector('.arti')?.textContent === 'Eksploratif');
+  await hal.waitForFunction(() => { const s = document.querySelector('.lewati:enabled span'); return s && getComputedStyle(s).opacity === '1'; });
   await foto('salam');
   await hal.waitForSelector('.lanjut', { timeout: 30_000 }); // lagu pembuka selesai sendiri
   await foto('nama');
@@ -573,6 +574,19 @@ async function alur(bagian, nama, width, height) {
   await rekam.getByText('Rekam', { exact: true }).click();
   await rekam.getByText('Berhenti').click({ delay: 400 });
   await rekam.getByText('Suara Anda').waitFor();
+  catatan('cari');
+  await hal.fill('.cari', 'SENJA sore');
+  await hal.waitForSelector('text=Tidak ditemukan');
+  await hal.fill('.cari', 'sudah SORE');
+  await hal.waitForSelector('text="1 ditemukan."');
+  pastikan((await rekam.locator('b').textContent()).startsWith('Hari sudah sore.'), 'hasil pencarian kalimat keliru');
+  await rekam.getByText('Rekam', { exact: true }).click();
+  await rekam.getByText('Berhenti').click({ delay: 400 });
+  await rekam.getByText('Suara Anda').waitFor();
+  await hal.locator('.bagian-rekam').evaluate((e) => e.scrollIntoView());
+  await foto('cari');
+  await hal.fill('.cari', '');
+  await hal.waitForSelector('[aria-label="Kelompok ucapan"]');
   catatan('cadangan');
   const [unduh] = await Promise.all([hal.waitForEvent('download'), hal.click('text="Cadangkan"')]);
   const berkas = await unduh.path();

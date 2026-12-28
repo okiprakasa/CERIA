@@ -147,12 +147,12 @@ export class Aplikasi {
     void this.ganti(() => (fase(S.data.sesi) === 'malam' ? this.malam() : this.pulau(true)));
   }
 
-  /** Huruf CERIA melompat bergantian bersama artinya. Ketuk di mana saja untuk melewati. */
+  /** Huruf CERIA melompat bergantian bersama artinya. Tombol Lewati terlihat, dan ketukan di mana saja juga melewati. */
   private async salam() {
     this.lapisan.querySelectorAll('button').forEach((b) => b.remove());
     const huruf = [...this.lapisan.querySelectorAll('h1 span')];
     const arti = el('p', { kelas: 'arti' });
-    const lewati = tombol('lewati', 'Lewati', undefined, hentikanUcapan);
+    const lewati = tombol('lewati', 'Lewati', undefined, hentikanUcapan, el('span', {}, 'Lewati', el('i', { ikon: IKON.lewati })));
     lewati.disabled = true; // ketukan beruntun pada Main tidak melewati lagunya
     setTimeout(() => { lewati.disabled = false; }, 700);
     this.lapisan.append(arti, lewati);

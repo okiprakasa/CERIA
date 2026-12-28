@@ -100,14 +100,14 @@ Menit ke-40: langit menjadi senja. Menit ke-45: soal berjalan diselesaikan dulu,
 
 ## Ruang orang tua
 Kunci: tahan tombol 3 detik, lalu jawab perkalian dua angka dengan satu angka (acak). Tidak ada PIN yang bisa terlupa.
-Isi: lama sesi, tambah waktu, nama tokoh, ringkasan per permainan, tingkat, suara dan musik, rekam suara, cadangkan/pulihkan berkas, hapus data.
+Isi: lama sesi, tambah waktu, nama tokoh, ringkasan per permainan, tingkat, suara dan musik, rekam suara (dengan pencarian kalimat di semua kelompok), cadangkan/pulihkan berkas, hapus data.
 
 ## Suara
 Urutan: rekaman orang tua, lalu `speechSynthesis` (`id-ID` atau `en-US`), lalu gambar saja. Tiap ucapan punya kunci, misalnya `suku.ku`. Rekaman memakai `MediaRecorder`, disimpan di IndexedDB; pilih format dengan `isTypeSupported` karena iPhone dan Android berbeda. Efek bunyi dibuat dengan Web Audio.
 
 Rekaman menyimpan kalimatnya. Bila nama tokoh di dalam kalimat itu sudah diganti, suara perangkat dipakai sampai direkam ulang.
 
-Lagu pembuka: setelah tombol Main ditekan (aturan iOS), "Ceria!", lalu Cerdas, Eksploratif, Riang, Imajinatif, Asyik dengan nada yang makin tinggi sementara hurufnya melompat. Ketuk layar untuk melewati. Orang tua dapat merekamnya sendiri di kelompok "Pembuka CERIA". Layar nama tokoh memberi tahu orang tua bahwa suara dapat diganti.
+Lagu pembuka: setelah tombol Main ditekan (aturan iOS), "Ceria!", lalu Cerdas, Eksploratif, Riang, Imajinatif, Asyik dengan nada yang makin tinggi sementara hurufnya melompat. Tombol "Lewati" terlihat di bawah; ketukan di mana saja juga melewati. Orang tua dapat merekamnya sendiri di kelompok "Pembuka CERIA". Layar nama tokoh memberi tahu orang tua bahwa suara dapat diganti.
 
 ## Simpanan
 IndexedDB, dengan nomor versi. Minta `navigator.storage.persist()`. Di iPhone, minta orang tua memasang ke Layar Utama SEBELUM bermain dan merekam: simpanan aplikasi terpasang terpisah dari Safari.

@@ -27,6 +27,22 @@ for (const w of warna) daftar(`warna.${w.nama}`, 'warna', w.nama);
 /** Kalimat dengan nama tokoh pilihan pemain. */
 export const teksUcapan = (kunci: string) => isiNama(UCAPAN.get(kunci)?.teks ?? '', data.nama);
 
+const polos = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** Kunci ucapan yang memuat semua kata yang dicari, dari semua kelompok. Yang sama persis di depan, lalu yang cocok di awal kata. */
+export function cariUcapan(cari: string): string[] {
+  const c = polos(cari);
+  if (!c) return [];
+  const kataCari = c.split(' ');
+  const hasil: string[][] = [[], [], []];
+  for (const kunci of UCAPAN.keys()) {
+    const t = polos(teksUcapan(kunci));
+    if (!kataCari.every((k) => t.includes(k))) continue;
+    hasil[t === c ? 0 : kataCari.every((k) => ` ${t}`.includes(` ${k}`)) ? 1 : 2].push(kunci);
+  }
+  return hasil.flat();
+}
+
 /** Rekaman orang tua untuk satu ucapan. `usang` berarti nama tokoh di dalamnya sudah diganti sejak direkam. */
 export async function rekamanUcapan(kunci: string): Promise<{ r?: Rekaman; usang: boolean }> {
   const r = await rekaman(kunci);

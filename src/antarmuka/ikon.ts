@@ -5,6 +5,7 @@ export const IKON = {
   nama: garis('<path d="M7 41v-8L31 9l8 8-24 24zM26 14l8 8"/>'),
   suara: garis('<path d="M8 19v10h7l10 8V11l-10 8z" fill="currentColor"/><path d="M32 18q4 6 0 12M38 12q8 12 0 24"/>'),
   main: garis('<path d="M16 10v28l22-14z" fill="currentColor"/>'),
+  lewati: garis('<path d="M8 11v26l15-13zM23 11v26l15-13z" fill="currentColor"/><path d="M42 11v26"/>'),
   cek: garis('<path d="m9 25 10 10 20-22"/>'),
   balik: garis('<path d="M18 10 8 20l10 10"/><path d="M9 20h17a10 10 0 0 1 0 20h-6"/>'),
   orangtua: garis('<circle cx="17" cy="14" r="6"/><circle cx="34" cy="20" r="4.5"/><path d="M6 39v-4a11 11 0 0 1 22 0v4M33 32a8 8 0 0 1 9 7"/>'),

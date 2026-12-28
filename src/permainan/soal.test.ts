@@ -13,7 +13,7 @@ import isiUcapan from '../isi/ucapan.json';
 import { buatSoal as pasir, Jejak, tulis, type Titik } from './pasir/soal';
 import { beda, buatSoal as botol, jumlah } from './botol/soal';
 import { buatSoal as timbang, MAKS } from './timbang/soal';
-import { UCAPAN } from '../inti/ucapan';
+import { cariUcapan, UCAPAN } from '../inti/ucapan';
 import { buatSoal as tito, jalankan, terpendek, type SoalTito } from './tito/soal';
 
 const ulangi = (n: number, f: (benih: number) => void) => { for (let i = 0; i < n; i++) f(i); };
@@ -257,4 +257,10 @@ test('setiap kunci ucapan yang disebut di kode memang ada', () => {
   const kode = Object.values(import.meta.glob('../**/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>).join('\n');
   const awalan = [...new Set(Object.keys({ ...isiUcapan.salam, ...isiUcapan.petunjuk }).map((k) => k.split('.')[0]))].join('|');
   for (const [, k] of kode.matchAll(new RegExp(`'((?:${awalan})\\.[a-z0-9]+)'`, 'g'))) expect([k, UCAPAN.has(k)]).toEqual([k, true]);
+});
+test('pencarian ucapan menemukan kalimat dari semua kelompok', () => {
+  expect(cariUcapan('  HALO cimi!')).toContain('sapa.halo'); // nama tokoh, bukan "{cimi}"
+  expect(cariUcapan('sore sudah')).toEqual(['umum.senja']);
+  expect(UCAPAN.get(cariUcapan('hebat')[0])?.teks).toBe('Hebat!');
+  for (const kosong of ['', '  ', '?!', 'zzzz']) expect(cariUcapan(kosong)).toEqual([]);
 });

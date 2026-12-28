@@ -3,10 +3,13 @@ import { dataAwal, PERMAINAN, PILIHAN_LAMA, TINGKAT_MAKS, type NamaPermainan } f
 import { sesiBaru, sisa, tambahWaktu } from '../inti/sesi';
 import * as S from '../inti/simpanan';
 import { adaSuara, bukaSuara, hentikanUcapan, putarRekaman, rekam, ucap, type Perekam } from '../inti/suara';
-import { KELOMPOK, rekamanUcapan, teksUcapan, UCAPAN } from '../inti/ucapan';
+import { cariUcapan, KELOMPOK, rekamanUcapan, teksUcapan, UCAPAN } from '../inti/ucapan';
 import { el, tombol } from './el';
 import { IKON } from './ikon';
 import { kolomNama, type Potret } from './nama';
+
+/** Hasil pencarian yang ditampilkan sekaligus, supaya daftar tetap ringan di HP. */
+const HASIL_MAKS = 40;
 
 const judul = (n: NamaPermainan) => teksUcapan(`tempat.${n}`);
 const ISI_TINGKAT: Record<NamaPermainan, string[]> = {
@@ -157,23 +160,35 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
     function rekaman() {
       const daftar = el('ul', { kelas: 'rekaman' });
       const pilih = el('select', { 'aria-label': 'Kelompok ucapan' }, ...Object.entries(KELOMPOK).map(([k, n]) => el('option', { value: k }, n)));
+      const cari = el('input', { type: 'search', kelas: 'cari', placeholder: 'Cari kalimat atau kata', 'aria-label': 'Cari kalimat atau kata', autocomplete: 'off', enterkeyhint: 'search' });
+      const hasil = el('p', { kelas: 'redup', role: 'status' });
+      let giliran = 0; // hanya permintaan terakhir yang boleh mengisi daftar
       const isi = async () => {
+        const ini = ++giliran;
         await batalRekam();
-        const kelompok = pilih.value;
+        const mencari = cari.value.trim() !== '';
+        const cocok = mencari ? cariUcapan(cari.value) : [...UCAPAN].filter(([, u]) => u.kelompok === pilih.value).map(([kunci]) => kunci);
+        const tampil = mencari ? cocok.slice(0, HASIL_MAKS) : cocok;
         const ada = new Set(await S.daftarRekaman());
-        const baris = await Promise.all([...UCAPAN].filter(([, u]) => u.kelompok === kelompok).map(async ([kunci]) =>
-          barisRekam(kunci, teksUcapan(kunci), ada.has(kunci), ada.has(kunci) && (await rekamanUcapan(kunci)).usang)));
-        if (kelompok === pilih.value) daftar.replaceChildren(...baris);
+        const baris = await Promise.all(tampil.map(async (kunci) =>
+          barisRekam(kunci, teksUcapan(kunci), ada.has(kunci), ada.has(kunci) && (await rekamanUcapan(kunci)).usang, mencari)));
+        if (ini !== giliran) return;
+        pilih.hidden = mencari;
+        hasil.textContent = !mencari ? '' : !cocok.length ? 'Tidak ditemukan. Coba satu kata saja dari kalimatnya.'
+          : cocok.length > tampil.length ? `${cocok.length} ditemukan, ${tampil.length} teratas ditampilkan. Tambah kata agar lebih tepat.` : `${cocok.length} ditemukan.`;
+        daftar.replaceChildren(...baris);
       };
       pilih.addEventListener('change', () => void isi());
+      cari.addEventListener('input', () => void isi());
+      cari.addEventListener('keydown', (e) => { if (e.key === 'Enter') cari.blur(); }); // menutup papan ketik
       void isi();
       segarkanRekaman = isi;
-      const b = bagian('Rekam suara Anda', el('p', {}, 'Rekaman Anda menggantikan suara perangkat dan hanya tersimpan di HP ini.'), pilih, daftar);
+      const b = bagian('Rekam suara Anda', el('p', {}, 'Rekaman Anda menggantikan suara perangkat dan hanya tersimpan di HP ini.'), cari, pilih, hasil, daftar);
       b.classList.add('bagian-rekam');
       return b;
     }
 
-    function barisRekam(kunci: string, teks: string, ada: boolean, usang: boolean): HTMLElement {
+    function barisRekam(kunci: string, teks: string, ada: boolean, usang: boolean, denganKelompok: boolean): HTMLElement {
       const status = el('span', { kelas: 'redup' }, usang ? 'Nama tokoh berubah, rekam ulang' : ada ? 'Suara Anda' : 'Suara perangkat');
       const rekamTombol = el('button', { type: 'button', kelas: 'teks' }, 'Rekam');
       const hapus = el('button', { type: 'button', kelas: 'teks', disabled: !ada }, 'Hapus');
@@ -206,7 +221,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         } finally { rekamTombol.disabled = false; }
       });
       hapus.addEventListener('click', async () => { await S.hapusRekaman(kunci); status.textContent = 'Suara perangkat'; hapus.disabled = true; });
-      return el('li', {}, el('div', {}, el('b', {}, teks), status), el('div', { kelas: 'tombol2' }, rekamTombol,
+      return el('li', {}, el('div', {}, el('b', {}, teks), denganKelompok && el('span', { kelas: 'redup' }, `${KELOMPOK[UCAPAN.get(kunci)!.kelompok]} · `), status), el('div', { kelas: 'tombol2' }, rekamTombol,
         el('button', { type: 'button', kelas: 'teks', saat: { click: () => { if (!perekam) void ucap(kunci); } } }, 'Dengar'), hapus));
     }
 
