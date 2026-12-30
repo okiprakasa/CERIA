@@ -217,14 +217,18 @@ i.buah.coret::after { content: ""; position: absolute; left: -3px; right: -3px; 
 .kemajuan { padding: 8px 0 14px; border-bottom: 1px solid #e9edf5; } .kemajuan select { width: 100%; margin-top: 6px; }
 .redup { color: #5d6880; font-size: 14px; } .lembar .bulat.redup { color: inherit; }
 .peringatan { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #fff4d9; }
+.lembar textarea { display: block; width: 100%; min-height: 110px; padding: 10px 12px; font: inherit; border: 1px solid #b9c2d3; border-radius: 12px; background: #fff; color: inherit; resize: vertical; }
+.surel { margin-top: 10px; overflow-wrap: anywhere; } .surel b { user-select: text; -webkit-user-select: text; }
+.isi-cadangan { margin-top: 8px; }
+.riwayat { margin-top: 6px; } .riwayat summary { min-height: 46px; display: list-item; align-content: center; font-weight: 600; cursor: pointer; } .riwayat div { padding: 10px 0; border-top: 1px solid #e9edf5; } .riwayat ul { padding-left: 20px; }
 .bagian-rekam > .teks { margin-top: 8px; }
 .cari { width: 100%; margin: 10px 0; appearance: none; -webkit-appearance: none; }
 .rekaman { list-style: none; padding: 0; margin-top: 10px; } .rekaman li { padding: 12px 0; border-top: 1px solid #e9edf5; } .rekaman .tombol2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .rekaman .teks { padding: 8px 0; font-size: 15px; } .rekaman b { display: block; }
-.kabar { position: absolute; left: 14px; right: 14px; bottom: calc(var(--bawah) + 12px); padding: 12px 16px; border-radius: 12px; background: var(--tinta); color: #fff; } .kabar:empty { display: none; }
+.kabar { pointer-events: none; position: absolute; left: 14px; right: 14px; bottom: calc(var(--bawah) + 12px); padding: 12px 16px; border-radius: 12px; background: var(--tinta); color: #fff; } .kabar:empty { display: none; }
 .tahan { height: 72px; border-radius: 20px; font-weight: 700; background: linear-gradient(90deg, #ffd23f 50%, #e9edf5 50%) 100% 0 / 201% 100%; touch-action: none; }
 .tahan.ditahan { background-position: 0 0; transition: background-position 3s linear; }
 
-input { user-select: text; -webkit-user-select: text; }
+input, textarea { user-select: text; -webkit-user-select: text; }
 
 /* Nama tokoh */
 .daftar-nama { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }

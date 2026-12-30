@@ -1,0 +1,32 @@
+[
+  { "versi": "1.6", "tanggal": "2026-12-30", "isi": [
+    "Semua pulau terlihat di layar komputer dan tablet.",
+    "Isi cadangan disebutkan dengan jelas, termasuk jumlah rekaman suara.",
+    "Tombol bagikan, masukan dan saran, serta riwayat versi."
+  ] },
+  { "versi": "1.5", "tanggal": "2026-12-30", "isi": [
+    "Pulau Kebaikan: Tebak Rasa, Pilihan Baik, dan Bagi Adil.",
+    "Rekaman suara dapat diunduh satu per satu atau sekaligus."
+  ] },
+  { "versi": "1.4", "tanggal": "2026-12-28", "isi": [
+    "Pencarian kalimat yang ingin direkam.",
+    "Tombol Lewati di lagu pembuka."
+  ] },
+  { "versi": "1.3", "tanggal": "2026-12-26", "isi": [
+    "Nama tokoh dapat diganti.",
+    "Lagu pembuka CERIA.",
+    "Lama bermain bawaan 45 menit per hari.",
+    "Pengamanan aplikasi diperkuat, dan cadangan yang rusak tidak lagi mengganggu permainan."
+  ] },
+  { "versi": "1.2", "tanggal": "2026-12-25", "isi": [
+    "Pulau Laut: Tulis di Pasir, Botol Pesan, dan Timbangan Mutiara."
+  ] },
+  { "versi": "1.1", "tanggal": "2026-12-24", "isi": [
+    "Pulau Salju: Lentera Pola, Es Kejutan, dan Istana Balok.",
+    "Pulau Penemu untuk anak 7-9 tahun.",
+    "Perbaikan tombol tahan 3 detik dan batu jembatan yang terhalang."
+  ] },
+  { "versi": "1.0", "tanggal": "2026-12-24", "isi": [
+    "Pulau Hutan dengan tiga permainan, Sanggar Warna, dan ruang orang tua."
+  ] }
+]

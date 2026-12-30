@@ -67,8 +67,8 @@ export async function cadangkan(): Promise<string> {
   return JSON.stringify({ aplikasi: 'CERIA', data, rekaman: suara });
 }
 
-/** Berkas diperiksa seluruhnya sebelum ada yang ditimpa. */
-export async function pulihkan(teks: string, kunciSah: (k: string) => boolean): Promise<void> {
+/** Berkas diperiksa seluruhnya sebelum ada yang ditimpa. Mengembalikan jumlah rekaman yang dipulihkan. */
+export async function pulihkan(teks: string, kunciSah: (k: string) => boolean): Promise<number> {
   const b = JSON.parse(teks);
   if (b?.aplikasi !== 'CERIA' || typeof b.data !== 'object' || b.data === null) throw new Error('Bukan berkas cadangan CERIA');
   const suara = Object.entries((b.rekaman ?? {}) as Record<string, { tipe?: unknown; isi?: unknown; teks?: unknown }>)
@@ -78,4 +78,5 @@ export async function pulihkan(teks: string, kunciSah: (k: string) => boolean): 
   data = rapikan(b.data);
   for (const [k, r] of suara) await simpanRekaman(k, r);
   await simpan();
+  return suara.length;
 }

@@ -3,7 +3,9 @@ import { dataAwal, PERMAINAN, PILIHAN_LAMA, TINGKAT_MAKS, type NamaPermainan } f
 import { sesiBaru, sisa, tambahWaktu } from '../inti/sesi';
 import * as S from '../inti/simpanan';
 import { adaSuara, bukaSuara, hentikanUcapan, putarRekaman, rekam, ucap, type Perekam } from '../inti/suara';
+import { alamatSurel, SUREL, tanggalPanjang, VERSI_KINI } from '../inti/tentang';
 import { akhiran, namaBerkas, susunBerkas, zip } from '../inti/unduhan';
+import riwayat from '../isi/versi.json';
 import { cariUcapan, KELOMPOK, rekamanUcapan, teksUcapan, UCAPAN } from '../inti/ucapan';
 import { el, tombol } from './el';
 import { IKON } from './ikon';
@@ -125,7 +127,13 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
     /** Mematikan mikrofon dan membuang rekaman yang belum disimpan. */
     const batalRekam = async () => { const p = perekam; perekam = null; await p?.berhenti(); };
     const kabar = el('p', { kelas: 'kabar', role: 'status' });
-    const beri = (t: string) => { kabar.textContent = t; };
+    let jamKabar = 0;
+    /** Pesan singkat di bawah layar. Hilang sendiri supaya tidak menutupi bagian paling bawah. */
+    const beri = (t: string) => {
+      kabar.textContent = t;
+      clearTimeout(jamKabar);
+      jamKabar = window.setTimeout(() => { kabar.textContent = ''; }, 8000);
+    };
     const simpan = () => void S.simpan();
 
     async function tutup() {
@@ -159,6 +167,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         tombol('teks', 'Mulai sesi baru', undefined, () => { S.data.sesi = sesiBaru(S.data.setelan.lama); tulis(); simpan(); }, 'Mulai sesi baru')));
     }
 
+    let segarkanCadangan: (rekaman: number) => void = () => undefined;
     let segarkanRekaman: () => Promise<void> = async () => undefined;
     const nama = () => {
       const kolom = kolomNama(potret);
@@ -191,6 +200,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
       const hitung = async () => {
         siap = undefined;
         const n = (await S.daftarRekaman()).filter((k) => UCAPAN.has(k)).length;
+        segarkanCadangan(n);
         semua.disabled = n === 0;
         semua.textContent = n ? `Unduh semua (${n} rekaman)` : 'Unduh semua';
       };
@@ -288,16 +298,30 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         if (!f) return;
         try {
           const { sesi } = S.data;
-          await S.pulihkan(await f.text(), (k) => UCAPAN.has(k));
+          const n = await S.pulihkan(await f.text(), (k) => UCAPAN.has(k));
           S.data.sesi = sesi; // waktu bermain hari ini tidak ikut berubah
           await S.simpan();
           gambar();
-          beri('Data sudah dipulihkan.');
+          beri(`Data dan ${n} rekaman suara sudah dipulihkan.`);
         } catch { beri('Berkas itu bukan cadangan CERIA yang utuh. Data Anda tidak berubah.'); }
       });
+      const cadangkan = tombol('teks', 'Cadangkan', undefined, () => void simpanBerkas(), 'Cadangkan');
+      cadangkan.removeAttribute('aria-label'); // tulisannya berganti dan sudah cukup jelas
+      let siap: File | undefined; // berkas yang tinggal disimpan dengan satu ketukan lagi
+      const siapkan = (f?: File) => { siap = f; cadangkan.textContent = f ? 'Simpan cadangan sekarang' : 'Cadangkan'; };
       const simpanBerkas = async () => {
-        if (!await unduh(new File([await S.cadangkan()], 'cadangan-ceria.json', { type: 'application/json' }))) beri('Ketuk Cadangkan sekali lagi.');
+        cadangkan.disabled = true;
+        try {
+          const f = siap ?? new File([await S.cadangkan()], 'cadangan-ceria.json', { type: 'application/json' });
+          const selesai = await unduh(f);
+          siapkan(selesai ? undefined : f);
+          // Berkas yang lama menunggu bisa ketinggalan perubahan terbaru.
+          if (!selesai) setTimeout(() => { if (siap === f) siapkan(); }, 30_000);
+        } catch { beri('Cadangan gagal dibuat. Coba lagi.'); siapkan(); }
+        cadangkan.disabled = false;
       };
+      const isi = el('p', { kelas: 'isi-cadangan' });
+      segarkanCadangan = (n) => { siapkan(); isi.textContent = `Isi cadangan: kemajuan, karya, nama tokoh, setelan, dan ${n ? `${n} rekaman suara` : 'rekaman suara (belum ada)'}.`; };
       const hapus = el('button', { type: 'button', kelas: 'teks bahaya' }, 'Hapus semua data');
       let yakin = false;
       hapus.addEventListener('click', async () => {
@@ -310,10 +334,47 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         gambar();
         beri('Semua data sudah dihapus.');
       });
-      return bagian('Data', el('p', {}, 'Semua data hanya ada di HP ini. Simpan cadangan sebelum mengganti HP.'), el('div', { kelas: 'tombol2' },
-        tombol('teks', 'Cadangkan', undefined, () => void simpanBerkas(), 'Cadangkan'),
+      return bagian('Data', el('p', {}, 'Semua data hanya ada di perangkat ini. Untuk pindah ke HP atau komputer lain, cadangkan di sini, lalu pulihkan berkasnya di sana.'), isi, el('div', { kelas: 'tombol2' },
+        cadangkan,
         tombol('teks', 'Pulihkan', undefined, () => berkas.click(), 'Pulihkan')), berkas, hapus);
     }
+
+    const salin = async (teks: string, kabarnya: string) => {
+      try { await navigator.clipboard.writeText(teks); beri(kabarnya); } catch { beri(teks); }
+    };
+
+    /** CERIA tidak mengirim apa pun sendiri: isinya dibuka di aplikasi email milik orang tua. */
+    function masukan() {
+      const tulisan = el('textarea', { rows: 4, maxlength: 1000, placeholder: 'Tulis masukan atau saran', 'aria-label': 'Masukan atau saran' });
+      const kirim = () => {
+        if (!tulisan.value.trim()) { tulisan.focus(); beri('Tulis masukan Anda dulu.'); return; }
+        beri('Aplikasi email dibuka. Tekan kirim di sana. Bila tidak terbuka, salin alamat emailnya.');
+        el('a', { href: alamatSurel(tulisan.value) }).click();
+      };
+      return bagian('Masukan dan saran', tulisan, el('div', { kelas: 'tombol2' },
+        tombol('teks utama', 'Kirim lewat email', undefined, kirim, 'Kirim lewat email'),
+        tombol('teks', 'Salin alamat email', undefined, () => void salin(SUREL, 'Alamat email sudah disalin.'), 'Salin alamat email')),
+      el('p', { kelas: 'surel' }, 'Email pengembang: ', el('b', {}, SUREL)),
+      el('p', { kelas: 'redup' }, 'Hanya tulisan Anda dan nomor versi yang dimasukkan ke email. Data anak tidak disertakan.'));
+    }
+
+    function bagikan() {
+      const url = new URL('./', location.href).href.split(/[?#]/)[0];
+      const kirim = async () => {
+        if (navigator.share) {
+          try { await navigator.share({ title: 'CERIA', text: 'CERIA, game 3D belajar untuk anak TK sampai awal SD.', url }); return; } catch (e) {
+            if ((e as Error).name === 'AbortError') return; // dibatalkan sendiri
+          }
+        }
+        await salin(url, 'Tautan CERIA sudah disalin.');
+      };
+      return bagian('Bagikan CERIA', el('p', {}, 'Ajak keluarga dan teman ikut bermain. Yang dibagikan hanya tautannya.'),
+        el('div', { kelas: 'tombol2' }, tombol('teks utama', 'Bagikan', undefined, () => void kirim(), 'Bagikan')));
+    }
+
+    const versi = () => bagian('Tentang CERIA', el('p', {}, `Versi ${VERSI_KINI}`), el('details', { kelas: 'riwayat' }, el('summary', {}, 'Riwayat versi'),
+      ...riwayat.map((v) => el('div', {}, el('b', {}, `Versi ${v.versi}`), el('span', { kelas: 'redup' }, ` · ${tanggalPanjang(v.tanggal)}`),
+        el('ul', {}, ...v.isi.map((t) => el('li', {}, t)))))));
 
     /** Tombol bila peramban mengizinkan, atau langkah manual. Isinya menyusul bila izin datang belakangan. */
     function pasang() {
@@ -336,7 +397,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
 
     function gambar() {
       l.replaceChildren(el('header', {}, el('h2', {}, 'Ruang orang tua'), tombol('bulat', 'Tutup dan kembali bermain', IKON.cek, () => void tutup())),
-        el('div', { kelas: 'isi' }, waktu(), nama(), kemajuan(), suara(), rekaman(), cadangan(), pasang()), kabar);
+        el('div', { kelas: 'isi' }, waktu(), nama(), kemajuan(), suara(), rekaman(), cadangan(), pasang(), bagikan(), masukan(), versi()), kabar);
     }
     gambar();
     if (keRekaman) l.querySelector('.bagian-rekam')?.scrollIntoView();

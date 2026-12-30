@@ -208,10 +208,12 @@ export class Aplikasi {
     p.tiapBingkai.push(() => {
       for (const [i, { b }] of berlayar.entries()) {
         // Nama pulau yang di depan ditaruh di bawahnya, supaya tidak menutupi pulau ini.
-        const depan = i >= 2;
-        const j = p.keLayar(p.tujuan[i].grup.position.clone().setY(depan ? -0.9 : 1.9));
+        const depan = p.tegak && i >= 2;
+        const { position, scale } = p.tujuan[i].grup;
+        const j = p.keLayar(position.clone().setY(depan ? -0.9 : -0.8 + 2.7 * scale.y));
         const x = Math.min(p.lebarLayar - 84, Math.max(84, j.x));
-        b.style.transform = `translate(${x}px, ${j.y}px) translate(-50%, ${depan ? '18%' : '-100%'})`;
+        const y = depan ? Math.min(p.tinggiLayar - 84, j.y) : Math.max(78, j.y);
+        b.style.transform = `translate(${x}px, ${y}px) translate(-50%, ${depan ? '18%' : '-100%'})`;
       }
       for (const { b, id, tepi } of papan) {
         const l = p.keLayar(p.posisi(id, id === 'buah' ? 3 : ['istana', 'gerbang', 'timbang', 'baik'].includes(id) ? 2.5 : 1.9));

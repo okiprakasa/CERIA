@@ -6,7 +6,7 @@ import { mkdirSync, statSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
-const BAGIAN = ['awal', 'tinggi', 'salju', 'istana', 'penemu', 'logika', 'laut', 'pantai', 'mutiara', 'kebaikan', 'empati', 'malam'];
+const BAGIAN = ['awal', 'tinggi', 'salju', 'istana', 'penemu', 'logika', 'laut', 'pantai', 'mutiara', 'kebaikan', 'empati', 'malam', 'lebar'];
 const UKURAN = [['iphone', 390, 844], ['android', 360, 720]];
 const pilihan = process.argv.slice(2);
 const asing = pilihan.filter((p) => !BAGIAN.includes(p) && !UKURAN.some(([n]) => n === p));
@@ -620,6 +620,22 @@ async function alur(bagian, nama, width, height) {
   }
   }
 
+  if (bagian === 'lebar') {
+  // Komputer dan tablet: keempat pulau tujuan harus terlihat dan bisa diketuk.
+  await mulai();
+  for (const [w, h] of [[1280, 720], [768, 1024], [1024, 768]]) {
+    await hal.setViewportSize({ width: w, height: h });
+    await hal.waitForTimeout(500);
+    const kotak = await hal.$$eval('.tujuan, .tempat, #atas button', (t) => t.map((e) => { const k = e.getBoundingClientRect(); return { n: e.ariaLabel, x: k.x, y: k.y, r: k.right, b: k.bottom }; }));
+    pastikan(await hal.locator('.tujuan').count() === 4, 'pulau tujuan tidak berjumlah empat');
+    for (const [i, a] of kotak.entries()) {
+      pastikan(a.x >= 0 && a.y >= 0 && a.r <= w && a.b <= h, `${a.n} keluar layar ${w}x${h}`);
+      for (const c of kotak.slice(i + 1)) pastikan(a.r <= c.x || c.r <= a.x || a.b <= c.y || c.b <= a.y, `${a.n} menutupi ${c.n} di ${w}x${h}`);
+    }
+    await foto(`lebar${w}`);
+  }
+  }
+
   if (bagian === 'malam') {
   // Senja, lalu malam, lalu kunci orang tua.
   await atur({ sesi: { tanggal: hari, batas: 1800, terpakai: 1600 } });
@@ -696,8 +712,22 @@ async function alur(bagian, nama, width, height) {
   await hal.setInputFiles('input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
   await hal.waitForSelector('text=bukan cadangan CERIA');
   await hal.setInputFiles('input[type=file]', berkas);
-  await hal.waitForSelector('text="Data sudah dipulihkan."');
+  await hal.waitForSelector('text="Data dan 2 rekaman suara sudah dipulihkan."');
   await rekam.getByText('Suara Anda').waitFor();
+  catatan('masukan');
+  await hal.evaluate(() => {
+    window.surel = [];
+    HTMLAnchorElement.prototype.click = function () { window.surel.push(this.href); };
+    navigator.share = async (d) => { window.tautan = d.url; };
+  });
+  await hal.fill('.lembar textarea', 'Tambah lagu & warna');
+  await hal.click('text="Kirim lewat email"');
+  pastikan((await hal.evaluate(() => window.surel.join())).includes('Tambah%20lagu%20%26%20warna'), 'isi masukan tidak masuk ke email');
+  await hal.click('text="Bagikan"');
+  pastikan((await hal.evaluate(() => window.tautan)) === alamat, 'tautan yang dibagikan keliru');
+  await hal.click('text="Riwayat versi"');
+  await hal.locator('.riwayat').evaluate((e) => e.parentElement.previousElementSibling.scrollIntoView());
+  await foto('tentang');
   await hal.click('text="Tambah 10 menit"');
   await hal.click('[aria-label="Tutup dan kembali bermain"]');
   await hal.waitForSelector('.tempat');

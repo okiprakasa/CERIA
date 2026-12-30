@@ -143,24 +143,20 @@ const JAUH: Record<NamaPulau, Bagian[]> = {
   hutan: [['bola', '#7ed36b', 0, 0, 0, 6, 1.6, 4], ...pohon(-1.5, 0, 1, '#48b562'), ...pohon(0, -0.3, 1.3, '#ff8fab'), ...pohon(1.5, 0, 1, '#ffb04d')],
 };
 
-/** Pulau lain yang bisa didatangi: dua di kejauhan dan dua di depan, tempat layar masih lapang. */
-const LETAK_JAUH: [number, number, number][] = [[-4.3, -12, 1], [4.3, -12, 1], [-2.5, 8.6, 0.55], [2.5, 8.6, 0.55]];
-function jauh(a: Adegan, nama: NamaPulau) {
-  return PULAU.filter((n) => n !== nama).map((n, i) => {
-    const [x, z, skala] = LETAK_JAUH[i];
-    const grup = jala(JAUH[n]);
-    grup.position.set(x, -0.8, z);
-    grup.scale.setScalar(skala);
-    a.scene.add(grup);
-    return { nama: n, grup };
-  });
-}
+type Letak = [x: number, z: number, skala: number];
+/** Pulau lain yang bisa didatangi: dua di kejauhan, dan dua di tempat layar masih lapang. */
+const LETAK_JAUH: Letak[] = [[-4.3, -12, 1], [4.3, -12, 1]];
+/** Layar tegak lapang di depan pulau, layar lebar lapang di kiri dan kanannya. `lebar` dan `tinggi` membuat semuanya muat. */
+const TEGAK = { letak: [[-2.5, 8.6, 0.55], [2.5, 8.6, 0.55]] as Letak[], lebar: 12.6, tinggi: 18.5 };
+const LEBAR = { letak: [[-8.4, 1, 0.7], [8.4, 1, 0.7]] as Letak[], lebar: 22, tinggi: 13 };
 
 export class Pulau extends Adegan {
   readonly cimi = new Cimi();
   readonly tanah = new THREE.Group();
   /** Pulau lain yang bisa didatangi. */
   readonly tujuan: { nama: NamaPulau; grup: THREE.Object3D }[];
+  /** Dua pulau terakhir di `tujuan` berada di depan pulau ini, bukan di sampingnya. */
+  tegak = true;
   /** Tokoh yang memperkenalkan diri saat diketuk. */
   readonly penyapa: { tokoh: Tokoh; kunci: string }[] = [];
   berputar = false;
@@ -168,7 +164,7 @@ export class Pulau extends Adegan {
 
   constructor({ karya, istana }: Pick<Data, 'karya' | 'istana'>, readonly nama: NamaPulau = 'hutan') {
     super();
-    this.bingkai = { arah: [0, 0.66, 0.8], sasaran: [0, 0.3, -0.6], lebar: 12.6, tinggi: 13, atas: 0.08, bawah: 0.06 };
+    this.bingkai = { arah: [0, 0.66, 0.8], sasaran: [0, 0.3, -0.6], lebar: TEGAK.lebar, tinggi: TEGAK.tinggi, atas: 0.08, bawah: 0.06 };
     const laut = new THREE.Mesh(new THREE.CircleGeometry(70, 48), this.laut);
     laut.rotation.x = -Math.PI / 2;
     laut.position.y = -0.85;
@@ -176,7 +172,8 @@ export class Pulau extends Adegan {
     buih.rotation.x = -Math.PI / 2;
     buih.position.y = -0.83;
     this.scene.add(laut, buih, this.tanah);
-    this.tujuan = jauh(this, nama);
+    this.tujuan = PULAU.filter((n) => n !== nama).map((n) => ({ nama: n, grup: jala(JAUH[n]) }));
+    this.scene.add(...this.tujuan.map(({ grup }) => grup));
 
     this.tanah.add(jala(ALAM[nama]()));
 
@@ -243,6 +240,21 @@ export class Pulau extends Adegan {
       if (this.berputar) this.tanah.rotation.y += dt * 0.12;
     });
     this.saatGeser = (dx) => { this.tanah.rotation.y += dx * 0.008; };
+  }
+
+  /** Memilih susunan pulau yang membuat pulau ini tampak paling besar di layar. */
+  override tata(w: number, h: number) {
+    const { atas, bawah } = this.bingkai;
+    const jarak = (s: typeof TEGAK) => Math.max((s.lebar * h) / w, s.tinggi / (1 - atas - bawah));
+    this.tegak = jarak(TEGAK) <= jarak(LEBAR);
+    const { letak, lebar, tinggi } = this.tegak ? TEGAK : LEBAR;
+    Object.assign(this.bingkai, { lebar, tinggi });
+    [...LETAK_JAUH, ...letak].forEach(([x, z, skala], i) => {
+      const { grup } = this.tujuan[i];
+      grup.position.set(x, -0.8, z);
+      grup.scale.setScalar(skala);
+    });
+    super.tata(w, h);
   }
 
   posisi(id: NamaPermainan, tinggi = 0): THREE.Vector3 {

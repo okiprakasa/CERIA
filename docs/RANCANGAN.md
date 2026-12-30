@@ -28,7 +28,7 @@ Nama di bawah ini hanya bawaan. Pemain boleh menggantinya (paling banyak 12 huru
 - **Baut**, robot kecil buatan Cimi di Pulau Penemu: badan bulat, wajah layar, satu roda. Lima saudaranya berbeda warna dan bentuk puncak kepala.
 
 ## Pulau Hutan (versi 1)
-Kamera miring dari atas, pulau dapat diputar dengan satu jari. Tiga tempat bersinar pelan; ketuk untuk masuk. Empat pulau lain selalu terlihat dan bisa didatangi: dua di kejauhan, dua di depan.
+Kamera miring dari atas, pulau dapat diputar dengan satu jari. Tiga tempat bersinar pelan; ketuk untuk masuk. Empat pulau lain selalu terlihat dan bisa didatangi: dua di kejauhan, dua di depan. Di layar lebar (komputer, tablet mendatar) dua yang di depan pindah ke kiri dan kanan.
 
 ### 1. Jembatan Suku Kata
 Gambar 3D muncul (kucing). Anak menyeret batu bersuku kata ke celah jembatan: KU + CING. Batu berbunyi saat disentuh. Setelah benar, Cimi menyeberang dan kata Inggrisnya diucapkan ("cat").
@@ -116,7 +116,9 @@ Menit ke-40: langit menjadi senja. Menit ke-45: soal berjalan diselesaikan dulu,
 
 ## Ruang orang tua
 Kunci: tahan tombol 3 detik, lalu jawab perkalian dua angka dengan satu angka (acak). Tidak ada PIN yang bisa terlupa.
-Isi: lama sesi, tambah waktu, nama tokoh, ringkasan per permainan, tingkat, suara dan musik, rekam suara (dengan pencarian kalimat di semua kelompok, unduh satu rekaman atau semuanya sebagai ZIP), cadangkan/pulihkan berkas, hapus data.
+Isi: lama sesi, tambah waktu, nama tokoh, ringkasan per permainan, tingkat, suara dan musik, rekam suara (dengan pencarian kalimat di semua kelompok, unduh satu rekaman atau semuanya sebagai ZIP), cadangkan/pulihkan berkas (termasuk semua rekaman suara), hapus data, bagikan tautan, masukan dan saran, versi dan riwayatnya.
+
+Masukan dibuka di aplikasi email orang tua dan dikirim dari sana; CERIA sendiri tidak mengirim apa pun. Alamat email, tombol bagikan, dan riwayat versi hanya ada di balik kunci orang tua. Setiap rilis: tambah entri teratas di `src/isi/versi.json` dan samakan `version` di `package.json`.
 
 ## Suara
 Urutan: rekaman orang tua, lalu `speechSynthesis` (`id-ID` atau `en-US`), lalu gambar saja. Tiap ucapan punya kunci, misalnya `suku.ku`. Rekaman memakai `MediaRecorder`, disimpan di IndexedDB; pilih format dengan `isTypeSupported` karena iPhone dan Android berbeda. Efek bunyi dibuat dengan Web Audio.
