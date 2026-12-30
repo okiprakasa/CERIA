@@ -3,6 +3,7 @@ import { dataAwal, PERMAINAN, PILIHAN_LAMA, TINGKAT_MAKS, type NamaPermainan } f
 import { sesiBaru, sisa, tambahWaktu } from '../inti/sesi';
 import * as S from '../inti/simpanan';
 import { adaSuara, bukaSuara, hentikanUcapan, putarRekaman, rekam, ucap, type Perekam } from '../inti/suara';
+import { akhiran, namaBerkas, susunBerkas, zip } from '../inti/unduhan';
 import { cariUcapan, KELOMPOK, rekamanUcapan, teksUcapan, UCAPAN } from '../inti/ucapan';
 import { el, tombol } from './el';
 import { IKON } from './ikon';
@@ -25,6 +26,9 @@ const ISI_TINGKAT: Record<NamaPermainan, string[]> = {
   pasir: ['Huruf dan angka yang mudah', 'Huruf dan angka yang lebih sulit', 'Suku kata', 'Kata pendek'],
   botol: ['Benda dan warna', 'Benda, warna, dan ukuran', 'Jumlah, benda, dan warna', 'Benda dan hiasannya'],
   timbang: ['Menyamakan jumlah sampai 6', 'Menambah atau mengambil sampai 10', 'Mencari pelengkap sampai 10', 'Pelengkap sampai 10 dengan angka', 'Pelengkap sampai 20 dengan angka'],
+  rasa: ['Senang dan sedih', 'Ditambah takut', 'Ditambah marah', 'Perasaan dua orang yang berbeda'],
+  baik: ['Kata maaf, tolong, terima kasih, permisi', 'Peduli dan menolong', 'Jujur, antre, dan menghargai', 'Pilihan yang sulit'],
+  bagi: ['Membagi untuk dua teman', 'Membagi untuk tiga teman', 'Menyamakan yang belum sama', 'Membagi dengan sisa'],
 };
 
 type AcaraPasang = Event & { prompt(): Promise<unknown> };
@@ -89,6 +93,25 @@ export function kunciOrangTua(): Promise<boolean> {
       jawab.focus();
     }
   });
+}
+
+/**
+ * Menyimpan berkas ke HP. Di iPhone lewat lembar Bagikan, supaya bisa dipilih "Simpan ke File".
+ * `false`: berkasnya terlalu lama disiapkan sehingga iPhone meminta satu ketukan lagi.
+ */
+async function unduh(f: File): Promise<boolean> {
+  const nama = f.name;
+  if (iphone() && navigator.canShare?.({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); return true; } catch (e) {
+      const sebab = (e as Error).name;
+      if (sebab === 'AbortError') return true; // dibatalkan sendiri
+      if (sebab === 'NotAllowedError') return false;
+    }
+  }
+  const a = el('a', { href: URL.createObjectURL(f), download: nama });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  return true;
 }
 
 /** Ruang orang tua. Selesai saat ditutup. `keRekaman` langsung memperlihatkan bagian rekam suara. */
@@ -162,6 +185,31 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
       const pilih = el('select', { 'aria-label': 'Kelompok ucapan' }, ...Object.entries(KELOMPOK).map(([k, n]) => el('option', { value: k }, n)));
       const cari = el('input', { type: 'search', kelas: 'cari', placeholder: 'Cari kalimat atau kata', 'aria-label': 'Cari kalimat atau kata', autocomplete: 'off', enterkeyhint: 'search' });
       const hasil = el('p', { kelas: 'redup', role: 'status' });
+      const semua = tombol('teks', 'Unduh semua rekaman', undefined, () => void unduhSemua(), 'Unduh semua');
+      semua.removeAttribute('aria-label'); // tulisannya berganti dan sudah cukup jelas
+      let siap: File | undefined; // ZIP yang tinggal disimpan dengan satu ketukan lagi
+      const hitung = async () => {
+        siap = undefined;
+        const n = (await S.daftarRekaman()).filter((k) => UCAPAN.has(k)).length;
+        semua.disabled = n === 0;
+        semua.textContent = n ? `Unduh semua (${n} rekaman)` : 'Unduh semua';
+      };
+      const unduhSemua = async () => {
+        semua.disabled = true;
+        if (siap && await unduh(siap)) { await hitung(); return; }
+        try {
+          const ada = new Set(await S.daftarRekaman());
+          const isi: Parameters<typeof susunBerkas>[0][number][] = [];
+          for (const [kunci, u] of UCAPAN) {
+            const r = ada.has(kunci) ? await S.rekaman(kunci) : undefined;
+            if (r) isi.push({ kelompok: KELOMPOK[u.kelompok], teks: teksUcapan(kunci), r });
+          }
+          const f = new File([zip(susunBerkas(isi))], 'rekaman-ceria.zip', { type: 'application/zip' });
+          const selesai = !isi.length || await unduh(f);
+          await hitung();
+          if (!selesai) { siap = f; semua.textContent = 'Simpan ZIP sekarang'; }
+        } catch { beri('Rekaman gagal diunduh. Coba lagi.'); await hitung(); }
+      };
       let giliran = 0; // hanya permintaan terakhir yang boleh mengisi daftar
       const isi = async () => {
         const ini = ++giliran;
@@ -171,27 +219,33 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         const tampil = mencari ? cocok.slice(0, HASIL_MAKS) : cocok;
         const ada = new Set(await S.daftarRekaman());
         const baris = await Promise.all(tampil.map(async (kunci) =>
-          barisRekam(kunci, teksUcapan(kunci), ada.has(kunci), ada.has(kunci) && (await rekamanUcapan(kunci)).usang, mencari)));
+          barisRekam(kunci, teksUcapan(kunci), ada.has(kunci), ada.has(kunci) && (await rekamanUcapan(kunci)).usang, mencari, hitung)));
         if (ini !== giliran) return;
         pilih.hidden = mencari;
         hasil.textContent = !mencari ? '' : !cocok.length ? 'Tidak ditemukan. Coba satu kata saja dari kalimatnya.'
           : cocok.length > tampil.length ? `${cocok.length} ditemukan, ${tampil.length} teratas ditampilkan. Tambah kata agar lebih tepat.` : `${cocok.length} ditemukan.`;
         daftar.replaceChildren(...baris);
+        void hitung();
       };
       pilih.addEventListener('change', () => void isi());
       cari.addEventListener('input', () => void isi());
       cari.addEventListener('keydown', (e) => { if (e.key === 'Enter') cari.blur(); }); // menutup papan ketik
       void isi();
       segarkanRekaman = isi;
-      const b = bagian('Rekam suara Anda', el('p', {}, 'Rekaman Anda menggantikan suara perangkat dan hanya tersimpan di HP ini.'), cari, pilih, hasil, daftar);
+      const b = bagian('Rekam suara Anda', el('p', {}, 'Rekaman Anda menggantikan suara perangkat dan hanya tersimpan di HP ini. Unduh untuk menyimpan atau mendengarkannya di luar CERIA.'), semua, cari, pilih, hasil, daftar);
       b.classList.add('bagian-rekam');
       return b;
     }
 
-    function barisRekam(kunci: string, teks: string, ada: boolean, usang: boolean, denganKelompok: boolean): HTMLElement {
+    function barisRekam(kunci: string, teks: string, ada: boolean, usang: boolean, denganKelompok: boolean, saatBerubah: () => Promise<void>): HTMLElement {
       const status = el('span', { kelas: 'redup' }, usang ? 'Nama tokoh berubah, rekam ulang' : ada ? 'Suara Anda' : 'Suara perangkat');
       const rekamTombol = el('button', { type: 'button', kelas: 'teks' }, 'Rekam');
       const hapus = el('button', { type: 'button', kelas: 'teks', disabled: !ada }, 'Hapus');
+      const unduhTombol = el('button', { type: 'button', kelas: 'teks', disabled: !ada }, 'Unduh');
+      unduhTombol.addEventListener('click', async () => {
+        const r = await S.rekaman(kunci);
+        if (r && !await unduh(new File([r.isi], `${namaBerkas(r.teks ?? teks)}.${akhiran(r.tipe)}`, { type: r.tipe.split(';')[0] }))) beri('Ketuk Unduh sekali lagi.');
+      });
       let milik = false;
       rekamTombol.addEventListener('click', async () => {
         rekamTombol.disabled = true;
@@ -205,7 +259,8 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
             rekamTombol.classList.remove('merekam');
             await S.simpanRekaman(kunci, r);
             status.textContent = 'Suara Anda';
-            hapus.disabled = false;
+            hapus.disabled = unduhTombol.disabled = false;
+            void saatBerubah();
             await putarRekaman(r);
           } else if (!perekam && !membuka) {
             membuka = true;
@@ -220,9 +275,9 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
           beri('Rekaman gagal. Pastikan CERIA diizinkan memakai mikrofon.');
         } finally { rekamTombol.disabled = false; }
       });
-      hapus.addEventListener('click', async () => { await S.hapusRekaman(kunci); status.textContent = 'Suara perangkat'; hapus.disabled = true; });
+      hapus.addEventListener('click', async () => { await S.hapusRekaman(kunci); status.textContent = 'Suara perangkat'; hapus.disabled = unduhTombol.disabled = true; void saatBerubah(); });
       return el('li', {}, el('div', {}, el('b', {}, teks), denganKelompok && el('span', { kelas: 'redup' }, `${KELOMPOK[UCAPAN.get(kunci)!.kelompok]} · `), status), el('div', { kelas: 'tombol2' }, rekamTombol,
-        el('button', { type: 'button', kelas: 'teks', saat: { click: () => { if (!perekam) void ucap(kunci); } } }, 'Dengar'), hapus));
+        el('button', { type: 'button', kelas: 'teks', saat: { click: () => { if (!perekam) void ucap(kunci); } } }, 'Dengar'), unduhTombol, hapus));
     }
 
     function cadangan() {
@@ -241,11 +296,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         } catch { beri('Berkas itu bukan cadangan CERIA yang utuh. Data Anda tidak berubah.'); }
       });
       const simpanBerkas = async () => {
-        const f = new File([await S.cadangkan()], 'cadangan-ceria.json', { type: 'application/json' });
-        if (iphone() && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }).catch(() => undefined); return; }
-        const a = el('a', { href: URL.createObjectURL(f), download: f.name });
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+        if (!await unduh(new File([await S.cadangkan()], 'cadangan-ceria.json', { type: 'application/json' }))) beri('Ketuk Cadangkan sekali lagi.');
       };
       const hapus = el('button', { type: 'button', kelas: 'teks bahaya' }, 'Hapus semua data');
       let yakin = false;

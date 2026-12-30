@@ -139,8 +139,13 @@ export async function putarRekaman(r: Rekaman): Promise<void> {
   });
 }
 
+/** Permainan yang menyalakan gambar saat ucapannya berbunyi. Kunci kosong berarti sudah diam. */
+export const pendengar = new Set<(kunci: string) => void>();
+const kabari = (kunci: string) => { for (const f of pendengar) f(kunci); };
+
 export function hentikanUcapan(): void {
   giliran++;
+  kabari('');
   if (ucapanAktif) speechSynthesis.cancel();
   ucapanAktif = null;
   try { sumber?.stop(); } catch { /* sudah berhenti */ }
@@ -189,9 +194,11 @@ export async function ucap(...kunci: string[]): Promise<void> {
   const ini = giliran;
   jalurMusik?.gain.setTargetAtTime(0.018, ctx!.currentTime, 0.1);
   for (const k of kunci) {
+    kabari(k);
     await ucapSatu(k, ini);
     if (ini !== giliran) return;
   }
+  kabari('');
   jalurMusik?.gain.setTargetAtTime(0.05, ctx!.currentTime, 0.4);
 }
 

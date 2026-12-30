@@ -6,7 +6,7 @@
 | Pemain | Anak perempuan 5-7 tahun, sudah bisa membaca suku kata. Pulau Penemu untuk 7-9 tahun |
 | Perangkat | HP Android dan iPhone |
 | Bentuk | Pulau petualangan 3D |
-| Materi | Membaca, menulis, berhitung, bahasa Inggris, logika, dasar pemrograman |
+| Materi | Membaca, menulis, berhitung, bahasa Inggris, logika, dasar pemrograman, budi pekerti |
 | Kesukaan | Menggambar, mewarnai, putri es, mobil bertokoh, kucing pahlawan, anak penemu |
 | Suara | Suara perangkat, dapat diganti rekaman orang tua |
 | Sesi | 45 menit per hari, dapat diubah orang tua (15-120 menit) |
@@ -23,11 +23,12 @@ Nama di bawah ini hanya bawaan. Pemain boleh menggantinya (paling banyak 12 huru
 - **Lila**, kakak penyuka buah di Pulau Hutan.
 - **Nuri**, adik Lila di Pulau Salju yang suka meluncur. Keduanya anak desa biasa, bukan putri dan tanpa sihir. Ketuk Wawo atau Nuri untuk mendengar perkenalan mereka.
 - **Gugu**, gurita kecil penjaga pantai di Pulau Laut: kulit koral, topi jerami berpita toska, dan kalung bintang laut.
+- **Uti**, orang utan sepuh di Pulau Kebaikan: selendang ungu dan bunga putih di kepala. Pendengar yang sabar; ia menemani, bukan menghakimi.
 - **Tito**, mobil kayu kecil buatan Cimi. Menuruti perintah panah.
 - **Baut**, robot kecil buatan Cimi di Pulau Penemu: badan bulat, wajah layar, satu roda. Lima saudaranya berbeda warna dan bentuk puncak kepala.
 
 ## Pulau Hutan (versi 1)
-Kamera miring dari atas, pulau dapat diputar dengan satu jari. Tiga tempat bersinar pelan; ketuk untuk masuk. Tiga pulau lain selalu terlihat dan bisa didatangi: dua di kejauhan, satu di depan.
+Kamera miring dari atas, pulau dapat diputar dengan satu jari. Tiga tempat bersinar pelan; ketuk untuk masuk. Empat pulau lain selalu terlihat dan bisa didatangi: dua di kejauhan, dua di depan.
 
 ### 1. Jembatan Suku Kata
 Gambar 3D muncul (kucing). Anak menyeret batu bersuku kata ke celah jembatan: KU + CING. Batu berbunyi saat disentuh. Setelah benar, Cimi menyeberang dan kata Inggrisnya diucapkan ("cat").
@@ -89,6 +90,21 @@ Kedua piring harus sama banyak. Timbangannya miring sesuai selisihnya.
 - T1: menambah satu per satu sampai 6. T2: menambah atau mengambil sampai 10. T3: memilih kantong pelengkap sampai 10, mutiaranya terlihat. T4: sama, tetapi hanya angka. T5: pelengkap sampai 20.
 - T1-T2 selesai setelah seimbang sejenak, jadi mengetuk terus-menerus akan kelewatan.
 
+## Pulau Kebaikan
+Taman bunga dengan pohon hati. Mengisi budi pekerti (permintaan pemilik, Desember 2026): mengenali perasaan, memilih sikap, dan berbagi. Aturannya: tidak ada anak yang disebut nakal, sedih, takut, dan marah boleh dirasakan, dan pilihan yang kurang tepat hanya memperlihatkan akibatnya, lalu dicoba lagi. Ceritanya berlaku untuk semua keluarga dan tidak memakai ajaran agama tertentu. Isi ada di `src/isi/kebaikan.json`.
+
+### 13. Tebak Rasa (empati)
+Anak mendengar kejadian yang dialami seorang tokoh, melihat gerak tubuhnya, lalu memilih wajah yang cocok. Perasaannya diakui dulu, kemudian Uti menemani sampai ia tenang. Perasaan lain yang juga masuk akal diterima. Satu soal berisi dua pertanyaan.
+- T1: senang dan sedih. T2: ditambah takut. T3: ditambah marah. T4: satu kejadian, dua tokoh dengan perasaan berbeda.
+
+### 14. Pilihan Baik (sikap dan akibat)
+Cerita pendek, lalu 2-3 kartu bergambar yang menyala saat dibacakan. Setiap pilihan memperlihatkan akibatnya bagi tokoh lain. Satu soal berisi dua cerita.
+- T1: maaf, tolong, terima kasih, permisi. T2: peduli dan menolong. T3: jujur, antre, dan menghargai. T4: pilihan yang sulit, termasuk memberi tahu orang dewasa bila ada bahaya.
+
+### 15. Bagi Adil (berbagi)
+Anak membagikan kue sampai semua teman mendapat sama banyak, lalu menekan Periksa. Teman yang mendapat paling sedikit terlihat sedih; setelah dua kali keliru, langkah berikutnya bersinar.
+- T1: dua teman. T2: tiga teman. T3: sebagian sudah punya kue. T4: ada sisa, yang diberikan kepada Uti.
+
 ### Hadiah: Sanggar Warna
 Tiap 3 soal selesai, anak mendapat satu benda 3D polos untuk diwarnai: pilih warna, ketuk bagian. Hasilnya dipajang di pulau. Tanpa penilaian. Bila ditinggalkan sebelum selesai, hadiah ditawarkan lagi setelah 3 soal berikutnya; permainan selalu tetap bisa dibuka.
 
@@ -100,12 +116,14 @@ Menit ke-40: langit menjadi senja. Menit ke-45: soal berjalan diselesaikan dulu,
 
 ## Ruang orang tua
 Kunci: tahan tombol 3 detik, lalu jawab perkalian dua angka dengan satu angka (acak). Tidak ada PIN yang bisa terlupa.
-Isi: lama sesi, tambah waktu, nama tokoh, ringkasan per permainan, tingkat, suara dan musik, rekam suara (dengan pencarian kalimat di semua kelompok), cadangkan/pulihkan berkas, hapus data.
+Isi: lama sesi, tambah waktu, nama tokoh, ringkasan per permainan, tingkat, suara dan musik, rekam suara (dengan pencarian kalimat di semua kelompok, unduh satu rekaman atau semuanya sebagai ZIP), cadangkan/pulihkan berkas, hapus data.
 
 ## Suara
 Urutan: rekaman orang tua, lalu `speechSynthesis` (`id-ID` atau `en-US`), lalu gambar saja. Tiap ucapan punya kunci, misalnya `suku.ku`. Rekaman memakai `MediaRecorder`, disimpan di IndexedDB; pilih format dengan `isTypeSupported` karena iPhone dan Android berbeda. Efek bunyi dibuat dengan Web Audio.
 
 Rekaman menyimpan kalimatnya. Bila nama tokoh di dalam kalimat itu sudah diganti, suara perangkat dipakai sampai direkam ulang.
+
+Rekaman dapat diunduh satu per satu atau sekaligus sebagai `rekaman-ceria.zip` (satu folder per kelompok, nama berkas dari kalimatnya). Di iPhone lewat lembar Bagikan. ZIP ini untuk disimpan dan didengarkan; memindahkan semuanya ke HP lain tetap lewat berkas cadangan.
 
 Lagu pembuka: setelah tombol Main ditekan (aturan iOS), "Ceria!", lalu Cerdas, Eksploratif, Riang, Imajinatif, Asyik dengan nada yang makin tinggi sementara hurufnya melompat. Tombol "Lewati" terlihat di bawah; ketukan di mana saja juga melewati. Orang tua dapat merekamnya sendiri di kelompok "Pembuka CERIA". Layar nama tokoh memberi tahu orang tua bahwa suara dapat diganti.
 
@@ -124,4 +142,4 @@ Satu tahap = satu sesi Claude Code.
 5. **Sanggar Warna, sesi 45 menit, ruang orang tua, rekaman**.
 6. **Uji di HP asli**: iPhone dan Android, mode pesawat, 30 menit terus-menerus. Amati anak bermain tanpa dibantu; catat bagian yang membuatnya berhenti.
 
-Pulau Salju dikerjakan lebih dulu atas permintaan pemilik (Desember 2026), begitu juga Istana Balok, Pulau Penemu, dan Pulau Laut, jadi tahap 6 mencakup keempat pulau.
+Pulau Salju dikerjakan lebih dulu atas permintaan pemilik (Desember 2026), begitu juga Istana Balok, Pulau Penemu, Pulau Laut, dan Pulau Kebaikan, jadi tahap 6 mencakup kelima pulau.

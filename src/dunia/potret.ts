@@ -1,10 +1,6 @@
 import * as THREE from 'three';
 import { TOKOH, type NamaTokoh } from '../inti/nama';
-import { Baut, Cimi, Gugu, Lila, Nuri, Tito, Wawo, type Tokoh } from './tokoh';
-
-const BUAT: Record<NamaTokoh, () => Tokoh> = {
-  cimi: () => new Cimi(), lila: () => new Lila(), tito: () => new Tito(), wawo: () => new Wawo(), nuri: () => new Nuri(), baut: () => new Baut(), gugu: () => new Gugu(),
-};
+import { buatTokoh } from './tokoh';
 
 /** Memotret setiap tokoh sebagai gambar kecil. Ukuran kanvas dikembalikan oleh pemanggil. */
 export function potretTokoh(render: THREE.WebGLRenderer): Record<NamaTokoh, string> {
@@ -18,7 +14,7 @@ export function potretTokoh(render: THREE.WebGLRenderer): Record<NamaTokoh, stri
   render.setPixelRatio(1);
   render.setSize(160, 160, false);
   const hasil = TOKOH.map((t) => {
-    const tokoh = BUAT[t]();
+    const tokoh = buatTokoh(t);
     tokoh.grup.rotation.y = 0.25;
     scene.add(tokoh.grup);
     const kotak = new THREE.Box3().setFromObject(tokoh.grup);

@@ -6,10 +6,10 @@ import { berdiri, TEMA } from '../permainan/istana/soal';
 import { alasIstana, bagianBalok } from './balok';
 import { adaBenda, bendaBerwarna } from './benda';
 import { bayangan, jala, type Bagian } from './bentuk';
-import { Baut, Nuri, Cimi, Gugu, Lila, Wawo, Tito, type Tokoh } from './tokoh';
+import { Baut, Nuri, Cimi, Gugu, Lila, Wawo, Tito, Uti, type Tokoh } from './tokoh';
 
-export type NamaPulau = 'hutan' | 'salju' | 'penemu' | 'laut';
-export const PULAU: readonly NamaPulau[] = ['hutan', 'salju', 'penemu', 'laut'];
+export type NamaPulau = 'hutan' | 'salju' | 'penemu' | 'laut' | 'kebaikan';
+export const PULAU: readonly NamaPulau[] = ['hutan', 'salju', 'penemu', 'laut', 'kebaikan'];
 export const TEMPAT = peta.tempat as { id: NamaPermainan; label: string; x: number; z: number; pulau: NamaPulau }[];
 /** Tempat pajangan karya di tepi depan pulau. */
 const PAJANGAN = [[-1.5, 3.4], [1.5, 3.4], [0, 3.75], [-2.9, 2.7], [2.9, 2.7], [-3.8, 1.9], [3.8, 1.9], [0, 2.7]];
@@ -42,6 +42,16 @@ const palem = (x: number, z: number, s: number, miring = 8): Bagian[] => {
 const karang = (x: number, z: number, s: number, w: string): Bagian[] => [
   ['tonjol', w, x, 0.3 * s, z, 0.2 * s, 0.7 * s, 0.2 * s], ['tonjol', w, x + 0.22 * s, 0.4 * s, z, 0.16 * s, 0.62 * s, 0.16 * s, 0, 0, -32], ['tonjol', w, x - 0.22 * s, 0.34 * s, z, 0.16 * s, 0.56 * s, 0.16 * s, 0, 0, 34],
   ['bola', w, x, 0.68 * s, z, 0.28 * s, 0.28 * s, 0.28 * s], ['bola', w, x + 0.4 * s, 0.68 * s, z, 0.24 * s, 0.24 * s, 0.24 * s], ['bola', w, x - 0.38 * s, 0.58 * s, z, 0.24 * s, 0.24 * s, 0.24 * s]];
+
+/** Hati berdiri, menghadap +z. */
+export const hati = (x: number, y: number, z: number, s: number, w: string): Bagian[] => [
+  ['bola', w, x - 0.17 * s, y, z, 0.56 * s, 1 * s, 0.4 * s, 0, 0, 38], ['bola', w, x + 0.17 * s, y, z, 0.56 * s, 1 * s, 0.4 * s, 0, 0, -38]];
+const pagar = (x: number, z: number, putar: number): Bagian[] => [-0.36, 0, 0.36].flatMap((g): Bagian[] => {
+  const [px, pz] = [x + Math.cos(putar * 0.01745) * g, z - Math.sin(putar * 0.01745) * g];
+  return [['papan', '#ffffff', px, 0.24, pz, 0.15, 0.5, 0.07, 0, putar], ...(g ? [] : [['papan', '#ffffff', x, 0.3, z, 1.1, 0.09, 0.05, 0, putar] as Bagian])];
+});
+const semak = (x: number, z: number, s: number, w: string): Bagian[] => [
+  ['bola', '#5fb865', x, 0.22 * s, z, 0.9 * s, 0.62 * s, 0.8 * s], ...[[-0.22, 0.44, 0.22], [0.2, 0.5, 0.16], [0.02, 0.3, 0.38]].map(([a, b, c]): Bagian => ['bola', w, x + a * s, b * s, z + c * s, 0.17 * s, 0.17 * s, 0.17 * s])];
 
 const ALAM: Record<NamaPulau, () => Bagian[]> = {
   hutan: () => [
@@ -106,17 +116,35 @@ const ALAM: Record<NamaPulau, () => Bagian[]> = {
     ['kotak', '#7fd1c4', -0.65, 0.03, 2.35, 0.9, 0.06, 0.6, 0, 12], ['tabung', '#ffffff', -1.15, 0.5, 2.3, 0.06, 1, 0.06], ['kubah', '#ff7a6b', -1.15, 0.8, 2.3, 1, 0.6, 1], ['bola', '#ffffff', -1.15, 1.12, 2.3, 0.12, 0.12, 0.12],
     ...[[1.9, 2.7, '#ff8fab'], [0.3, 3.2, '#ffb347'], [-3, 2.2, '#ffb347']].map(([x, z, w]): Bagian => ['bintang', w as string, x as number, 0.08, z as number, 0.44, 0.44, 0.12, -90]),
   ],
+  kebaikan: () => [
+    ['cakram', '#e8c39a', 0, -0.6, 0, 10.6, 1, 10.6], ['cakram', '#c3e48c', 0, -0.13, 0, 9.4, 0.26, 9.4],
+    // Jalan setapak bercabang dari tengah
+    ['cakram', '#fff1d0', 0, 0.01, 0.4, 2.4, 0.05, 2.4], ['papan', '#fff1d0', -1.4, 0.01, 0.6, 1.5, 0.05, 0.55], ['papan', '#fff1d0', 1.4, 0.01, 0.6, 1.5, 0.05, 0.55], ['papan', '#fff1d0', 0, 0.01, -1.2, 0.55, 0.05, 1.8],
+    // Tebak Rasa: panggung boneka dengan wajah senang dan sedih
+    ['kotak', '#c08a52', -2.6, 0.2, 0.55, 2, 0.4, 0.8], ...[-3.5, -1.7].map((x): Bagian => ['tonjol', '#c08a52', x, 1, 0.5, 0.12, 1.4, 0.12]), ['kotak', '#ef6f8f', -2.6, 1.72, 0.5, 2.1, 0.32, 0.3], ...[-3.36, -1.84].map((x): Bagian => ['kotak', '#ef6f8f', x, 1, 0.42, 0.26, 1.3, 0.14]),
+    ...[[-2.95, '#ffd23f', 180], [-2.25, '#8cc5ff', 0]].flatMap(([x, w, p]): Bagian[] => [['bola', w as string, x as number, 0.85, 0.55, 0.66, 0.66, 0.36], ...[-0.12, 0.12].map((g): Bagian => ['bola', '#2b2b38', (x as number) + g, 0.92, 0.72, 0.08, 0.11, 0.06]), ['lengkung', '#2b2b38', x as number, p ? 0.79 : 0.7, 0.72, 0.24, 0.18, 0.2, 0, 0, p as number]]),
+    // Pilihan Baik: papan penunjuk dua arah dengan hati di puncaknya
+    ['tabung', '#a8703f', 0, 0.85, -2.8, 0.18, 1.7, 0.18], ['kotak', '#fff1d0', 0.42, 1.22, -2.7, 1.2, 0.36, 0.12, 0, 0, 5], ['kotak', '#ffd98a', -0.42, 0.78, -2.7, 1.2, 0.36, 0.12, 0, 0, 5], ['limas', '#fff1d0', 1.1, 1.28, -2.7, 0.36, 0.3, 0.12, 0, 0, -85], ['limas', '#ffd98a', -1.1, 0.72, -2.7, 0.36, 0.3, 0.12, 0, 0, 95], ...hati(0, 2.02, -2.8, 0.7, '#ff6f91'),
+    // Bagi Adil: meja bundar dengan kue dan bangku
+    ['cakram', '#ff9cc0', 2.6, 0.015, 0.7, 2.3, 0.05, 1.9], ['tabung', '#c08a52', 2.6, 0.26, 0.6, 0.3, 0.5, 0.3], ['tabung', '#ffffff', 2.6, 0.54, 0.6, 1.3, 0.1, 1.1], ...[[2.3, 0.55], [2.9, 0.55], [2.6, 0.85]].flatMap(([x, z]): Bagian[] => [['tabung', '#d9a05b', x, 0.64, z, 0.34, 0.1, 0.34], ['bola', '#7a4a28', x + 0.05, 0.7, z, 0.08, 0.05, 0.08]]),
+    ...[[1.75, 0.8], [3.45, 0.8], [2.6, 1.5]].map(([x, z]): Bagian => ['tabung', '#7fb4e8', x, 0.16, z, 0.42, 0.3, 0.42]),
+    ...pohon(-3.4, -1.7, 1, '#ffb3cd'), ...pohon(-2.2, -3.1, 1.2, '#58c26b'), ...pohon(3.4, -1.7, 1.05, '#58c26b'), ...pohon(2.1, -3.2, 1.1, '#ffb3cd'), ...pohon(-4.1, -0.3, 0.65, '#ffd98a'), ...pohon(4.1, -0.4, 0.65, '#ffd98a'),
+    ...pagar(-1.3, -3.9, 14), ...pagar(1.2, -3.9, -14), ...pagar(-3.7, 1.75, -62), ...pagar(3.7, 1.75, 62),
+    ...semak(-1.5, -1.4, 0.9, '#ff86b3'), ...semak(1.5, -1.4, 0.9, '#ffd23f'), ...semak(-2, 2.5, 0.8, '#ffffff'), ...semak(2.2, 2.6, 0.8, '#b892ff'),
+    ...[[-0.8, 2.9, '#ff86b3'], [0.4, 3.1, '#ffd23f'], [-1.2, 2, '#b892ff'], [1.9, 2, '#ff86b3']].map(([x, z, w]): Bagian => ['bola', w as string, x as number, 0.12, z as number, 0.24, 0.16, 0.24]),
+  ],
 };
 
 const JAUH: Record<NamaPulau, Bagian[]> = {
+  kebaikan: [['bola', '#c3e48c', 0, 0, 0, 6, 1.6, 4], ...pohon(-1.6, 0, 1, '#ffb3cd'), ...pohon(1.6, 0, 1, '#58c26b'), ['tabung', '#a8703f', 0, 1.2, 0.2, 0.2, 1.4, 0.2], ...hati(0, 2.2, 0.2, 1.2, '#ff6f91')],
   laut: [['bola', '#ffe7b3', 0, 0, 0, 6, 1.6, 4], ...[...palem(-1.2, 0, 1.1, 10), ...palem(1.2, -0.2, 0.95, -10), ...karang(0.1, 0.8, 1, '#ff8f7f')].map((b): Bagian => { const c = [...b] as Bagian; c[3] += 0.6; return c; })],
   penemu: [['bola', '#a5dcc4', 0, 0, 0, 6, 1.6, 4], ...[...roda(-1.4, 0, 1.6, '#f0a35e'), ...kincir(0.2, -0.2, '#ff8fab'), ...roda(1.6, 0.1, 1.3, '#c9a5f0')].map((b): Bagian => { const c = [...b] as Bagian; c[3] += 0.55; return c; })],
   salju: [['bola', '#fbf7ff', 0, 0, 0, 6, 1.6, 4], ...cemaraSalju(-1.5, 0, 0.9), ...cemaraSalju(1.5, -0.2, 1), ...kristal(0, 0.4, 1.3, '#ffb9a3').map((b): Bagian => { const c = [...b] as Bagian; c[3] += 0.6; return c; })],
   hutan: [['bola', '#7ed36b', 0, 0, 0, 6, 1.6, 4], ...pohon(-1.5, 0, 1, '#48b562'), ...pohon(0, -0.3, 1.3, '#ff8fab'), ...pohon(1.5, 0, 1, '#ffb04d')],
 };
 
-/** Pulau lain yang bisa didatangi: dua di kejauhan dan satu di depan, tempat layar masih lapang. */
-const LETAK_JAUH: [number, number, number][] = [[-4.3, -12, 1], [4.3, -12, 1], [0, 8.6, 0.62]];
+/** Pulau lain yang bisa didatangi: dua di kejauhan dan dua di depan, tempat layar masih lapang. */
+const LETAK_JAUH: [number, number, number][] = [[-4.3, -12, 1], [4.3, -12, 1], [-2.5, 8.6, 0.55], [2.5, 8.6, 0.55]];
 function jauh(a: Adegan, nama: NamaPulau) {
   return PULAU.filter((n) => n !== nama).map((n, i) => {
     const [x, z, skala] = LETAK_JAUH[i];
@@ -152,7 +180,7 @@ export class Pulau extends Adegan {
 
     this.tanah.add(jala(ALAM[nama]()));
 
-    const warga: Tokoh[] = nama === 'hutan' ? [new Lila(), new Tito()] : nama === 'salju' ? [new Wawo(), new Nuri()] : nama === 'penemu' ? [new Baut()] : [new Gugu()];
+    const warga: Tokoh[] = nama === 'hutan' ? [new Lila(), new Tito()] : nama === 'salju' ? [new Wawo(), new Nuri()] : nama === 'penemu' ? [new Baut()] : nama === 'laut' ? [new Gugu()] : [new Uti()];
     if (nama === 'hutan') {
       const [lila, tito] = warga;
       lila.grup.position.set(-0.35, 0.02, -2.3);
@@ -160,10 +188,10 @@ export class Pulau extends Adegan {
       tito.grup.position.set(2.3, 0.08, 1.37);
       tito.grup.rotation.y = 0.5;
       tito.grup.scale.setScalar(0.72);
-    } else if (nama === 'laut') {
+    } else if (nama === 'laut' || nama === 'kebaikan') {
       warga[0].grup.position.set(0.95, 0.02, 2.25);
       warga[0].grup.scale.setScalar(0.8);
-      this.penyapa.push({ tokoh: warga[0], kunci: 'gugu.halo' });
+      this.penyapa.push({ tokoh: warga[0], kunci: nama === 'laut' ? 'gugu.halo' : 'uti.halo' });
     } else if (nama === 'penemu') {
       warga[0].grup.position.set(0, 0.02, -0.75);
       this.penyapa.push({ tokoh: warga[0], kunci: 'baut.halo' });

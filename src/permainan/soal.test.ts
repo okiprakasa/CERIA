@@ -13,6 +13,14 @@ import isiUcapan from '../isi/ucapan.json';
 import { buatSoal as pasir, Jejak, tulis, type Titik } from './pasir/soal';
 import { beda, buatSoal as botol, jumlah } from './botol/soal';
 import { buatSoal as timbang, MAKS } from './timbang/soal';
+import kebaikan from '../isi/kebaikan.json';
+import { GAMBAR } from '../antarmuka/gambar';
+import { adaBenda } from '../dunia/benda';
+import { RASA } from '../dunia/taman';
+import { NAMA_BAWAAN } from '../inti/nama';
+import { buatSoal as rasa } from './rasa/soal';
+import { buatSoal as baik, CERITA, kunciAkibat } from './baik/soal';
+import { buatSoal as bagi, NAMPAN_MAKS, periksa, PIRING_MAKS, saran as saranBagi } from './bagi/soal';
 import { cariUcapan, UCAPAN } from '../inti/ucapan';
 import { buatSoal as tito, jalankan, terpendek, type SoalTito } from './tito/soal';
 
@@ -252,6 +260,88 @@ test('timbang: jawaban menyeimbangkan, kantong berbeda dan memuat jawaban', () =
     if (t > 2) { expect(s.kantong).toContain(s.jawab); expect(s.kantong.every((n) => n >= 1 && n <= 10)).toBe(true); }
   }
 }));
+
+test('kebaikan: isi lengkap, setiap pilihan punya gambar, suara, dan akibat', () => {
+  const benda = [...kebaikan.situasi, ...kebaikan.berdua, ...CERITA].flatMap((x) => (x.benda ? [x.benda] : []));
+  for (const b of benda) expect([b, adaBenda(b)]).toEqual([b, true]);
+  for (const p of Object.keys(kebaikan.pilihan)) expect([p, p in GAMBAR]).toEqual([p, true]);
+  for (const t of Object.values(kebaikan.pilihan)) expect(t.split(' ').length).toBeLessThanOrEqual(3);
+  for (const c of CERITA) {
+    expect(c.lain).toHaveLength(c.tingkat <= 2 ? 1 : 2);
+    expect(c.lain).not.toContain(c.baik);
+    expect(c.tokoh in NAMA_BAWAAN).toBe(true);
+    for (const p of [c.baik, ...c.lain]) for (const k of [`pilihan.${p}`, kunciAkibat(c, p)]) expect([c.id, k, UCAPAN.has(k)]).toEqual([c.id, k, true]);
+    expect(c.baik in c.akibat).toBe(true);
+    expect(Object.keys(c.akibat).every((p) => p === c.baik || c.lain.includes(p))).toBe(true);
+  }
+  for (const u of UCAPAN.values()) for (const [, n] of u.teks.matchAll(/\{(\w*)\}/g)) expect([u.teks, n in NAMA_BAWAAN]).toEqual([u.teks, true]);
+});
+
+test('rasa: jawaban ada di pilihan, setiap perasaan muncul, tidak langsung terulang', () => {
+  for (const t of [1, 2, 3, 4]) {
+    const muncul = new Set<string>();
+    ulangi(200, (i) => {
+      const lalu = t === 4 ? ['lomba', 'izin', 'kuda'] : ['kado', 'jatuh', 'guntur'];
+      const s = rasa(t, acakBenih(i), lalu);
+      expect(lalu).not.toContain(s.id);
+      expect(s.pilihan).toHaveLength([2, 3, 4, 4][t - 1]);
+      expect(s.peran).toHaveLength(t === 4 ? 2 : 1);
+      for (const p of s.peran) {
+        expect(s.pilihan).toContain(p.rasa);
+        expect(p.boleh).not.toContain(p.rasa);
+        for (const b of p.boleh) expect(RASA).toContain(b);
+        expect(s.pilihan.some((r) => r !== p.rasa && !p.boleh.includes(r))).toBe(true);
+        for (const k of [`rasa.${p.nama}`, `wajah.${p.rasa}`, `balas.${p.rasa}`]) expect([k, UCAPAN.has(k)]).toEqual([k, true]);
+        muncul.add(p.rasa);
+      }
+    });
+    if (t < 4) expect(muncul.size).toBe(t + 1);
+  }
+});
+
+test('baik: cerita sesuai tingkat dan tidak langsung terulang', () => ulangi(200, (i) => {
+  for (const t of [1, 2, 3, 4]) {
+    const lalu = CERITA.filter((c) => c.tingkat === t).slice(0, 3).map((c) => c.id);
+    const s = baik(t, acakBenih(i), lalu);
+    expect(s.cerita.tingkat).toBe(t);
+    expect(lalu).not.toContain(s.cerita.id);
+    expect([...s.pilihan].sort()).toEqual([s.cerita.baik, ...s.cerita.lain].sort());
+  }
+}));
+
+test('bagi: selalu ada pembagian yang adil, dan saran menuju ke sana', () => ulangi(300, (i) => {
+  for (const t of [1, 2, 3, 4]) {
+    const s = bagi(t, acakBenih(i), 3);
+    const n = s.teman.length;
+    expect(new Set(s.teman).size).toBe(t === 1 ? 2 : 3);
+    expect(s.tujuan).not.toBe(3);
+    expect(s.tujuan).toBeLessThanOrEqual(PIRING_MAKS);
+    expect(s.nampan).toBeLessThanOrEqual(NAMPAN_MAKS);
+    expect(s.sisa).toBeLessThan(n);
+    expect(s.sisa > 0).toBe(t === 4);
+    expect(new Set(s.awal).size > 1).toBe(t === 3);
+    expect(periksa(s, s.awal, s.nampan).jenis).not.toBe('adil');
+    for (const nama of s.teman) expect(UCAPAN.has(`bagi.${nama}`)).toBe(true);
+    // Semua kue diberikan ke teman pertama sebisanya, lalu saran diikuti sampai adil.
+    const piring = [...s.awal];
+    let nampan = s.nampan;
+    while (nampan && piring[0] < PIRING_MAKS) { piring[0]++; nampan--; }
+    for (let j = 0, l; (l = saranBagi(s, piring)); j++) {
+      expect(j).toBeLessThan(40);
+      if (l.tambah > 0) expect(nampan).toBeGreaterThan(0); else expect(piring[l.ke]).toBeGreaterThan(s.awal[l.ke]);
+      piring[l.ke] += l.tambah;
+      nampan -= l.tambah;
+    }
+    expect(periksa(s, piring, nampan)).toEqual({ jenis: 'adil' });
+  }
+}));
+test('bagi: sisa yang dibagikan tidak merata diminta kembali', () => {
+  const s = { teman: ['lila', 'nuri', 'baut'] as never, awal: [0, 0, 0], nampan: 7, tujuan: 2, sisa: 1 };
+  expect(periksa(s, [3, 2, 2], 0)).toEqual({ jenis: 'kurang' });
+  expect(periksa(s, [1, 1, 1], 4)).toEqual({ jenis: 'masih' });
+  expect(periksa(s, [2, 2, 1], 2)).toEqual({ jenis: 'beda', siapa: 2 });
+  expect(saranBagi(s, [1, 0, 0])).toEqual({ ke: 1, tambah: 1 }); // yang paling sedikit, bukan yang pertama
+});
 
 test('setiap kunci ucapan yang disebut di kode memang ada', () => {
   const kode = Object.values(import.meta.glob('../**/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>).join('\n');

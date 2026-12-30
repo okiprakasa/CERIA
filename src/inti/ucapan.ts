@@ -1,4 +1,5 @@
 import isi from '../isi/ucapan.json';
+import kebaikan from '../isi/kebaikan.json';
 import kata from '../isi/kata.json';
 import warna from '../isi/warna.json';
 import { isiNama } from './nama';
@@ -6,7 +7,7 @@ import { data, rekaman, type Rekaman } from './simpanan';
 
 export interface Ucapan { teks: string; bahasa: 'id' | 'en' }
 export const KELOMPOK: Record<string, string> = {
-  salam: 'Pembuka CERIA', petunjuk: 'Petunjuk', suku: 'Suku kata', kata: 'Kata', inggris: 'Bahasa Inggris', angka: 'Angka', huruf: 'Huruf', warna: 'Warna',
+  salam: 'Pembuka CERIA', petunjuk: 'Petunjuk', cerita: 'Cerita kebaikan', suku: 'Suku kata', kata: 'Kata', inggris: 'Bahasa Inggris', angka: 'Angka', huruf: 'Huruf', warna: 'Warna',
 };
 
 /** Semua ucapan di aplikasi. Kuncinya juga dipakai untuk rekaman orang tua. */
@@ -15,6 +16,13 @@ const daftar = (kunci: string, kelompok: string, teks: string, bahasa: 'id' | 'e
 
 for (const [k, t] of Object.entries(isi.salam)) daftar(k, 'salam', t);
 for (const [k, t] of Object.entries(isi.petunjuk)) daftar(k, 'petunjuk', t);
+for (const s of [...kebaikan.situasi, ...kebaikan.berdua]) daftar(`situasi.${s.id}`, 'cerita', s.teks);
+for (const c of kebaikan.cerita) {
+  daftar(`cerita.${c.id}`, 'cerita', c.teks);
+  for (const [p, t] of Object.entries(c.akibat)) daftar(`akibat.${c.id}.${p}`, 'cerita', t);
+}
+for (const [p, t] of Object.entries(kebaikan.pilihan)) daftar(`pilihan.${p}`, 'cerita', t);
+for (const [p, t] of Object.entries(kebaikan.arti)) daftar(`arti.${p}`, 'cerita', t);
 for (const s of [...new Set(kata.flatMap((k) => k.suku))].sort()) daftar(`suku.${s}`, 'suku', s);
 for (const k of kata) {
   daftar(`kata.${k.kata}`, 'kata', k.kata);

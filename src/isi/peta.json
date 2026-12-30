@@ -83,6 +83,27 @@
       "x": 0,
       "z": -2.7,
       "pulau": "laut"
+    },
+    {
+      "id": "rasa",
+      "label": "Rasa",
+      "x": -2.6,
+      "z": 0.7,
+      "pulau": "kebaikan"
+    },
+    {
+      "id": "baik",
+      "label": "Pilihan",
+      "x": 0,
+      "z": -2.7,
+      "pulau": "kebaikan"
+    },
+    {
+      "id": "bagi",
+      "label": "Berbagi",
+      "x": 2.6,
+      "z": 0.7,
+      "pulau": "kebaikan"
     }
   ],
   "hadiah": [
