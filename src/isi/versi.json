@@ -1,4 +1,8 @@
 [
+  { "versi": "1.9", "tanggal": "2026-12-31", "isi": [
+    "Tombol Periksa pembaruan di ruang orang tua.",
+    "Versi baru juga dicari saat CERIA dibuka lagi dari latar, tidak hanya saat dimuat ulang."
+  ] },
   { "versi": "1.8", "tanggal": "2026-12-31", "isi": [
     "Ruang orang tua kini berupa satu menu ringkas, dengan halaman tersendiri untuk setiap urusan.",
     "Kebijakan privasi, ketentuan penggunaan, penafian, serta hak cipta dan lisensi.",

@@ -1,13 +1,11 @@
-import { registerSW } from 'virtual:pwa-register';
 import './gaya.css';
 import { Aplikasi } from './aplikasi';
 import { Panggung } from './dunia/panggung';
+import { aturJudul, mulaiPembaruan } from './pembaruan';
 
-// Versi baru hanya dipasang di layar judul, supaya permainan tidak terputus.
-let diJudul = true;
-const perbarui = registerSW({ onNeedRefresh: () => { if (diJudul) void perbarui(true); } });
+mulaiPembaruan();
 
 for (const jenis of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(jenis, (e) => e.preventDefault());
 
 const panggung = new Panggung(document.querySelector<HTMLCanvasElement>('#dunia')!);
-void new Aplikasi(panggung, (ya) => { diJudul = ya; }).mulai();
+void new Aplikasi(panggung, aturJudul).mulai();

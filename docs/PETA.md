@@ -62,6 +62,7 @@ Jebakan: anggaran segitiga paling ketat di `saljuistana` (57 ribu dari 60 ribu) 
 ## Memeriksa
 - Selama mengerjakan: `npx tsc --noEmit` dan `npx vitest run src/permainan/soal.test.ts -t <nama>`; lalu `npm run foto -- <bagian> android`.
 - Sebelum commit: `npm run cek`. Sebelum rilis juga foto lengkap dan `node alat/cek-rahasia.mjs`.
+- Pembaruan aplikasi: `src/pembaruan.ts`. Versi baru dipasang sendiri hanya di layar judul tanpa lembar terbuka; di tempat lain lewat tombol di ruang orang tua.
 - Rilis: `versi.json`, `package.json`, `bekukan-ucapan`, commit, push ke `main` (GitHub Pages menayangkan sendiri).
 
 | Bagian foto | Permainan |

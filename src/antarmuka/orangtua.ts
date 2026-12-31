@@ -4,6 +4,7 @@ import { sesiBaru, sisa, tambahWaktu } from '../inti/sesi';
 import * as S from '../inti/simpanan';
 import { adaSuara, bukaSuara, hentikanUcapan, putarRekaman, rekam, ucap, type Perekam } from '../inti/suara';
 import { alamatSurel, SUREL, tanggalPanjang, VERSI_KINI } from '../inti/tentang';
+import { pasangPembaruan, periksaPembaruan } from '../pembaruan';
 import { akhiran, namaBerkas, susunBerkas, zip } from '../inti/unduhan';
 import peta from '../isi/peta.json';
 import riwayat from '../isi/versi.json';
@@ -390,7 +391,30 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         el('div', { kelas: 'tombol2' }, tombol('teks utama', 'Bagikan', undefined, () => void kirim(), 'Bagikan')));
     }
 
-    const versi = () => riwayat.map((v) => bagian(`Versi ${v.versi}`, el('p', { kelas: 'redup' }, tanggalPanjang(v.tanggal)), el('ul', {}, ...v.isi.map((t) => el('li', {}, t)))));
+    /** Satu tombol: memeriksa dan mengunduh, lalu berganti menjadi tombol pasang. */
+    function pembaruan() {
+      const kata = el('p', { role: 'status' }, `Versi di perangkat ini: ${VERSI_KINI}`);
+      const wadah = el('div', { kelas: 'tombol2' });
+      const siap = () => {
+        kata.textContent = 'Versi baru siap dipasang. CERIA akan dimuat ulang. Kemajuan dan rekaman Anda tetap tersimpan.';
+        wadah.replaceChildren(tombol('teks utama', 'Pasang sekarang', undefined, async () => {
+          await S.simpan();
+          if (!pasangPembaruan()) beri('Belum dapat dipasang. Tutup CERIA, lalu buka lagi.');
+        }, 'Pasang sekarang'));
+      };
+      const cek = tombol('teks utama', 'Periksa pembaruan', undefined, async () => {
+        cek.disabled = true;
+        kata.textContent = 'Sedang memeriksa dan mengunduh...';
+        const hasil = await periksaPembaruan();
+        cek.disabled = false;
+        if (hasil === 'ada') siap();
+        else kata.textContent = hasil === 'terkini' ? `CERIA sudah versi terbaru, yaitu ${VERSI_KINI}.` : 'Belum dapat memeriksa. Pastikan internet tersambung, lalu coba lagi.';
+      }, 'Periksa pembaruan');
+      wadah.append(cek);
+      return bagian('Pembaruan', kata, wadah);
+    }
+
+    const versi = () => [pembaruan(), ...riwayat.map((v) => bagian(`Versi ${v.versi}`, el('p', { kelas: 'redup' }, tanggalPanjang(v.tanggal)), el('ul', {}, ...v.isi.map((t) => el('li', {}, t)))))];
 
     /** Tombol bila peramban mengizinkan, atau langkah manual. Isinya menyusul bila izin datang belakangan. */
     function pasang() {
@@ -420,11 +444,11 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
       bagikan: { judul: 'Pasang dan bagikan', ikon: IKON.bagikan, isi: () => [pasang(), bagikan()] },
       masukan: { judul: 'Masukan dan laporan', ikon: IKON.surat, isi: () => [masukan()] },
       hukum: { judul: 'Privasi dan ketentuan', ikon: IKON.perisai, isi: isiHukum },
-      versi: { judul: 'Riwayat versi', isi: versi },
+      versi: { judul: 'Versi dan pembaruan', isi: versi },
     };
     const menu = () => [waktu(), el('nav', { kelas: 'menu', 'aria-label': 'Menu orang tua' }, ...Object.entries(HALAMAN).filter(([, h]) => h.ikon).map(([k, h]) =>
       el('button', { type: 'button', kelas: `pintu ${k}`, 'data-halaman': k, saat: { click: () => void buka(k as Halaman) } }, el('span', { ikon: h.ikon }), h.judul))),
-    el('button', { type: 'button', kelas: 'versi-kini', 'data-halaman': 'versi', saat: { click: () => void buka('versi') } }, `CERIA versi ${VERSI_KINI} · Lihat yang baru`)];
+    el('button', { type: 'button', kelas: 'versi-kini', 'data-halaman': 'versi', saat: { click: () => void buka('versi') } }, `CERIA versi ${VERSI_KINI} · Periksa pembaruan`)];
 
     async function buka(ke: Halaman) {
       const dari = kini;

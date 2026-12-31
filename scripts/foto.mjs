@@ -2,7 +2,7 @@
 // Tiap bagian memakai peramban bersih dan berjalan bersamaan (paling banyak 3). Pilih bagian dan ukuran: node scripts/foto.mjs salju malam android
 // Tangkapan layar masuk ke hasil/. Gagal bila ada galat halaman, alur macet, atau anggaran gambar terlampaui.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
@@ -18,7 +18,19 @@ if (asing.length) {
 const saring = (daftar, nama) => { const p = daftar.filter((d) => pilihan.includes(nama(d))); return p.length ? p : daftar; };
 
 mkdirSync('hasil', { recursive: true });
-const server = await preview({ preview: { port: 4173 } });
+/** Peramban yang membawa kue `versi-baru` menerima sw.js yang berbeda, seolah versi baru baru saja terbit. */
+const versiBaru = {
+  name: 'versi-baru',
+  configurePreviewServer: (s) => {
+    s.middlewares.use((q, r, lanjut) => {
+      if (/\/sw\.js/.test(q.url) && q.headers.cookie?.includes('putus')) return void r.destroy();
+      if (!/\/sw\.js(\?|$)/.test(q.url) || !q.headers.cookie?.includes('versi-baru')) return lanjut();
+      r.setHeader('Content-Type', 'text/javascript');
+      r.end(`${readFileSync('dist/sw.js', 'utf8')}\n// versi baru`);
+    });
+  },
+};
+const server = await preview({ preview: { port: 4173 }, plugins: [versiBaru] });
 const alamat = server.resolvedUrls.local[0];
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
@@ -717,6 +729,40 @@ async function alur(bagian, nama, width, height) {
   await hal.click('.bahaya');
   await hal.waitForSelector('text="Semua data sudah dihapus."');
   await hal.click('[aria-label="Tutup dan kembali bermain"]');
+  await hal.waitForSelector('.persetujuan');
+  // Tombol Periksa pembaruan: sudah terbaru, tanpa jaringan, lalu versi baru terpasang tanpa kehilangan data.
+  catatan('periksa pembaruan');
+  await tulis({ setuju: 1e6, kenal: true, ringkasan: { buah: { soal: 40, langsung: 31 } } });
+  await hal.evaluate(() => navigator.serviceWorker.ready);
+  await isiSimpanan(true).then(() => tulis({ setuju: 1e6 }));
+  await mulai();
+  const keVersi = async () => { await hal.click('[aria-label="Ruang orang tua"]'); await bukaKunci(); await ke('versi'); };
+  await keVersi();
+  await hal.click('text="Periksa pembaruan"');
+  await hal.waitForSelector('text=sudah versi terbaru');
+  await foto('versi');
+  await hal.context().addCookies([{ name: 'putus', value: '1', url: alamat }]);
+  await hal.click('text="Periksa pembaruan"');
+  await hal.waitForSelector('text=Belum dapat memeriksa');
+  await hal.context().clearCookies();
+  await hal.context().addCookies([{ name: 'versi-baru', value: '1', url: alamat }]);
+  await hal.click('text="Periksa pembaruan"');
+  await hal.waitForSelector('text="Pasang sekarang"');
+  pastikan(await hal.locator('.lembar.penuh').count() === 1, 'versi baru terpasang sendiri saat orang tua masih di ruangnya');
+  await Promise.all([hal.waitForEvent('load'), hal.click('text="Pasang sekarang"')]);
+  await hal.waitForSelector('.mulai');
+  pastikan(await hal.evaluate(async () => !(await navigator.serviceWorker.getRegistration()).waiting), 'versi baru belum terpasang');
+  const terpasang = JSON.parse(await isiSimpanan(false));
+  pastikan(terpasang.lain.ringkasan.buah.soal === 40 && terpasang.suara.join() === '7,8,9', 'data hilang setelah memasang pembaruan');
+  // Dibuka lagi dari latar di layar judul: versi berikutnya dicari dan dipasang sendiri.
+  await hal.context().clearCookies();
+  await Promise.all([hal.waitForEvent('load'), hal.evaluate(() => {
+    const kini = Date.now();
+    Date.now = () => kini + 11 * 60_000;
+    document.dispatchEvent(new Event('visibilitychange'));
+  })]);
+  await hal.waitForSelector('.mulai');
+  await tulis({ setuju: 0 });
   await hal.waitForSelector('.persetujuan');
   // Layar pendek (HP mendatar): tombol setuju tetap bisa dicapai.
   await hal.setViewportSize({ width: 720, height: 320 });
