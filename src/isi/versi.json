@@ -1,4 +1,8 @@
 [
+  { "versi": "1.10", "tanggal": "2026-12-31", "isi": [
+    "Mode malam menyala sendiri pukul 18.00-06.00 waktu setempat: layar lebih redup dan hangat.",
+    "Volume bawaan lebih pelan, dan dapat diatur di Suara dan musik."
+  ] },
   { "versi": "1.9", "tanggal": "2026-12-31", "isi": [
     "Tombol Periksa pembaruan di ruang orang tua.",
     "Versi baru juga dicari saat CERIA dibuka lagi dari latar, tidak hanya saat dimuat ulang."

@@ -1,8 +1,8 @@
 import { adaBenda } from '../dunia/benda';
 import { expect, test } from 'vitest';
-import { dataAwal, rapikan } from './data';
+import { dataAwal, PILIHAN_VOLUME, rapikan, VOLUME_BAWAAN } from './data';
 import { isiNama, NAMA_BAWAAN, rapikanNama } from './nama';
-import { fase, segarkan, sesiBaru, tambahWaktu } from './sesi';
+import { fase, jamMalam, segarkan, sesiBaru, tambahWaktu } from './sesi';
 
 test('data rusak atau kosong menjadi data awal yang sah', () => {
   for (const x of [undefined, null, 5, 'x', [], { tingkat: 3, karya: 'a' }]) expect(rapikan(x)).toEqual(dataAwal());
@@ -20,7 +20,7 @@ test('nilai di luar batas dijepit, karya tidak sah dibuang', () => {
   expect(d.tingkat.jembatan.nilai).toBe(5);
   expect(d.ringkasan.buah.langsung).toBe(2);
   expect(d.karya).toHaveLength(1);
-  expect(d.setelan).toEqual({ lama: 45, suara: true, musik: false });
+  expect(d.setelan).toEqual({ lama: 45, suara: true, musik: false, volume: VOLUME_BAWAAN });
 });
 test('data sah tidak berubah', () => {
   const d = dataAwal();
@@ -35,8 +35,17 @@ test('pembaruan dari 1.7 tidak mengubah kemajuan, karya, nama, waktu, atau setel
   lama.karya = [{ benda: 'mobil', warna: ['#ff0000'] }];
   lama.nama!.cimi = 'Momo';
   lama.kenal = true;
-  lama.setelan = { lama: 30, suara: true, musik: false };
-  expect(rapikan(JSON.parse(JSON.stringify(lama)))).toEqual({ ...lama, setuju: 0 });
+  const setelan = { lama: 30, suara: true, musik: false }; // volume belum ada sebelum 1.10
+  expect(rapikan(JSON.parse(JSON.stringify({ ...lama, setelan })))).toEqual({ ...lama, setelan: { ...setelan, volume: VOLUME_BAWAAN }, setuju: 0 });
+});
+test('volume bawaan lebih pelan, pilihan orang tua tetap, nilai aneh ditolak', () => {
+  expect(VOLUME_BAWAAN).toBeLessThan(1);
+  for (const v of Object.values(PILIHAN_VOLUME)) expect(rapikan({ versi: 3, setelan: { volume: v } }).setelan.volume).toBe(v);
+  for (const v of [5, -1, '1', null]) expect(rapikan({ versi: 3, setelan: { volume: v } }).setelan.volume).toBe(VOLUME_BAWAAN);
+});
+test('mode malam menyala pukul 18.00 dan padam pukul 06.00 waktu setempat', () => {
+  const pada = (jam: number, menit: number) => jamMalam(new Date(2026, 11, 31, jam, menit));
+  expect([pada(17, 59), pada(18, 0), pada(23, 59), pada(0, 0), pada(5, 59), pada(6, 0), pada(12, 0)]).toEqual([false, true, true, true, true, false, false]);
 });
 test('simpanan tanpa persetujuan orang tua dianggap belum setuju', () => {
   expect(rapikan({ versi: 3, kenal: true }).setuju).toBe(0);

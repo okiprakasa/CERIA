@@ -9,6 +9,10 @@ export type NamaPermainan = (typeof PERMAINAN)[number];
 export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 5, buah: 5, tito: 6, lentera: 5, es: 4, istana: 4, robot: 6, gerbang: 5, detektif: 5, pasir: 4, botol: 4, timbang: 5, rasa: 4, baik: 4, bagi: 5 };
 export const PILIHAN_LAMA = [15, 20, 30, 45, 60, 75, 90, 120];
 
+/** Kerasnya semua suara CERIA terhadap volume perangkat. Simpanan sebelum 1.10 mendapat VOLUME_BAWAAN. */
+export const PILIHAN_VOLUME = { Pelan: 0.3, Sedang: 0.5, Keras: 1 };
+export const VOLUME_BAWAAN = PILIHAN_VOLUME.Sedang;
+
 export interface Karya { benda: string; warna: string[] }
 export interface Ringkasan { soal: number; langsung: number }
 export interface Data {
@@ -26,7 +30,7 @@ export interface Data {
   kenal: boolean;
   /** Versi `hukum.json` yang sudah disetujui orang tua; 0 berarti belum. */
   setuju: number;
-  setelan: { lama: number; suara: boolean; musik: boolean };
+  setelan: { lama: number; suara: boolean; musik: boolean; volume: number };
 }
 
 const tiap = <T>(isi: (n: NamaPermainan) => T) =>
@@ -44,7 +48,7 @@ export const dataAwal = (): Data => ({
   nama: { ...NAMA_BAWAAN },
   kenal: false,
   setuju: 0,
-  setelan: { lama: 45, suara: true, musik: true },
+  setelan: { lama: 45, suara: true, musik: true, volume: VOLUME_BAWAAN },
 });
 
 type Objek = Record<string, unknown>;
@@ -89,6 +93,6 @@ export function rapikan(mentah: unknown): Data {
     nama: Object.fromEntries(TOKOH.map((t) => [t, rapikanNama(nama[t], t)])) as DaftarNama,
     kenal: benar(d.kenal, false),
     setuju: bulat(d.setuju, 0, 1e6, 0),
-    setelan: { lama, suara: benar(setelan.suara, true), musik: benar(setelan.musik, true) },
+    setelan: { lama, suara: benar(setelan.suara, true), musik: benar(setelan.musik, true), volume: Object.values(PILIHAN_VOLUME).includes(setelan.volume as number) ? (setelan.volume as number) : VOLUME_BAWAAN },
   };
 }

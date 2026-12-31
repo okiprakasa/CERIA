@@ -72,4 +72,4 @@ Jebakan: anggaran segitiga paling ketat di `saljuistana` (57 ribu dari 60 ribu) 
 | penemu / logika | robot / gerbang, detektif |
 | laut / pantai / mutiara | pasir, botol, timbang (tingkat 1 / tertinggi / botol 3, timbang 4 dan 5) |
 | kebaikan / empati | rasa, baik, bagi (tingkat 1 / tertinggi) |
-| malam / lebar | senja, tidur, ruang orang tua / layar komputer dan tablet |
+| malam / gelap / lebar | senja, tidur, ruang orang tua / mode malam menurut jam dan volume / layar komputer dan tablet |

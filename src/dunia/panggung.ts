@@ -12,6 +12,8 @@ export class Panggung {
   private gambarTokoh: Record<NamaTokoh, string> | null = null;
   private sentuh: { id: number; x: number; y: number; geser: boolean } | null = null;
   fase: Fase = 'siang';
+  /** Mode malam menurut jam setempat. */
+  gelap = false;
 
   constructor(private kanvas: HTMLCanvasElement) {
     this.render = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, powerPreference: 'low-power' });
@@ -51,7 +53,7 @@ export class Panggung {
     const dt = this.lalu ? Math.min(0.05, (t - this.lalu) / 1000) : 0;
     this.lalu = t;
     if (!this.adegan) return;
-    this.adegan.suasana(this.fase, Math.min(1, dt * 0.8));
+    this.adegan.suasana(this.fase, this.gelap, Math.min(1, dt * 0.8));
     this.adegan.perbarui(dt);
     this.render.render(this.adegan.scene, this.adegan.kamera);
     this.kanvas.dataset.gambar = `${this.render.info.render.calls}/${this.render.info.render.triangles}`;
@@ -72,7 +74,7 @@ export class Panggung {
   pasang(a: Adegan) {
     this.adegan?.buang();
     this.adegan = a;
-    a.suasana(this.fase);
+    a.suasana(this.fase, this.gelap);
     this.tata();
   }
 }

@@ -1,10 +1,18 @@
 import * as THREE from 'three';
 import type { Fase } from '../inti/sesi';
 
-const SUASANA: Record<Fase, { langit: number; laut: number; atas: number; bawah: number; kubah: number; surya: number; terang: number }> = {
+type Suasana = { langit: number; laut: number; atas: number; bawah: number; kubah: number; surya: number; terang: number };
+const SUASANA: Record<Fase, Suasana> = {
   siang: { langit: 0xbfe9ff, laut: 0x5cc8ee, atas: 0xffffff, bawah: 0x9fd8a0, kubah: 2.1, surya: 0xfff1d6, terang: 2 },
   senja: { langit: 0xffc49b, laut: 0x9c9fdc, atas: 0xffe0cc, bawah: 0xc79a90, kubah: 1.8, surya: 0xff9d5c, terang: 1.9 },
   malam: { langit: 0x26336b, laut: 0x2b4a8c, atas: 0x9fb0ff, bawah: 0x3a4a80, kubah: 1.3, surya: 0xb8c6ff, terang: 0.7 },
+};
+
+/** Mode malam menurut jam setempat: lebih redup, tetapi benda dan warnanya tetap jelas. Tidur selalu paling gelap. */
+const SUASANA_GELAP: Record<Fase, Suasana> = {
+  siang: { langit: 0x5a78d8, laut: 0x4a86d0, atas: 0xdfe4ff, bawah: 0x6f9488, kubah: 1.7, surya: 0xffe3bd, terang: 1.3 },
+  senja: { langit: 0x95627f, laut: 0x6a5f9c, atas: 0xffd9cc, bawah: 0x8f6f7c, kubah: 1.6, surya: 0xff9d5c, terang: 1.3 },
+  malam: SUASANA.malam,
 };
 
 export interface Bingkai {
@@ -52,8 +60,8 @@ export class Adegan {
     this.scene.add(this.kubah, this.surya);
   }
 
-  suasana(fase: Fase, laju = 1) {
-    const s = SUASANA[fase];
+  suasana(fase: Fase, gelap: boolean, laju = 1) {
+    const s = (gelap ? SUASANA_GELAP : SUASANA)[fase];
     const ke = (c: THREE.Color, w: number) => c.lerp(new THREE.Color(w), laju);
     ke(this.langit, s.langit);
     (this.scene.fog as THREE.Fog).color.copy(this.langit);

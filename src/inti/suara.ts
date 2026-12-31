@@ -3,6 +3,7 @@ import { data, type Rekaman } from './simpanan';
 
 /** Suara: rekaman orang tua, lalu suara perangkat, lalu diam (gambar tetap menjelaskan). */
 let ctx: AudioContext | null = null;
+let jalurUtama: GainNode | null = null;
 let jalurMusik: GainNode | null = null;
 let giliran = 0;
 let sumber: AudioBufferSourceNode | null = null;
@@ -15,14 +16,22 @@ const modeAudio = (jenis: string) => {
   if (s) s.type = jenis;
 };
 
+/** Semua bunyi lewat satu jalur, supaya volumenya mengikuti pilihan orang tua. */
+function keluar(): GainNode {
+  if (jalurUtama!.gain.value !== data.setelan.volume) jalurUtama!.gain.value = data.setelan.volume;
+  return jalurUtama!;
+}
+
 /** Wajib dipanggil dari ketukan pertama (aturan iOS). */
 export function bukaSuara(): void {
   if (!ctx) {
     modeAudio('playback');
     ctx = new AudioContext();
+    jalurUtama = ctx.createGain();
+    jalurUtama.connect(ctx.destination);
     jalurMusik = ctx.createGain();
     jalurMusik.gain.value = 0.05;
-    jalurMusik.connect(ctx.destination);
+    jalurMusik.connect(keluar());
     setInterval(jadwalkanMusik, 200);
     if ('speechSynthesis' in globalThis) {
       // iOS baru mengizinkan ucapan setelah speak() dipanggil langsung di dalam ketukan.
@@ -48,7 +57,7 @@ function nada(hz: number, mulai: number, lama: number, keras = 0.16, jenis: Osci
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(keras, t + 0.015);
   g.gain.exponentialRampToValueAtTime(0.0008, t + lama);
-  o.connect(g).connect(tujuan ?? ctx.destination);
+  o.connect(g).connect(tujuan ?? keluar());
   o.start(t);
   o.stop(t + lama + 0.05);
 }
@@ -72,6 +81,7 @@ let ketukan = 0;
 let berikut = 0;
 function jadwalkanMusik() {
   if (!ctx || ctx.state !== 'running' || !data.setelan.musik) { berikut = 0; return; }
+  keluar();
   if (berikut < ctx.currentTime) berikut = ctx.currentTime + 0.1;
   while (berikut < ctx.currentTime + 0.6) {
     const i = ketukan % LAGU.length;
@@ -116,6 +126,7 @@ function bicara(u: Ucapan, tinggi = 1.15, paling = Infinity): Promise<void> {
     if (suara) s.voice = suara;
     s.rate = u.teks.length < 5 ? 0.75 : 0.9;
     s.pitch = tinggi;
+    s.volume = data.setelan.volume;
     s.onend = s.onerror = habis;
     ucapanAktif = s;
     speechSynthesis.speak(s);
@@ -132,7 +143,7 @@ export async function putarRekaman(r: Rekaman): Promise<void> {
     const jam = setTimeout(habis, buffer.duration * 1000 + 1500);
     sumber = ctx!.createBufferSource();
     sumber.buffer = buffer;
-    sumber.connect(ctx!.destination);
+    sumber.connect(keluar());
     sumber.onended = habis;
     hentikanTunggu = habis;
     sumber.start();

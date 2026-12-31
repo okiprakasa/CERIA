@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, statSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
-const BAGIAN = ['awal', 'tinggi', 'salju', 'istana', 'penemu', 'logika', 'laut', 'pantai', 'mutiara', 'kebaikan', 'empati', 'malam', 'lebar'];
+const BAGIAN = ['awal', 'tinggi', 'salju', 'istana', 'penemu', 'logika', 'laut', 'pantai', 'mutiara', 'kebaikan', 'empati', 'malam', 'gelap', 'lebar'];
 const UKURAN = [['iphone', 390, 844], ['android', 360, 720]];
 const pilihan = process.argv.slice(2);
 const asing = pilihan.filter((p) => !BAGIAN.includes(p) && !UKURAN.some(([n]) => n === p));
@@ -46,10 +46,12 @@ async function alur(bagian, nama, width, height) {
   const hal = await browser.newPage({ viewport: { width, height }, hasTouch: true, reducedMotion: 'reduce' });
   hal.setDefaultTimeout(12_000);
   // Uji selalu hening: speechSynthesis memakai suara sistem yang tidak ikut dibisukan --mute-audio, jadi hanya lamanya yang ditiru.
+  // Jam dibuat tetap supaya foto sama kapan pun dijalankan; bagian `gelap` memakai mode malam.
+  await hal.addInitScript((pukul) => { window.pukul = pukul; Date.prototype.getHours = () => window.pukul; }, bagian === 'gelap' ? 20 : 10);
   await hal.addInitScript(() => {
     let kini, jam;
     const usai = (jenis) => { clearTimeout(jam); const u = kini; kini = undefined; u?.dispatchEvent(new Event(jenis)); };
-    SpeechSynthesis.prototype.speak = (u) => { usai('end'); kini = u; jam = setTimeout(usai, 150 + (u.text.length * 60) / u.rate, 'end'); };
+    SpeechSynthesis.prototype.speak = (u) => { usai('end'); kini = u; window.volumeUcapan = Math.round(u.volume * 100) / 100; jam = setTimeout(usai, 150 + (u.text.length * 60) / u.rate, 'end'); };
     SpeechSynthesis.prototype.cancel = () => usai('error');
   });
   hal.on('pageerror', (e) => galat.push(`${nama}: ${e.message}`));
@@ -415,6 +417,9 @@ async function alur(bagian, nama, width, height) {
   async function robot() {
     const lama = await soal();
     const contoh = JSON.parse(lama);
+    // Kartu yang disorot selalu masuk ke petaknya sendiri; dipakai dulu supaya urutan berikutnya tidak bergeser.
+    const sorot = hal.locator('.pilihan .bersinar');
+    if (await sorot.count()) await sorot.click();
     for (const kotak of ['resep', 'utama']) {
       const baris = kotak === 'resep' ? '.barisan.resep' : '.barisan:not(.resep)';
       if (!contoh[kotak].length) continue;
@@ -769,6 +774,39 @@ async function alur(bagian, nama, width, height) {
   await hal.click('text="Saya setuju"');
   await hal.waitForSelector('.tahan');
   pastikan(sesudah.versi === sebelum.versi && sesudah.suara.join() === '7,8,9' && sesudah.teks === 'Hutan', 'rekaman hilang setelah pembaruan');
+  }
+
+  if (bagian === 'gelap') {
+  const gelap = () => hal.evaluate(() => document.documentElement.classList.contains('gelap'));
+  pastikan(await gelap(), 'mode malam tidak menyala pukul 20');
+  await foto('gelapjudul');
+  await mulai();
+  await hal.waitForSelector('.tempat');
+  await hal.waitForTimeout(900);
+  pastikan(await hal.evaluate(() => window.volumeUcapan) === 0.5, 'volume bawaan ucapan bukan 0.5');
+  await foto('gelappulau');
+  // Berganti sendiri saat aplikasi tetap terbuka.
+  await hal.evaluate(() => { window.pukul = 6; });
+  await hal.waitForFunction(() => !document.documentElement.classList.contains('gelap'));
+  await hal.evaluate(() => { window.pukul = 18; });
+  await hal.waitForFunction(() => document.documentElement.classList.contains('gelap'));
+  await hal.click('.tempat.buah');
+  await hal.waitForSelector('.kartu-soal');
+  await hal.waitForTimeout(900);
+  await foto('gelapbuah');
+  await atur({ sesi: { tanggal: hari, batas: 1800, terpakai: 1600 } });
+  await hal.waitForSelector('.tempat');
+  await hal.waitForTimeout(900);
+  await foto('gelapsenja');
+  await hal.click('[aria-label="Ruang orang tua"]');
+  await bukaKunci();
+  await ke('suara');
+  await hal.selectOption('.baris:has-text("Volume") select', { label: 'Pelan' });
+  await foto('gelapsuara');
+  await hal.click('[aria-label="Tutup dan kembali bermain"]');
+  await atur({});
+  await hal.waitForSelector('.tempat');
+  await hal.waitForFunction(() => window.volumeUcapan === 0.3);
   }
 
   if (bagian === 'malam') {

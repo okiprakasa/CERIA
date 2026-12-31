@@ -16,6 +16,11 @@ svg { display: block; width: 100%; height: 100%; }
 #tirai { position: fixed; inset: 0; background: #fff6df; opacity: 0; pointer-events: none; transition: opacity .35s; z-index: 5; }
 #tirai.tutup { opacity: 1; pointer-events: auto; }
 
+/* Mode malam: cahaya layar lebih redup dan hangat. Mengalikan warna menjaga beda terang teks dan latar. */
+html.gelap, .gelap body { background: #5a78d8; }
+.gelap body::after { content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; background: #e9bd8c; mix-blend-mode: multiply; }
+.gelap .tetes i:not(.isi) { color: #8f99b0; }
+
 /* Judul */
 h1 { position: absolute; top: calc(var(--atas) + 5vh); width: 100%; text-align: center; font-weight: 800; font-size: min(22vw, 104px); line-height: 1; letter-spacing: .04em; color: var(--jingga); -webkit-text-stroke: 14px #fff; paint-order: stroke fill; }
 .mulai { position: absolute; left: 50%; bottom: calc(var(--bawah) + 7vh); translate: -50%; width: 116px; height: 116px; padding: 26px 22px 26px 30px; border-radius: 50%; background: var(--hijau); color: #fff; border: 7px solid #fff; box-shadow: var(--bayang); animation: denyut 1.8s ease-in-out infinite; }

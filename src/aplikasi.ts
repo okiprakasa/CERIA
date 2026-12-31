@@ -8,7 +8,7 @@ import type { Panggung } from './dunia/panggung';
 import { Pulau, PULAU, TEMPAT, type NamaPulau } from './dunia/pulau';
 import { TINGKAT_MAKS, type NamaPermainan } from './inti/data';
 import { isiNama } from './inti/nama';
-import { fase, segarkan } from './inti/sesi';
+import { fase, jamMalam, segarkan } from './inti/sesi';
 import * as S from './inti/simpanan';
 import { bukaSuara, efek, hentikanUcapan, jedaSuara, salam, ucap } from './inti/suara';
 import { catat } from './inti/tingkat';
@@ -60,12 +60,14 @@ export class Aplikasi {
   }
 
   async mulai() {
+    this.sesuaikanJam();
     await S.muat();
     S.data.sesi = segarkan(S.data.sesi, S.data.setelan.lama);
     this.panggung.fase = fase(S.data.sesi);
     this.judul();
     let detik = 0;
     setInterval(() => {
+      this.sesuaikanJam();
       if (document.hidden || this.layar === 'judul' || this.layar === 'malam' || document.querySelector('.lembar')) return;
       S.data.sesi.terpakai++;
       if (++detik % 10 === 0) void S.simpan();
@@ -74,6 +76,7 @@ export class Aplikasi {
     document.addEventListener('visibilitychange', () => {
       jedaSuara(document.hidden);
       if (document.hidden) { void S.simpan(); return; }
+      this.sesuaikanJam();
       const lama = S.data.sesi;
       S.data.sesi = segarkan(lama, S.data.setelan.lama);
       if (S.data.sesi !== lama) {
@@ -84,6 +87,14 @@ export class Aplikasi {
     });
     if (iphone() && !terpasang()) await ajakanPasang();
     if (perluSetuju()) await persetujuan();
+  }
+
+  /** Mode malam menyala dan padam sendiri menurut jam setempat. */
+  private sesuaikanJam() {
+    const gelap = jamMalam();
+    this.panggung.gelap = gelap;
+    document.documentElement.classList.toggle('gelap', gelap);
+    document.querySelector('meta[name="theme-color"]')!.setAttribute('content', gelap ? '#525977' : '#bfe9ff');
   }
 
   private periksaWaktu() {

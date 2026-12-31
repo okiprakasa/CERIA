@@ -114,6 +114,10 @@ Tiap 3 soal selesai, anak mendapat satu benda 3D polos untuk diwarnai: pilih war
 ## Sesi 45 menit
 Menit ke-40: langit menjadi senja. Menit ke-45: soal berjalan diselesaikan dulu, lalu Cimi tidur dan layar menunjukkan malam. Main lagi hanya lewat kunci orang tua. Waktu berjalan hanya saat aplikasi terlihat.
 
+## Mode malam dan volume
+Mode malam menyala sendiri pukul 18.00-06.00 waktu setempat dan berganti walau aplikasi sedang terbuka: langit dan cahaya 3D meredup, seluruh layar menjadi hangat. Ini terpisah dari sesi: anak tetap bisa bermain, senja tetap menandai 5 menit terakhir, dan hanya layar tidur yang memakai malam paling gelap.
+Semua bunyi (musik, efek, rekaman, suara perangkat) memakai volume Pelan 0,3, Sedang 0,5 (bawaan), atau Keras 1 terhadap volume HP. Web tidak dapat membaca desibel, jadi tingkat aman bagi pendengaran hanya boleh diklaim setelah diukur di HP.
+
 ## Ruang orang tua
 Kunci: tahan tombol 3 detik, lalu jawab perkalian dua angka dengan satu angka (acak). Tidak ada PIN yang bisa terlupa.
 Susunan: satu menu yang muat tanpa digulir di 360x720 (waktu bermain di atas, lalu delapan pintu), dan satu halaman untuk tiap urusan dengan tombol kembali. Kemajuan dan dokumen hukum memakai lipatan.

@@ -1,8 +1,8 @@
 import { antara } from '../inti/acak';
-import { dataAwal, PERMAINAN, PILIHAN_LAMA, TINGKAT_MAKS, type NamaPermainan } from '../inti/data';
+import { dataAwal, PERMAINAN, PILIHAN_LAMA, PILIHAN_VOLUME, TINGKAT_MAKS, type NamaPermainan } from '../inti/data';
 import { sesiBaru, sisa, tambahWaktu } from '../inti/sesi';
 import * as S from '../inti/simpanan';
-import { adaSuara, bukaSuara, hentikanUcapan, putarRekaman, rekam, ucap, type Perekam } from '../inti/suara';
+import { adaSuara, bukaSuara, efek, hentikanUcapan, putarRekaman, rekam, ucap, type Perekam } from '../inti/suara';
 import { alamatSurel, SUREL, tanggalPanjang, VERSI_KINI } from '../inti/tentang';
 import { pasangPembaruan, periksaPembaruan } from '../pembaruan';
 import { akhiran, namaBerkas, susunBerkas, zip } from '../inti/unduhan';
@@ -200,9 +200,15 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         }));
       })];
 
-    const suara = () => bagian('Yang terdengar saat bermain', saklar('Suara dan ucapan', 'suara'), saklar('Musik', 'musik'),
+    const volume = () => {
+      const v = el('select', {}, ...Object.entries(PILIHAN_VOLUME).map(([n, x]) => el('option', { value: x, selected: x === S.data.setelan.volume }, n)));
+      v.addEventListener('change', () => { S.data.setelan.volume = Number(v.value); simpan(); efek('benar'); });
+      return el('label', { kelas: 'baris' }, 'Volume CERIA', v);
+    };
+    const suara = () => bagian('Yang terdengar saat bermain', saklar('Suara dan ucapan', 'suara'), saklar('Musik', 'musik'), volume(),
       adaSuara('id') ? null : el('p', { kelas: 'peringatan' }, 'HP ini belum punya suara bahasa Indonesia. Pasang lewat pengaturan teks ke ucapan di HP, atau rekam suara Anda.'),
       adaSuara('en') ? null : el('p', { kelas: 'peringatan' }, 'HP ini belum punya suara bahasa Inggris.'),
+      el('p', { kelas: 'redup' }, 'Volume ini mengikuti volume HP. Atur volume HP secukupnya, terutama bila anak memakai penyuara telinga.'),
       el('div', { kelas: 'tombol2' }, tombol('teks', 'Rekam suara Anda', undefined, () => void buka('rekam'), 'Rekam suara Anda')));
 
     function rekaman() {
