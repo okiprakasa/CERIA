@@ -10,10 +10,7 @@ import { adaSuara, efek, ucap } from '../../inti/suara';
 import { pujian, type PembuatPermainan } from '../jenis';
 import { buatSoal, type SoalEs } from './soal';
 
-const LETAK: Record<number, [number, number][]> = {
-  3: [[0, 1], [-1.35, 0], [1.35, 0]],
-  4: [[-1.35, 1], [1.35, 1], [-1.35, 0], [1.35, 0]],
-};
+const LETAK = [[-1.35, 1], [1.35, 1], [-1.35, 0], [1.35, 0]];
 /** Tinggi dan kedalaman kedua undakan salju. */
 const UNDAKAN = [{ y: 1.7, z: -0.4 }, { y: 4.3, z: -2.4 }];
 const SISI = 2.1;
@@ -39,6 +36,8 @@ export const buat: PembuatPermainan = (k) => {
   k.lapisan.append(kartu);
 
   let soal: SoalEs;
+  /** Kata di permintaan ini yang esnya belum cair. */
+  let sisa: SoalEs['pilihan'] = [];
   let bongkah: Bongkah[] = [];
   let ke = 0;
   let keliru = 0;
@@ -53,7 +52,7 @@ export const buat: PembuatPermainan = (k) => {
     wawo.perbarui(dt);
     bongkah.forEach((b, i) => {
       b.benda.rotation.y = Math.sin(t * 0.9 + i) * 0.4;
-      const petunjuk = !b.cair && (bisu || keliruIni >= 2) && b.kata === soal.minta[ke]?.kata;
+      const petunjuk = !b.cair && (bisu || keliruIni >= 2) && b.kata === sisa[0]?.kata;
       b.grup.scale.setScalar(petunjuk ? 1.04 + Math.sin(t * 6) * 0.07 : 1);
       const es = b.es.material as THREE.MeshLambertMaterial;
       es.emissive.setHex(petunjuk ? 0xd98a00 : 0);
@@ -73,7 +72,7 @@ export const buat: PembuatPermainan = (k) => {
     ke = keliru = keliruIni = 0;
     wawo.sikap = 'diam';
     bongkah = soal.pilihan.map(({ kata }, i) => {
-      const [x, baris] = LETAK[soal.pilihan.length][i];
+      const [x, baris] = LETAK[i];
       const grup = new THREE.Group();
       grup.position.set(x, UNDAKAN[baris].y, UNDAKAN[baris].z);
       const benda = buatBenda(kata);
@@ -88,18 +87,24 @@ export const buat: PembuatPermainan = (k) => {
   }
 
   function minta() {
-    const m = soal.minta[ke];
+    sisa = [...soal.minta[ke]];
+    kartu.replaceChildren(el('span', { ikon: IKON.suara }), ...sisa.map((m) => el('b', {}, m.inggris)));
+    const [m, lain] = sisa;
+    dengar = lain ? [`inggris.${m.kata}`, 'es.dan', `inggris.${lain.kata}`]
+      : soal.denganArti ? [`inggris.${m.kata}`, `kata.${m.kata}`, `inggris.${m.kata}`] : [`inggris.${m.kata}`, `inggris.${m.kata}`];
+    void k.petunjuk(...(lain ? ['es.dua'] : ke ? [] : ['es.cari']), ...dengar);
+    siapkan();
+  }
+  /** Menunggu ketukan untuk kata pertama yang tersisa. */
+  function siapkan() {
+    const [m] = sisa;
     keliruIni = 0;
     sibuk = false;
     k.lapisan.classList.remove('terkunci');
-    kartu.replaceChildren(el('span', { ikon: IKON.suara }), el('b', {}, m.inggris));
     const p = a.keLayar(bongkah.find((b) => b.kata === m.kata)!.grup.position.clone().add(new THREE.Vector3(0, SISI / 2, 0)));
     k.lapisan.dataset.soal = JSON.stringify([m.kata, Math.round(p.x), Math.round(p.y)]);
-    const kata = soal.denganArti ? [`inggris.${m.kata}`, `kata.${m.kata}`, `inggris.${m.kata}`] : [`inggris.${m.kata}`, `inggris.${m.kata}`];
-    dengar = kata;
-    void k.petunjuk(...(ke ? [] : ['es.cari']), ...kata);
     bisu = !data.setelan.suara;
-    if (!bisu && !adaSuara('en')) void a.tunggu(rekaman(`inggris.${m.kata}`)).then((r) => { if (soal.minta[ke] === m) bisu = !r; });
+    if (!bisu && !adaSuara('en')) void a.tunggu(rekaman(`inggris.${m.kata}`)).then((r) => { if (sisa[0] === m) bisu = !r; });
   }
 
   a.saatKetuk = (x, y) => {
@@ -107,14 +112,13 @@ export const buat: PembuatPermainan = (k) => {
     const kena = a.kena(x, y, bongkah.filter((b) => !b.cair).map((b) => b.es))?.object;
     const b = bongkah.find((c) => c.es === kena);
     if (!b) return;
-    const m = soal.minta[ke];
-    if (b.kata !== m.kata) {
+    if (!sisa.some((m) => m.kata === b.kata)) {
       keliru++;
       keliruIni++;
       efek('lagi');
       void a.goyang(b.grup);
       // Benda yang terketuk ikut disebutkan namanya, jadi keliru pun menambah kata.
-      void ucap('es.itu', `kata.${b.kata}`, `inggris.${b.kata}`, 'es.dengar', `inggris.${m.kata}`);
+      void ucap('es.itu', `kata.${b.kata}`, `inggris.${b.kata}`, 'es.dengar', `inggris.${sisa[0].kata}`);
       return;
     }
     void cairkan(b);
@@ -124,7 +128,8 @@ export const buat: PembuatPermainan = (k) => {
     sibuk = true;
     b.cair = true;
     k.lapisan.classList.add('terkunci');
-    const akhir = ke === soal.minta.length - 1;
+    sisa = sisa.filter((m) => m.kata !== b.kata);
+    const akhir = !sisa.length && ke === soal.minta.length - 1;
     efek(akhir ? 'benar' : 'petik');
     wawo.sikap = 'senang';
     a.rayakan(b.grup.position.clone().add(new THREE.Vector3(0, 1, 1)));
@@ -135,6 +140,13 @@ export const buat: PembuatPermainan = (k) => {
     }).then(() => { b.es.visible = false; });
     await a.tunggu(ucap(`inggris.${b.kata}`, `kata.${b.kata}`, ...(akhir ? [pujian()] : [])));
     await a.jeda(0.4);
+    if (sisa.length) {
+      wawo.sikap = 'diam';
+      dengar = [`inggris.${sisa[0].kata}`, `inggris.${sisa[0].kata}`];
+      siapkan();
+      void k.petunjuk(...dengar);
+      return;
+    }
     ke++;
     if (!akhir) { wawo.sikap = 'diam'; minta(); return; }
     if (k.selesai(keliru === 0)) soalBaru();

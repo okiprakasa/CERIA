@@ -6,7 +6,7 @@ import { jatah, sesiBaru, type Sesi } from './sesi';
 export const VERSI = 3;
 export const PERMAINAN = ['jembatan', 'buah', 'tito', 'lentera', 'es', 'istana', 'robot', 'gerbang', 'detektif', 'pasir', 'botol', 'timbang', 'rasa', 'baik', 'bagi'] as const;
 export type NamaPermainan = (typeof PERMAINAN)[number];
-export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 4, buah: 5, tito: 5, lentera: 4, es: 4, istana: 4, robot: 6, gerbang: 5, detektif: 5, pasir: 4, botol: 4, timbang: 5, rasa: 4, baik: 4, bagi: 4 };
+export const TINGKAT_MAKS: Record<NamaPermainan, number> = { jembatan: 5, buah: 5, tito: 6, lentera: 5, es: 4, istana: 4, robot: 6, gerbang: 5, detektif: 5, pasir: 4, botol: 4, timbang: 5, rasa: 4, baik: 4, bagi: 5 };
 export const PILIHAN_LAMA = [15, 20, 30, 45, 60, 75, 90, 120];
 
 export interface Karya { benda: string; warna: string[] }

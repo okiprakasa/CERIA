@@ -5,13 +5,13 @@ import type { Kata } from '../jembatan/soal';
 
 export interface Titik { x: number; y: number }
 /** Ruas berisi 2 angka adalah titik tujuan garis lurus; 6 angka adalah busur [x, y, jari-jari x, jari-jari y, dari, sampai] dalam derajat. */
-interface Tanda { tanda: string; tingkat: number; goresan: number[][][] }
+interface Tanda { tanda: string; goresan: number[][][] }
 const TANDA = isi as Tanda[];
 
 /** `goresan` berurutan menurut cara menulis; `milik` menunjuk huruf keberapa. Sumbu y ke atas, garis tulis di y = 0. */
 export interface SoalPasir {
   tulisan: string;
-  jenis: 'huruf' | 'angka' | 'suku' | 'kata';
+  jenis: 'huruf' | 'besar' | 'angka' | 'kata';
   goresan: Titik[][];
   milik: number[];
   /** Kata bergambar: kata itu sendiri, atau kata yang berawalan (bila tidak ada, yang memuat) huruf ini. */
@@ -64,16 +64,25 @@ export function tulis(tulisan: string): Pick<SoalPasir, 'goresan' | 'milik'> {
   return { goresan, milik };
 }
 
-/** T1 huruf dan angka satu goresan, T2 beberapa goresan, T3 suku kata, T4 kata pendek. */
+/** Kata yang masih muat ditulis dalam satu baris dengan ukuran yang nyaman untuk jari. */
+const kataSepanjang = (n: number) => (semua as Kata[]).map((k) => k.kata).filter((k) => k.length === n);
+const CALON = [
+  TANDA.map((t) => t.tanda).filter((t) => /[a-z\d]/.test(t)),
+  [...TANDA.map((t) => t.tanda).filter((t) => /[A-Z]/.test(t)), ...Array.from({ length: 90 }, (_, i) => String(i + 10))],
+  kataSepanjang(4), kataSepanjang(5),
+];
+
+/** T1 huruf kecil dan angka, T2 huruf besar dan bilangan dua angka, T3 kata empat huruf, T4 kata lima huruf. */
 export function buatSoal(tingkat: number, r: Acak, baru: readonly string[] = []): SoalPasir {
-  const pendek = (semua as Kata[]).filter((k) => k.tingkat <= 2);
-  const calon = tingkat <= 2 ? TANDA.filter((t) => t.tingkat === tingkat).map((t) => t.tanda)
-    : tingkat === 3 ? [...new Set(pendek.flatMap((k) => k.suku))] : pendek.map((k) => k.kata);
+  // Bilangan jauh lebih banyak daripada huruf besar, jadi jenisnya dipilih lebih dulu supaya seimbang.
+  const angka = tingkat === 2 && r() < 0.5;
+  const calon = tingkat === 2 ? CALON[1].filter((c) => /\d/.test(c) === angka) : CALON[tingkat - 1];
   const segar = calon.filter((c) => !baru.includes(c));
   const tulisan = pilih(r, segar.length ? segar : calon);
-  const jenis = tingkat === 4 ? 'kata' : tingkat === 3 ? 'suku' : /\d/.test(tulisan) ? 'angka' : 'huruf';
+  const jenis = tingkat >= 3 ? 'kata' : /\d/.test(tulisan) ? 'angka' : tingkat === 2 ? 'besar' : 'huruf';
+  const huruf = tulisan.toLowerCase();
   const kata = (cocok: (k: string) => boolean) => (semua as Kata[]).find((k) => cocok(k.kata))?.kata;
-  const gambar = jenis === 'angka' ? undefined : jenis === 'kata' ? tulisan : kata((k) => k.startsWith(tulisan)) ?? kata((k) => k.includes(tulisan));
+  const gambar = jenis === 'angka' ? undefined : jenis === 'kata' ? tulisan : kata((k) => k.startsWith(huruf)) ?? kata((k) => k.includes(huruf));
   return { tulisan, jenis, ...tulis(tulisan), gambar };
 }
 

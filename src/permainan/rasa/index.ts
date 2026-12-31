@@ -65,6 +65,9 @@ export const buat: PembuatPermainan = (k) => {
       b.dataset.rasa = r;
       return b;
     }));
+    baki.classList.toggle('enam', soal.pilihan.length > 4);
+    a.bingkai.bawah = soal.pilihan.length > 4 ? 0.37 : 0.27;
+    a.tata(a.lebarLayar, a.tinggiLayar);
     k.lapisan.dataset.soal = JSON.stringify([nomor, p.rasa]);
     sibuk = false;
     k.lapisan.classList.remove('terkunci');

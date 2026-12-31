@@ -18,5 +18,7 @@ export function buatSoal(tingkat: number, r: Acak, lalu: readonly string[] = [])
   const cerita = pilih(r, CERITA.filter((c) => c.tingkat === tingkat && !lalu.includes(c.id)));
   return { cerita, pilihan: kocok(r, [cerita.baik, ...cerita.lain]) };
 }
+/** Semua pilihannya kata santun, jadi yang ditanyakan adalah ucapan, bukan perbuatan. */
+export const tentangKata = (c: Cerita) => [c.baik, ...c.lain].every((p) => p in isi.arti);
 /** Ucapan setelah memilih: akibatnya di cerita itu, atau arti kata santunnya. */
 export const kunciAkibat = (c: Cerita, p: string) => (p in c.akibat ? `akibat.${c.id}.${p}` : `arti.${p}`);

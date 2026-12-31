@@ -98,42 +98,31 @@ function papan(r: Acak, ukuran: number, batu: number) {
   return { ukuran, mulai, tujuan, rintangan };
 }
 
+/** T1 belok, T2 rintangan, T3 kartu ulang, T4 memperbaiki susunan, T5 kartu ulang di papan besar, T6 memperbaiki susunan yang memakai kartu ulang. */
 export function buatSoal(tingkat: number, r: Acak): SoalTito {
-  if (tingkat === 1) {
-    const x = antara(r, 0, 2);
-    const jauh = antara(r, 1, 2);
-    return {
-      ukuran: 3, mulai: { x, y: 2, arah: 0 }, tujuan: { x, y: 2 - jauh }, rintangan: [],
-      kartu: ['maju'], petak: 3, isi: [null, null, null], contoh: Array<Kartu>(jauh).fill('maju'),
-    };
-  }
+  const pakaiUlang = tingkat === 3 || tingkat >= 5;
+  const perbaiki = tingkat === 4 || tingkat === 6;
   for (;;) {
-    const p = tingkat === 2 ? papan(r, 3, 0) : tingkat === 4 ? papan(r, 4, antara(r, 0, 2)) : papan(r, 4, antara(r, 3, 4));
+    const p = tingkat >= 5 ? papan(r, 5, antara(r, 4, 7)) : papan(r, 4, tingkat === 1 ? antara(r, 1, 2) : tingkat === 3 ? antara(r, 1, 3) : antara(r, 3, 5));
     const biasa = terpendek(p, DASAR);
-    if (!biasa) continue;
-    const belok = biasa.some((k) => k !== 'maju');
-    if (tingkat === 2) {
-      if (!belok || biasa.length > 5) continue;
-      return { ...p, kartu: DASAR, petak: biasa.length + 1, isi: Array(biasa.length + 1).fill(null), contoh: biasa };
-    }
-    if (tingkat === 3) {
-      const lurus = terpendek({ ...p, rintangan: [] }, DASAR)!;
-      if (biasa.length <= lurus.length || biasa.length > 8) continue;
-      const petak = Math.min(9, biasa.length + 1);
-      return { ...p, kartu: DASAR, petak, isi: Array(petak).fill(null), contoh: biasa };
-    }
-    if (tingkat === 4) {
-      const ulang = terpendek(p, SEMUA)!;
-      if (ulang.length >= biasa.length || ulang.length > 6) continue;
+    if (!biasa || !biasa.some((k) => k !== 'maju')) continue;
+    const kartu = pakaiUlang ? SEMUA : DASAR;
+    let contoh = biasa;
+    // Paling banyak dua baris kartu di layar.
+    let petak = Math.min(10, biasa.length + 1);
+    if (pakaiUlang) {
+      contoh = terpendek(p, SEMUA)!;
+      if (contoh.length >= biasa.length || contoh.length > (tingkat === 3 ? 6 : 8) || biasa.length > 11 || (tingkat >= 5 && biasa.length < 7)) continue;
       // Petak dibatasi supaya kartu ULANG memang dibutuhkan.
-      const petak = biasa.length - 1;
-      return { ...p, kartu: SEMUA, petak, isi: Array(petak).fill(null), contoh: ulang };
-    }
-    if (!belok || biasa.length < 3 || biasa.length > 7) continue;
-    const isi: Kartu[] = [...biasa];
+      petak = biasa.length - 1;
+    } else if (tingkat === 1) { if (biasa.length > 6) continue; } else if (tingkat === 2) {
+      if (biasa.length <= terpendek({ ...p, rintangan: [] }, DASAR)!.length || biasa.length > 9) continue;
+    } else if (biasa.length < 4 || biasa.length > 8) continue;
+    if (!perbaiki) return { ...p, kartu, petak, isi: Array(petak).fill(null), contoh };
+    const isi = [...contoh];
     const di = antara(r, 0, isi.length - 1);
-    isi[di] = pilih(r, DASAR.filter((k) => k !== isi[di]));
+    isi[di] = pilih(r, kartu.filter((k) => k !== isi[di]));
     if (jalankan(p, isi).sampai) continue;
-    return { ...p, kartu: DASAR, petak: isi.length, isi, contoh: biasa };
+    return { ...p, kartu, petak: isi.length, isi, contoh };
   }
 }

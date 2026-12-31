@@ -39,7 +39,7 @@ export const buat: PembuatPermainan = (k) => {
   let sibuk = true;
 
   const isiPiring = () => tumpuk.map((t) => t.length);
-  const x = (i: number) => (i - (aktor.length - 1) / 2) * (aktor.length === 2 ? 2.6 : 2);
+  const x = (i: number) => (i - (aktor.length - 1) / 2) * (aktor.length === 4 ? 1.52 : 2);
   const letakNampan = (n: number) => new THREE.Vector3(((n % 7) - 3) * 0.54, 0.25, Z_NAMPAN + (n < 7 ? 0.21 : -0.24));
   const letakPiring = (i: number, n: number) => { const [dx, y, dz] = DI_PIRING[n]; return new THREE.Vector3(x(i) + dx, y, Z_PIRING + dz); };
 
@@ -88,7 +88,7 @@ export const buat: PembuatPermainan = (k) => {
     keliru = 0;
     nomor++;
     uti.rasa = 'diam';
-    aktor = soal.teman.map((t) => a.tambahAktor(t, 0, -0.35, 0, t === 'wawo' ? 0.78 : 0.95));
+    aktor = soal.teman.map((t) => a.tambahAktor(t, 0, -0.35, 0, (t === 'wawo' ? 0.78 : 0.95) * (soal.teman.length === 4 ? 0.8 : 1)));
     uti.grup.position.x = aktor.length === 3 ? 1 : 0; // selalu di celah antara dua teman
     aktor.forEach((t, i) => { t.grup.position.x = x(i); t.grup.rotation.y = x(i) * -0.12; });
     piring = aktor.map((_, i) => {
@@ -121,7 +121,7 @@ export const buat: PembuatPermainan = (k) => {
     k.lapisan.dataset.soal = JSON.stringify([nomor, soal.tujuan, soal.awal]);
     sibuk = false;
     k.lapisan.classList.remove('terkunci');
-    void k.petunjuk(soal.sisa ? 'bagi.sisa' : k.tingkat() === 3 ? 'bagi.samakan' : 'bagi.mulai');
+    void k.petunjuk(...(soal.awal.some(Boolean) ? ['bagi.samakan'] : soal.sisa ? [] : ['bagi.mulai']), ...(soal.sisa ? ['bagi.sisa'] : []));
   }
 
   async function nilai() {
@@ -142,7 +142,7 @@ export const buat: PembuatPermainan = (k) => {
     for (const t of aktor) t.rasa = 'senang';
     a.rayakan(new THREE.Vector3(0, 2.2, 0.6));
     if (soal.sisa) {
-      nampan.forEach((j, n) => { void a.pindah(kue[j], new THREE.Vector3(uti.grup.position.x + (n ? 0.25 : -0.25), 0.1, -0.85), 0.9, 1.6); });
+      nampan.forEach((j, n) => { void a.pindah(kue[j], new THREE.Vector3(uti.grup.position.x + (n - (nampan.length - 1) / 2) * 0.45, 0.1, -0.85), 0.9, 1.6); });
       uti.rasa = 'senang';
     }
     await a.tunggu(ucap('bagi.adil', ...(soal.sisa ? ['bagi.uti'] : [])));

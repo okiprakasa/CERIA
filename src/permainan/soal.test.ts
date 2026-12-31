@@ -5,7 +5,7 @@ import { buatSoal as jembatan } from './jembatan/soal';
 import { buatSoal as buah, TEMPAT_BUAH } from './buah/soal';
 import { buatSoal as es } from './es/soal';
 import { buatSoal as lentera, PANJANG_MAKS } from './lentera/soal';
-import { BAGIAN, berdiri, bertabrakan, buatSoal as istana, kunci, menopang, siap, TEMA } from './istana/soal';
+import { BAGIAN, BAKI_MAKS, berdiri, bertabrakan, buatSoal as istana, kunci, menopang, RANCANGAN, siap, TEMA } from './istana/soal';
 import { buatSoal as robot, jalankan as jalankanRobot, terpendek as dasarRobot } from './robot/soal';
 import { buatSoal as gerbang, menyala, saran } from './gerbang/soal';
 import { buatSoal as detektif, cocok, penyelesaian } from './detektif/soal';
@@ -21,47 +21,54 @@ import { NAMA_BAWAAN } from '../inti/nama';
 import { buatSoal as rasa } from './rasa/soal';
 import { buatSoal as baik, CERITA, kunciAkibat } from './baik/soal';
 import { buatSoal as bagi, NAMPAN_MAKS, periksa, PIRING_MAKS, saran as saranBagi } from './bagi/soal';
-import { cariUcapan, UCAPAN } from '../inti/ucapan';
+import { cariUcapan, kunciBilangan, UCAPAN } from '../inti/ucapan';
 import { buatSoal as tito, jalankan, terpendek, type SoalTito } from './tito/soal';
 
 const ulangi = (n: number, f: (benih: number) => void) => { for (let i = 0; i < n; i++) f(i); };
 
-test('40 kata, 10 per tingkat, suku kata menyusun katanya', () => {
-  expect(kata).toHaveLength(40);
-  expect(new Set(kata.map((k) => k.kata)).size).toBe(40);
-  for (const k of kata) expect(k.suku.join('')).toBe(k.kata);
-  for (const t of [1, 2, 3, 4]) expect(kata.filter((k) => k.tingkat === t)).toHaveLength(10);
-  expect(kata.every((k) => k.suku.length === (k.tingkat === 4 ? 3 : 2))).toBe(true);
+test('85 kata, suku kata menyusun katanya, panjangnya sesuai tingkat', () => {
+  expect(kata).toHaveLength(85);
+  expect(new Set(kata.map((k) => k.kata)).size).toBe(85);
+  expect(new Set(kata.map((k) => k.inggris)).size).toBe(85);
+  for (const k of kata) {
+    expect(k.suku.join('')).toBe(k.kata);
+    expect(k.suku).toHaveLength([2, 2, 3, 3, 4][k.tingkat - 1]);
+    expect([k.kata, adaBenda(k.kata)]).toEqual([k.kata, true]);
+  }
+  for (const t of [1, 2, 3, 4, 5]) expect(kata.filter((k) => k.tingkat === t).length).toBeGreaterThanOrEqual(10);
 });
 
-test('jembatan: batu cukup, jumlah sesuai tingkat, kata tidak langsung terulang', () => ulangi(200, (i) => {
-  for (const t of [1, 2, 3, 4]) {
+test('jembatan: batu cukup, dua pengecoh, kata tidak langsung terulang', () => ulangi(200, (i) => {
+  for (const t of [1, 2, 3, 4, 5]) {
     const s = jembatan(t, acakBenih(i), ['bola', 'sapi']);
     const sisa = [...s.batu];
     for (const k of s.kata.suku) { expect(sisa).toContain(k); sisa.splice(sisa.indexOf(k), 1); }
+    expect(sisa).toHaveLength(2);
     expect(sisa.some((b) => s.kata.suku.includes(b))).toBe(false);
-    expect(sisa.length).toBeGreaterThanOrEqual(t === 1 ? 0 : 1);
-    expect(sisa.length).toBeLessThanOrEqual(t === 1 ? 0 : 2);
+    expect(s.kata.tingkat).toBe(t);
     expect(['bola', 'sapi']).not.toContain(s.kata.kata);
-    if (t === 1 && s.batu[0] !== s.batu[1]) expect(s.batu).not.toEqual(s.kata.suku);
   }
 }));
 
-test('buah: rentang jawaban dan buah di pohon cukup', () => ulangi(300, (i) => {
-  const rentang = [[1, 10], [11, 20], [2, 10], [1, 9], [11, 20]];
+test('buah: rentang jawaban, rumus benar, dan buah di pohon cukup', () => ulangi(300, (i) => {
+  const rentang = [[1, 10], [11, 20], [1, 18], [1, 20], [4, 20]];
   rentang.forEach(([bawah, atas], j) => {
-    const s = buah(j + 1, acakBenih(i));
+    const s = buah(j + 1, acakBenih(i), 12);
+    expect(s.jawab).not.toBe(12);
     expect(s.jawab).toBeGreaterThanOrEqual(bawah);
     expect(s.jawab).toBeLessThanOrEqual(atas);
     expect(s.dipohon).toBeGreaterThan(s.jawab);
     expect(s.dipohon).toBeLessThanOrEqual(TEMPAT_BUAH);
-    if (s.jenis === 'tambah') { expect(s.a + s.b).toBe(s.jawab); expect(Math.max(s.a, s.b)).toBeLessThanOrEqual(10); expect(Math.min(s.a, s.b)).toBeGreaterThan(0); }
-    if (s.jenis === 'kurang') expect(s.a - s.b).toBe(s.jawab);
+    expect(s.suku).toHaveLength(j === 3 ? 3 : 2);
+    if (s.jenis === 'kali') { expect(s.suku[0] * s.suku[1]).toBe(s.jawab); return; }
+    let jumlah = 0;
+    for (const n of s.suku) { expect(n).not.toBe(0); jumlah += n; expect(jumlah).toBeGreaterThanOrEqual(0); expect(jumlah).toBeLessThanOrEqual(20); }
+    expect(jumlah).toBe(s.jawab);
   });
 }));
 
 test('tito: setiap soal dapat diselesaikan dengan petak yang tersedia', () => ulangi(150, (i) => {
-  for (const t of [1, 2, 3, 4, 5]) {
+  for (const t of [1, 2, 3, 4, 5, 6]) {
     const s = tito(t, acakBenih(i));
     expect(s.contoh.length).toBeLessThanOrEqual(s.petak);
     expect(s.isi).toHaveLength(s.petak);
@@ -69,7 +76,8 @@ test('tito: setiap soal dapat diselesaikan dengan petak yang tersedia', () => ul
     expect(s.contoh.every((k) => s.kartu.includes(k))).toBe(true);
     expect(jalankan(s, s.contoh).sampai).toBe(true);
     expect(jalankan(s, s.isi).sampai).toBe(false);
-    if (t === 4) expect(terpendek(s, ['maju', 'kiri', 'kanan'])!.length).toBeGreaterThan(s.petak);
+    if (t === 3 || t >= 5) expect(terpendek(s, ['maju', 'kiri', 'kanan'])!.length).toBeGreaterThan(s.petak);
+    if (t === 3 || t >= 5) expect(s.contoh).toContain('ulang');
   }
 }));
 
@@ -81,56 +89,66 @@ test('tito: menabrak tepi menunjuk kartu yang salah, petak kosong dilewati, ulan
   expect(jalankan({ ...s, rintangan: [{ x: 0, y: 1 }] }, ['ulang', 'maju'])).toMatchObject({ sampai: false, salahDi: 1 });
 });
 
-test('lentera: ulangan pertama utuh, jawabannya selalu tersedia, jumlah hilang sesuai tingkat', () => ulangi(300, (i) => {
-  for (const t of [1, 2, 3, 4]) {
+test('lentera: awal pola utuh, jawabannya selalu tersedia, jumlah hilang sesuai tingkat', () => ulangi(300, (i) => {
+  for (const t of [1, 2, 3, 4, 5]) {
     const s = lentera(t, acakBenih(i));
     const p = s.pola.length;
-    expect(s.deret.length).toBeGreaterThanOrEqual(p * 2);
     expect(s.deret.length).toBeLessThanOrEqual(PANJANG_MAKS);
-    s.deret.forEach((l, j) => expect(l).toBe(s.pola[j % p]));
-    expect(new Set(s.kosong).size).toBe(t === 4 ? 2 : 1);
+    if (t <= 3) {
+      expect(s.deret.length).toBeGreaterThan(p * 2);
+      s.deret.forEach((l, j) => expect(l).toBe(s.pola[j % p]));
+      expect(Math.min(...s.kosong)).toBeGreaterThanOrEqual(p);
+    }
+    if (t === 5) { expect([...s.deret].reverse()).toEqual(s.deret); expect(Math.min(...s.kosong)).toBeGreaterThanOrEqual(s.deret.length / 2); }
+    expect(new Set(s.kosong).size).toBe(t <= 2 ? 1 : 2);
     expect(s.kosong).toEqual([...s.kosong].sort((a, b) => a - b));
-    expect(Math.min(...s.kosong)).toBeGreaterThanOrEqual(p);
-    if (t <= 2) expect(s.kosong).toEqual([s.deret.length - 1]);
-    if (t === 3) expect(s.kosong[0]).toBeLessThan(s.deret.length - 1);
-    expect(new Set(s.pilihan).size).toBe([2, 3, 3, 4][t - 1]);
+    if (t === 1) expect(s.kosong).toEqual([s.deret.length - 1]);
+    if (t === 2) expect(s.kosong[0]).toBeLessThan(s.deret.length - 1);
+    expect(new Set(s.pilihan).size).toBe(t === 1 ? 3 : 4);
     for (const l of s.pola) expect(s.pilihan).toContain(l);
+    for (const l of s.pilihan) expect(UCAPAN.has(`lentera.${l}`)).toBe(true);
   }
 }));
 
 test('es: kata berbeda, yang diminta ada di pilihan, kosakata sesuai tingkat', () => ulangi(200, (i) => {
   for (const t of [1, 2, 3, 4]) {
     const s = es(t, acakBenih(i), ['bola', 'buku']);
-    expect(new Set(s.pilihan.map((k) => k.inggris)).size).toBe(t <= 2 ? 3 : 4);
-    expect(s.minta).toHaveLength(s.pilihan.length - 1);
-    for (const k of s.minta) expect(s.pilihan).toContain(k);
-    for (const k of s.pilihan) { expect(k.tingkat).toBeLessThanOrEqual(t); expect(['bola', 'buku']).not.toContain(k.kata); }
-    expect(s.denganArti).toBe(t <= 2);
+    expect(new Set(s.pilihan.map((k) => k.inggris)).size).toBe(4);
+    expect(new Set(s.minta.flat()).size).toBe(3);
+    expect(s.minta.map((m) => m.length)).toEqual(t === 4 ? [2, 1] : [1, 1, 1]);
+    for (const k of s.minta.flat()) expect(s.pilihan).toContain(k);
+    for (const k of s.pilihan) { expect(k.tingkat).toBeLessThanOrEqual(t + 1); expect(['bola', 'buku']).not.toContain(k.kata); }
+    expect(s.denganArti).toBe(t === 1);
   }
 }));
 
 test('istana: balok tidak bertabrakan, selalu ditopang, dan urutannya bisa dipasang', () => {
-  const semua = BAGIAN.flat();
+  for (const rancangan of RANCANGAN) {
+  expect(rancangan).toHaveLength(BAGIAN);
+  const semua = rancangan.flat();
   semua.forEach((b, i) => {
     expect(semua.slice(0, i).filter((c) => bertabrakan(b, c))).toEqual([]);
     expect(b.y === 0 || semua.slice(0, i).some((c) => menopang(c, b))).toBe(true);
     for (const t of TEMA) expect(t[b.warna]).toMatch(/^#[0-9a-f]{6}$/);
   });
-  for (const target of BAGIAN) {
+  for (const target of rancangan) {
     const pasang = new Set<number>();
     target.forEach((_, i) => { expect(siap(target, i, pasang)).toBe(true); pasang.add(i); });
   }
+  }
   expect(berdiri(0).balok).toEqual([]);
-  expect(berdiri(BAGIAN.length)).toEqual({ balok: semua, tema: 0 });
-  expect(berdiri(BAGIAN.length + 1)).toEqual({ balok: BAGIAN[0], tema: 1 });
+  expect(berdiri(BAGIAN)).toEqual({ balok: RANCANGAN[0].flat(), tema: 0 });
+  expect(berdiri(BAGIAN + 1)).toEqual({ balok: RANCANGAN[1][0], tema: 1 });
+  expect(berdiri(BAGIAN * 2)).toEqual({ balok: RANCANGAN[1].flat(), tema: 1 });
 });
 test('istana: baki cukup untuk semua balok, pengecoh sesuai tingkat', () => ulangi(60, (i) => {
   for (const t of [1, 2, 3, 4]) {
     const s = istana(i, t, acakBenih(i));
     for (const m of s.baki) expect(s.target.filter((b) => kunci(b) === m.kunci)).toHaveLength(m.jumlah);
     expect(s.baki.reduce((n, m) => n + m.jumlah, 0)).toBe(s.target.length);
-    expect(s.baki.filter((m) => !m.jumlah)).toHaveLength([0, 2, 2, 3][t - 1]);
-    expect(s.baki.length).toBeLessThanOrEqual(8);
+    if (t < 4) expect(s.baki.filter((m) => !m.jumlah)).toHaveLength([2, 2, 3][t - 1]);
+    else expect(s.baki).toHaveLength(BAKI_MAKS);
+    expect(s.baki.length).toBeLessThanOrEqual(BAKI_MAKS);
   }
 }));
 
@@ -141,11 +159,11 @@ test('robot: contoh menyelesaikan soal, isi awal tidak, dan resep memang dibutuh
     expect(jalankanRobot(s, s.isi).sampai).toBe(false);
     for (const k of ['utama', 'resep'] as const) {
       expect(s.contoh[k].length).toBeLessThanOrEqual(s.isi[k].length);
-      expect(s.isi[k].length).toBeLessThanOrEqual(t === 1 ? 10 : 4);
+      expect(s.isi[k].length).toBeLessThanOrEqual(4);
       expect(s.contoh[k].every((c) => s.kartu.includes(c))).toBe(true);
     }
-    if (t > 1) expect(dasarRobot(s, s.isi.utama.length)).toBeNull();
-    if (t === 6) expect(jalankanRobot({ ...s, ungu: [] }, s.contoh).sampai).toBe(false);
+    expect(dasarRobot(s, s.isi.utama.length)).toBeNull();
+    if (t >= 5) expect(jalankanRobot({ ...s, ungu: [] }, s.contoh).sampai).toBe(false);
   }
 }));
 test('robot: menabrak menunjuk kartu di kotak yang benar, resep tidak memanggil dirinya', () => {
@@ -168,7 +186,7 @@ test('gerbang: ada jawaban, tetapi bukan semua nyala atau semua mati; saran sela
   }
 }));
 test('gerbang: rangkaian di setiap tingkat cukup beragam', () => {
-  for (const t of [1, 2, 3, 4, 5]) expect(new Set(Array.from({ length: 400 }, (_, i) => JSON.stringify(gerbang(t, acakBenih(i)).gerbang))).size).toBeGreaterThanOrEqual(10);
+  for (const t of [1, 2, 3, 4, 5]) expect(new Set(Array.from({ length: 400 }, (_, i) => JSON.stringify(gerbang(t, acakBenih(i)).gerbang))).size).toBeGreaterThanOrEqual(20);
 });
 
 test('detektif: tepat satu susunan cocok dan setiap petunjuk dibutuhkan', () => ulangi(60, (i) => {
@@ -191,8 +209,8 @@ const gores = (titik: readonly Titik[], longgar: number, goyang = 0) => {
   return { selesai: j.selesai, keluar };
 };
 test('pasir: semua huruf dan angka bisa ditulis dengan jari yang kurang rapi', () => {
-  for (const t of [...'abcdefghijklmnopqrstuvwxyz0123456789']) {
-    expect(UCAPAN.has(/\d/.test(t) ? `angka.${t}` : `huruf.${t}`)).toBe(true);
+  for (const t of [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789']) {
+    expect(UCAPAN.has(/\d/.test(t) ? `angka.${t}` : `huruf.${t.toLowerCase()}`)).toBe(true);
     for (const g of tulis(t).goresan) for (const longgar of [0.2, 0.45]) expect([t, gores(g, longgar, longgar * 0.5)]).toEqual([t, { selesai: true, keluar: 0 }]);
   }
 });
@@ -224,20 +242,24 @@ test('pasir: jenis tulisan sesuai tingkat dan tidak langsung terulang', () => ul
   for (const t of [1, 2, 3, 4]) {
     const s = pasir(t, acakBenih(i), ['bola', 'l']);
     expect(['bola', 'l']).not.toContain(s.tulisan);
-    if (t === 1) expect(s.goresan).toHaveLength(1);
-    if (t >= 3) expect(s.tulisan).toHaveLength(t === 3 ? 2 : 4);
-    if (t === 4) expect(s.gambar).toBe(s.tulisan);
-    if (s.gambar) expect(s.gambar).toContain(s.tulisan);
-    if (t >= 3) expect(s.gambar).toBeDefined();
+    expect(s.tulisan).toMatch([/^[a-z0-9]$/, /^([A-Z]|[1-9][0-9])$/, /^[a-z]{4}$/, /^[a-z]{5}$/][t - 1]);
+    if (t >= 3) expect(s.gambar).toBe(s.tulisan);
+    if (s.gambar) expect(s.gambar).toContain(s.tulisan.toLowerCase());
     expect(new Set(s.milik).size).toBe(s.tulisan.length);
   }
 }));
+test('bilangan 0-99 punya suara', () => {
+  for (let n = 0; n < 100; n++) for (const k of kunciBilangan(n)) expect([k, UCAPAN.has(k)]).toEqual([k, true]);
+  expect(kunciBilangan(20).map((k) => UCAPAN.get(k)!.teks)).toEqual(['dua puluh']);
+  expect(kunciBilangan(47).map((k) => UCAPAN.get(k)!.teks)).toEqual(['empat puluh', 'tujuh']);
+});
 
 test('botol: pengecoh berbeda tepat satu sifat, setiap kata menentukan, semua kata punya suara', () => ulangi(300, (i) => {
   for (const t of [1, 2, 3, 4]) {
     const p = botol(t, acakBenih(i), 'ikan');
-    expect(p.kata).toHaveLength(t === 1 ? 2 : 3);
-    expect(p.pilihan).toHaveLength(p.kata.length + 1);
+    expect(p.kata).toHaveLength(3);
+    expect(new Set(p.pilihan.map((m) => JSON.stringify(m))).size).toBe(t === 4 ? 5 : 4);
+    if (t === 4) expect(new Set(p.pilihan.map((m) => m.warna)).size).toBe(1);
     expect(p.pilihan[p.benar].benda).not.toBe('ikan');
     for (const k of p.kata) { expect(UCAPAN.has(k.kunci)).toBe(true); expect(p.pilihan[p.benar][k.sifat]).toBe(k.teks); }
     const salah = p.pilihan.map((_, j) => j).filter((j) => j !== p.benar);
@@ -247,27 +269,36 @@ test('botol: pengecoh berbeda tepat satu sifat, setiap kata menentukan, semua ka
   }
 }));
 
-test('timbang: jawaban menyeimbangkan, kantong berbeda dan memuat jawaban', () => ulangi(400, (i) => {
+test('timbang: jawaban menyeimbangkan, kantong berbeda, dan hanya satu cara yang tepat', () => ulangi(400, (i) => {
   for (const t of [1, 2, 3, 4, 5]) {
     const s = timbang(t, acakBenih(i), 7);
     expect(s.tujuan).not.toBe(7);
     expect(s.awal + s.jawab).toBe(s.tujuan);
+    expect(s.kanan.reduce((a, b) => a + b)).toBe(s.tujuan);
+    expect(s.kanan).toHaveLength(t === 4 ? 2 : 1);
     expect(s.jawab).not.toBe(0);
-    expect(s.tujuan).toBeLessThanOrEqual([6, 10, 10, 10, MAKS][t - 1]);
-    if (t === 5) expect(s.tujuan).toBeGreaterThan(10);
-    if (t !== 2) expect(s.jawab).toBeGreaterThan(0);
-    expect(new Set(s.kantong).size).toBe(t <= 2 ? 0 : 3);
-    if (t > 2) { expect(s.kantong).toContain(s.jawab); expect(s.kantong.every((n) => n >= 1 && n <= 10)).toBe(true); }
+    expect(s.tujuan).toBeLessThanOrEqual([12, 10, MAKS, MAKS, MAKS][t - 1]);
+    if (t > 1) { expect(s.jawab).toBeGreaterThan(0); expect(s.tepat.reduce((a, b) => a + b)).toBe(s.jawab); }
+    expect(new Set(s.kantong).size).toBe([0, 3, 3, 3, 4][t - 1]);
+    expect(s.kantong.every((n) => n >= 1 && n <= 10)).toBe(true);
+    if (t === 5) {
+      const pasangan = s.kantong.flatMap((a, x) => s.kantong.slice(x + 1).map((b) => a + b));
+      expect(pasangan.filter((n) => n === s.jawab)).toHaveLength(1);
+      expect(s.kantong).not.toContain(s.jawab);
+    } else if (t > 1) expect(s.kantong).toContain(s.jawab);
   }
 }));
 
 test('kebaikan: isi lengkap, setiap pilihan punya gambar, suara, dan akibat', () => {
   const benda = [...kebaikan.situasi, ...kebaikan.berdua, ...CERITA].flatMap((x) => (x.benda ? [x.benda] : []));
+  for (const isi of [[...kebaikan.situasi, ...kebaikan.berdua], CERITA]) expect(new Set(isi.map((x) => x.id)).size).toBe(isi.length);
+  // Gambar yang sama untuk dua pilihan dalam satu cerita membingungkan.
+  for (const c of CERITA) expect([c.id, new Set([c.baik, ...c.lain].map((p) => GAMBAR[p])).size]).toEqual([c.id, 3]);
   for (const b of benda) expect([b, adaBenda(b)]).toEqual([b, true]);
   for (const p of Object.keys(kebaikan.pilihan)) expect([p, p in GAMBAR]).toEqual([p, true]);
   for (const t of Object.values(kebaikan.pilihan)) expect(t.split(' ').length).toBeLessThanOrEqual(3);
   for (const c of CERITA) {
-    expect(c.lain).toHaveLength(c.tingkat <= 2 ? 1 : 2);
+    expect(new Set(c.lain).size).toBe(2);
     expect(c.lain).not.toContain(c.baik);
     expect(c.tokoh in NAMA_BAWAAN).toBe(true);
     for (const p of [c.baik, ...c.lain]) for (const k of [`pilihan.${p}`, kunciAkibat(c, p)]) expect([c.id, k, UCAPAN.has(k)]).toEqual([c.id, k, true]);
@@ -284,7 +315,7 @@ test('rasa: jawaban ada di pilihan, setiap perasaan muncul, tidak langsung terul
       const lalu = t === 4 ? ['lomba', 'izin', 'kuda'] : ['kado', 'jatuh', 'guntur'];
       const s = rasa(t, acakBenih(i), lalu);
       expect(lalu).not.toContain(s.id);
-      expect(s.pilihan).toHaveLength([2, 3, 4, 4][t - 1]);
+      expect(s.pilihan).toHaveLength([3, 4, 6, 6][t - 1]);
       expect(s.peran).toHaveLength(t === 4 ? 2 : 1);
       for (const p of s.peran) {
         expect(s.pilihan).toContain(p.rasa);
@@ -295,7 +326,7 @@ test('rasa: jawaban ada di pilihan, setiap perasaan muncul, tidak langsung terul
         muncul.add(p.rasa);
       }
     });
-    if (t < 4) expect(muncul.size).toBe(t + 1);
+    if (t < 4) expect(muncul.size).toBe([3, 4, 6][t - 1]);
   }
 });
 
@@ -310,16 +341,16 @@ test('baik: cerita sesuai tingkat dan tidak langsung terulang', () => ulangi(200
 }));
 
 test('bagi: selalu ada pembagian yang adil, dan saran menuju ke sana', () => ulangi(300, (i) => {
-  for (const t of [1, 2, 3, 4]) {
+  for (const t of [1, 2, 3, 4, 5]) {
     const s = bagi(t, acakBenih(i), 3);
     const n = s.teman.length;
-    expect(new Set(s.teman).size).toBe(t === 1 ? 2 : 3);
+    expect(new Set(s.teman).size).toBe(t >= 4 ? 4 : 3);
     expect(s.tujuan).not.toBe(3);
     expect(s.tujuan).toBeLessThanOrEqual(PIRING_MAKS);
     expect(s.nampan).toBeLessThanOrEqual(NAMPAN_MAKS);
     expect(s.sisa).toBeLessThan(n);
-    expect(s.sisa > 0).toBe(t === 4);
-    expect(new Set(s.awal).size > 1).toBe(t === 3);
+    if (t !== 4) expect(s.sisa > 0).toBe(t === 3 || t === 5);
+    expect(new Set(s.awal).size > 1).toBe(t === 2 || t === 5);
     expect(periksa(s, s.awal, s.nampan).jenis).not.toBe('adil');
     for (const nama of s.teman) expect(UCAPAN.has(`bagi.${nama}`)).toBe(true);
     // Semua kue diberikan ke teman pertama sebisanya, lalu saran diikuti sampai adil.

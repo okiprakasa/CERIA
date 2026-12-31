@@ -10,11 +10,13 @@ import { buatSoal, type Lentera, type SoalLentera } from './soal';
 
 const TIANG = '#8a5a34';
 /** Bentuk dan warna selalu berpasangan, jadi pola tetap terbaca tanpa membedakan warna. */
-const BENTUK: Record<Lentera, Bagian> = {
-  bintang: ['bintang', '#ffcf3f', 0, 0, 0, 1, 1, 0.4],
-  bulan: ['sabit', '#a583ee', 0, 0, 0, 0.95, 0.95, 0.4],
-  bola: ['bola', '#f26a6a', 0, 0, 0, 0.8, 0.8, 0.8],
-  kotak: ['kotak', '#3dbcae', 0, 0, 0, 0.72, 0.72, 0.6],
+const BENTUK: Record<Lentera, Bagian[]> = {
+  bintang: [['bintang', '#ffcf3f', 0, 0, 0, 1, 1, 0.4]],
+  bulan: [['sabit', '#a583ee', 0, 0, 0, 0.95, 0.95, 0.4]],
+  bola: [['bola', '#f26a6a', 0, 0, 0, 0.8, 0.8, 0.8]],
+  kotak: [['kotak', '#3dbcae', 0, 0, 0, 0.72, 0.72, 0.6]],
+  segitiga: [['kerucut', '#7cc94b', 0, 0, 0, 0.92, 0.85, 0.7]],
+  hati: [['bola', '#ff7fb5', -0.2, 0.14, 0, 0.52, 0.52, 0.42], ['bola', '#ff7fb5', 0.2, 0.14, 0, 0.52, 0.52, 0.42], ['kotak', '#ff7fb5', 0, -0.06, 0, 0.53, 0.53, 0.4, 0, 0, 45]],
 };
 const TALI = 5;
 
@@ -72,7 +74,7 @@ export const buat: PembuatPermainan = (k) => {
   }
 
   function pasang(i: number, jenis: Lentera) {
-    const m = jala([['tabung', TIANG, 0, 0.5, 0, 0.3, 0.1, 0.3], BENTUK[jenis]]);
+    const m = jala([['tabung', TIANG, 0, 0.5, 0, 0.3, 0.1, 0.3], ...BENTUK[jenis]]);
     m.position.y = -0.85;
     gantungan[i].grup.add(m);
     return m;
@@ -124,8 +126,11 @@ export const buat: PembuatPermainan = (k) => {
       return b;
     }));
     k.lapisan.dataset.soal = JSON.stringify([++nomor, ...sisa.map((i) => soal.deret[i])]);
-    void k.petunjuk('lentera.mulai');
+    void k.petunjuk(...aturan(), 'lentera.mulai');
   }
+
+  /** Pola yang tidak sekadar berulang dijelaskan aturannya. */
+  const aturan = () => (soal.jenis === 'ulang' ? [] : [`lentera.${soal.jenis}`]);
 
   function pilih(j: Lentera, b: HTMLButtonElement) {
     // Ketukan ganda pada jawaban benar tidak ikut dinilai untuk tempat berikutnya.
@@ -139,7 +144,7 @@ export const buat: PembuatPermainan = (k) => {
       b.classList.add('goyang');
       b.addEventListener('animationend', () => b.classList.remove('goyang'), { once: true });
       // Menyebutkan pola sampai tempat yang kosong, supaya anak mendengar kelanjutannya.
-      void ucap('lentera.lihat', ...soal.deret.slice(0, i).map((l) => `lentera.${l}`));
+      if (soal.jenis === 'cermin') void ucap('lentera.cermin'); else void ucap('lentera.lihat', ...soal.deret.slice(0, i).map((l) => `lentera.${l}`));
       if (keliruIni >= 2) baki.querySelector(`[data-lentera="${benar}"]`)?.classList.add('bersinar');
       return;
     }

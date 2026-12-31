@@ -7,20 +7,19 @@ export const NAMPAN_MAKS = 14;
 export const PIRING_MAKS = 5;
 const TEMAN: NamaTokoh[] = ['lila', 'nuri', 'baut', 'wawo', 'cimi'];
 
-/** Tingkat 1: dua teman. 2: tiga teman. 3: sebagian sudah punya kue. 4: ada sisa yang tidak cukup dibagi. */
+/** T1 tiga teman, T2 sebagian sudah punya kue, T3 ada sisa yang tidak cukup dibagi, T4 empat teman, T5 empat teman yang sudah punya kue dan ada sisa. */
 export function buatSoal(tingkat: number, r: Acak, lalu = 0): Soal {
-  const n = tingkat === 1 ? 2 : 3;
-  const teman = kocok(r, TEMAN).slice(0, n);
-  let tujuan: number;
-  do tujuan = tingkat === 3 ? antara(r, 3, PIRING_MAKS) : antara(r, tingkat === 1 ? 1 : 2, 4); while (tujuan === lalu);
-  const awal = teman.map(() => 0);
-  if (tingkat === 3) {
-    awal[0] = antara(r, 0, tujuan - 2);
-    awal[1] = antara(r, awal[0] + 1, tujuan - 1);
-    awal[2] = antara(r, 0, tujuan - 1);
+  const n = tingkat >= 4 ? 4 : 3;
+  const tidakSama = tingkat === 2 || tingkat === 5;
+  for (;;) {
+    const teman = kocok(r, TEMAN).slice(0, n);
+    const tujuan = tidakSama ? antara(r, 3, PIRING_MAKS) : antara(r, 2, n === 4 ? 3 : 4);
+    const awal = teman.map(() => (tidakSama ? antara(r, 0, tujuan - 1) : 0));
+    const sisa = tingkat === 3 ? antara(r, 1, 2) : tingkat === 4 ? antara(r, 0, 2) : tingkat === 5 ? antara(r, 1, 3) : 0;
+    const nampan = tujuan * n - awal.reduce((x, y) => x + y, 0) + sisa;
+    if (tujuan === lalu || nampan > NAMPAN_MAKS || (tidakSama && new Set(awal).size === 1)) continue;
+    return { teman, awal, nampan, tujuan, sisa };
   }
-  const sisa = tingkat === 4 ? antara(r, 1, n - 1) : 0;
-  return { teman, awal: kocok(r, awal), nampan: tujuan * n - awal.reduce((x, y) => x + y, 0) + sisa, tujuan, sisa };
 }
 
 export type Hasil = { jenis: 'adil' } | { jenis: 'masih' } | { jenis: 'kurang' } | { jenis: 'beda'; siapa: number };

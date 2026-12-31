@@ -12,7 +12,7 @@ import { buatSoal, jalankan, KALI, type Kartu, type Kotak, type Program, type So
 const NAMA: Record<Kartu, string> = {
   maju: 'Maju', kiri: 'Belok kiri', kanan: 'Belok kanan', nyala: 'Nyalakan lampu', resep: 'Jalankan resep', ulang: 'Ulang tiga kali', jika: 'Jika ungu, belok kanan',
 };
-const JELAS: Partial<Record<number, string>> = { 2: 'robot.resep', 3: 'robot.resep', 4: 'robot.ulang', 5: 'robot.perbaiki', 6: 'robot.jika' };
+const JELAS = [['robot.resep'], ['robot.resep'], ['robot.ulang'], ['robot.perbaiki'], ['robot.jika'], ['robot.perbaiki', 'robot.jika']];
 const [PADAM, NYALA] = [0x7f8fae, 0xffd23f];
 
 export const buat: PembuatPermainan = (k) => {
@@ -90,8 +90,7 @@ export const buat: PembuatPermainan = (k) => {
     a.bingkai.lebar = n + 0.9;
     a.bingkai.tinggi = n + 0.6;
     ukur();
-    const jelas = JELAS[tingkat];
-    void k.petunjuk('robot.mulai', ...(jelas ? [jelas] : []));
+    void k.petunjuk('robot.mulai', ...JELAS[tingkat - 1]);
   }
   /** Papan kartu berbeda tinggi di tiap tingkat; adegan mengisi sisanya. */
   function ukur() {

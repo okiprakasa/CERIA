@@ -7,7 +7,7 @@ import type { NamaTokoh } from '../../inti/nama';
 export interface Peran { nama: NamaTokoh; rasa: Rasa; boleh: Rasa[] }
 export interface Soal { id: string; benda: string; peran: Peran[]; pilihan: Rasa[] }
 
-const PILIHAN: Record<number, Rasa[]> = { 1: ['senang', 'sedih'], 2: ['senang', 'sedih', 'takut'], 3: [...RASA], 4: [...RASA] };
+const PILIHAN: Record<number, Rasa[]> = { 1: ['senang', 'sedih', 'takut'], 2: ['senang', 'sedih', 'takut', 'marah'], 3: [...RASA], 4: [...RASA] };
 const peran = (nama: string, rasa: string, boleh: string[] = []): Peran => ({ nama: nama as NamaTokoh, rasa: rasa as Rasa, boleh: boleh as Rasa[] });
 
 /** Tingkat 1-3: satu tokoh, pilihan perasaan bertambah. Tingkat 4: satu kejadian, dua perasaan yang berbeda. */

@@ -4,8 +4,8 @@ import { Adegan } from './adegan';
 import { jala, type Bagian } from './bentuk';
 import { buatTokoh, type Tokoh } from './tokoh';
 
-export type Rasa = 'senang' | 'sedih' | 'takut' | 'marah';
-export const RASA: readonly Rasa[] = ['senang', 'sedih', 'takut', 'marah'];
+export type Rasa = 'senang' | 'sedih' | 'takut' | 'marah' | 'malu' | 'bangga';
+export const RASA: readonly Rasa[] = ['senang', 'sedih', 'takut', 'marah', 'malu', 'bangga'];
 
 /** Tokoh yang memperlihatkan perasaan lewat raut muka dan gerak badan. */
 export class Aktor {
@@ -24,14 +24,16 @@ export class Aktor {
     const { rasa, isi, raut: [senyum, murung] } = this;
     this.t += dt;
     const { t } = this;
-    const berat = rasa !== 'senang' && rasa !== 'diam';
+    const berat = rasa === 'sedih' || rasa === 'takut' || rasa === 'marah';
     senyum.grup.visible = !berat;
     murung.grup.visible = berat;
     senyum.sikap = rasa === 'senang' ? 'senang' : 'diam';
     (berat ? murung : senyum).perbarui(dt);
     const laju = Math.min(1, dt * 6);
-    isi.rotation.x += ((rasa === 'sedih' ? 0.2 : rasa === 'takut' ? -0.1 : 0) - isi.rotation.x) * laju;
-    isi.scale.y += ((rasa === 'sedih' ? 0.94 : rasa === 'takut' ? 0.88 : 1) - isi.scale.y) * laju;
+    isi.rotation.x += ((rasa === 'sedih' ? 0.2 : rasa === 'malu' ? 0.26 : rasa === 'takut' ? -0.1 : rasa === 'bangga' ? -0.16 : 0) - isi.rotation.x) * laju;
+    isi.scale.y += ((rasa === 'sedih' ? 0.94 : rasa === 'takut' ? 0.88 : rasa === 'malu' ? 0.92 : rasa === 'bangga' ? 1.07 : 1) - isi.scale.y) * laju;
+    // Malu: berpaling sambil bergoyang pelan. Bangga: dada membusung.
+    isi.rotation.y += ((rasa === 'malu' ? 0.75 + Math.sin(t * 2) * 0.14 : 0) - isi.rotation.y) * laju;
     isi.position.x = rasa === 'takut' ? Math.sin(t * 34) * 0.035 : 0;
     isi.position.y = rasa === 'marah' ? Math.abs(Math.sin(t * 7)) * 0.08 : 0;
     isi.rotation.z = rasa === 'marah' ? Math.sin(t * 7) * 0.07 : 0;

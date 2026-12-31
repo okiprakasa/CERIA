@@ -58,7 +58,7 @@ export const buat: PembuatPermainan = (k) => {
   a.tiapBingkai.push((dt, t) => {
     nuri.perbarui(dt);
     bayangan.forEach((m, i) => {
-      m.visible = !sibuk && !pasang.has(i) && (soal.bayangan !== 'tidak' || keliruIni >= 2) && siap(soal.target, i, pasang);
+      m.visible = !sibuk && !pasang.has(i) && (soal.bayangan || keliruIni >= 2) && siap(soal.target, i, pasang);
       m.material.opacity = 0.5 + Math.sin(t * 4) * 0.16;
     });
   });
@@ -114,7 +114,7 @@ export const buat: PembuatPermainan = (k) => {
     putar.hidden = !soal.putar;
     bayangan.forEach(buang);
     bayangan = soal.target.map((b) => {
-      const w = soal.bayangan === 'polos' ? Object.fromEntries(Object.keys(warna).map((n) => [n, '#fff3b8'])) : warna;
+      const w = soal.bayangan ? Object.fromEntries(Object.keys(warna).map((n) => [n, '#fff3b8'])) : warna;
       const m = jala(bagianBalok([b], w), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, emissive: 0x554400, depthWrite: false })) as unknown as (typeof bayangan)[number];
       const g = new THREE.BoxGeometry(b.lx, b.t, b.lz);
       const tepi = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: 0xf4742b }));
@@ -261,7 +261,7 @@ export const buat: PembuatPermainan = (k) => {
   async function selesai() {
     k.istana.maju();
     papan.classList.add('turun');
-    const utuh = soal.bagian === BAGIAN.length - 1;
+    const utuh = soal.bagian === BAGIAN - 1;
     nuri.sikap = 'senang';
     efek(utuh ? 'hadiah' : 'benar');
     const suara = ucap(utuh ? 'istana.jadi' : 'istana.bagian', pujian());

@@ -6,11 +6,11 @@ import { Taman, type Aktor } from '../../dunia/taman';
 import { efek, pendengar, ucap } from '../../inti/suara';
 import { teksUcapan } from '../../inti/ucapan';
 import { pujian, type PembuatPermainan } from '../jenis';
-import { buatSoal, kunciAkibat, type Soal } from './soal';
+import { buatSoal, kunciAkibat, tentangKata, type Soal } from './soal';
 
 const PER_SOAL = 2;
 
-/** Pilihan Baik: cerita pendek, 2-3 pilihan, dan setiap pilihan memperlihatkan akibatnya. */
+/** Pilihan Baik: cerita pendek, tiga pilihan, dan setiap pilihan memperlihatkan akibatnya. */
 export const buat: PembuatPermainan = (k) => {
   const a = new Taman();
   a.bingkai = { arah: [0, 0.22, 1], sasaran: [0, 1.1, 0], lebar: 5.4, tinggi: 4.6, atas: 0.13, bawah: 0.3 };
@@ -59,7 +59,7 @@ export const buat: PembuatPermainan = (k) => {
     k.lapisan.dataset.soal = JSON.stringify([nomor, c.baik]);
     sibuk = false;
     k.lapisan.classList.remove('terkunci');
-    void k.petunjuk(...(nomor === 1 ? ['baik.mulai'] : []), `cerita.${c.id}`, c.tingkat === 1 ? 'baik.kata' : 'baik.tanya', ...pilihan.map((p) => `pilihan.${p}`));
+    void k.petunjuk(...(nomor === 1 ? ['baik.mulai'] : []), `cerita.${c.id}`, tentangKata(c) ? 'baik.kata' : 'baik.tanya', ...pilihan.map((p) => `pilihan.${p}`));
   }
 
   function jawab(p: string, b: HTMLButtonElement) {

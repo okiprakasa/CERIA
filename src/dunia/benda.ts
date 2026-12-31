@@ -1,23 +1,11 @@
 import * as THREE from 'three';
+import { abu, biru, coklat, dadu, daun, hijau, HITAM, jingga, kaki4, kembar, krem, kuning, mata, merah, muda, putih, tua, ungu } from './benda-dasar';
+import { BENDA_KATA } from './benda-kata';
 import { bahan, gabung, type Bagian } from './bentuk';
-
-const HITAM = '#2b2b38';
-const [merah, jingga, kuning, hijau, daun, biru, muda, ungu, dadu, putih, krem, coklat, tua, abu] =
-  ['#ef4b4b', '#ff9434', '#ffd23f', '#5fc75f', '#3a9d52', '#3d8bfd', '#9fdcff', '#9160e8', '#ff9cc0', '#ffffff', '#ffe9c4', '#b5763f', '#7a4a28', '#a9b4c2'];
-
-const mata = (x: number, y: number, z: number, s = 0.16): Bagian[] => [['bola', HITAM, -x, y, z, s, s * 1.2, s * 0.7], ['bola', HITAM, x, y, z, s, s * 1.2, s * 0.7]];
-const kembar = (b: Bagian): Bagian[] => {
-  const c = [...b] as Bagian;
-  c[2] = -b[2];
-  if (b[9]) c[9] = -b[9];
-  if (b[10]) c[10] = -b[10];
-  return [b, c];
-};
-const kaki4 = (w: string, x: number, z: number, t: number, s = 0.26): Bagian[] =>
-  [[x, z], [-x, z], [x, -z], [-x, -z]].map(([a, b]): Bagian => ['tabung', w, a, t / 2, b, s, t, s]);
 
 /** Benda untuk gambar soal dan hadiah warna. Tinggi kira-kira 2 satuan, menghadap +z, berdiri di y = 0. */
 const BENDA: Record<string, Bagian[]> = {
+  ...BENDA_KATA,
   bola: [['bola', merah, 0, 1, 0, 1.8, 1.8, 1.8], ['donat', putih, 0, 1, 0, 1.88, 1.88, 1.3], ['donat', kuning, 0, 1, 0, 1.88, 1.88, 1.3, 0, 90]],
   buku: [['kotak', biru, 0, 1, 0.2, 1.5, 1.9, 0.12], ['kotak', putih, 0.04, 1, 0, 1.4, 1.75, 0.34], ['kotak', biru, 0, 1, -0.2, 1.5, 1.9, 0.12], ['kotak', biru, -0.74, 1, 0, 0.14, 1.9, 0.5], ['bola', kuning, 0.08, 1.15, 0.27, 0.7, 0.7, 0.1], ['kotak', kuning, 0.08, 0.5, 0.27, 0.8, 0.12, 0.08]],
   topi: [['tabung', kuning, 0, 0.45, 0, 2.3, 0.14, 2.3], ['tabung', kuning, 0, 0.8, 0, 1.3, 0.7, 1.3], ['kubah', kuning, 0, 1.12, 0, 1.3, 0.7, 1.3], ['tabung', merah, 0, 0.68, 0, 1.36, 0.28, 1.36]],

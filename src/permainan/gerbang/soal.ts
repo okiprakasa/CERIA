@@ -27,11 +27,11 @@ const cermin = (b: Bentuk): Bentuk => {
 
 /** [bentuk, paling sedikit dan paling banyak pembalik, gerbang yang boleh, jawaban paling banyak] */
 const TINGKAT: Record<number, [Bentuk[], number, number, Jenis[], number]> = {
-  1: [[TIGA, cermin(TIGA)], 1, 2, ['dan', 'atau'], 3],
-  2: [[TIGA, cermin(TIGA), PASANG, PASANG], 2, 3, ['dan', 'atau'], 3],
-  3: [[EMPAT], 1, 2, ['dan', 'atau'], 4],
-  4: [[KEMBAR, cermin(KEMBAR)], 2, 3, ['dan', 'atau'], 3],
-  5: [[EMPAT], 1, 2, ['dan', 'atau', 'beda'], 4],
+  1: [[TIGA, cermin(TIGA), PASANG, PASANG], 2, 3, ['dan', 'atau'], 3],
+  2: [[EMPAT], 1, 3, ['dan', 'atau'], 4],
+  3: [[KEMBAR, cermin(KEMBAR)], 2, 4, ['dan', 'atau'], 3],
+  4: [[TIGA, cermin(TIGA), EMPAT, EMPAT], 1, 3, ['dan', 'atau', 'beda'], 4],
+  5: [[KEMBAR, cermin(KEMBAR)], 2, 4, ['dan', 'atau', 'beda'], 3],
 };
 
 /** Nilai semua simpul: sakelar, lalu gerbang menurut urutannya. */
@@ -57,8 +57,8 @@ export function buatSoal(tingkat: number, r: Acak, lalu: readonly boolean[] = []
     const semua = Array.from({ length: 2 ** n }, (_, i) => Array.from({ length: n }, (_, j) => !!((i >> j) & 1)));
     const balik = new Set(kocok(r, bentuk.gerbang.flatMap((_, i) => [i * 2, i * 2 + 1])).slice(0, antara(r, min, maks)));
     const gerbang = bentuk.gerbang.map(([a, b, x, y], i): Gerbang => ({ jenis: pilih(r, jenis), x, y, masuk: [{ dari: a, balik: balik.has(i * 2) }, { dari: b, balik: balik.has(i * 2 + 1) }] }));
-    if (tingkat > 2 && new Set(gerbang.map((g) => g.jenis)).size < 2) continue;
-    if (tingkat === 5 && !gerbang.some((g) => g.jenis === 'beda')) continue;
+    if (tingkat > 1 && new Set(gerbang.map((g) => g.jenis)).size < 2) continue;
+    if (tingkat >= 4 && !gerbang.some((g) => g.jenis === 'beda')) continue;
     const s = { sakelar: bentuk.sakelar.map((x) => ({ x })), gerbang, lampu: bentuk.lampu.map(([dari, x]) => ({ dari, x })) };
     const jawab = semua.filter((k) => menyala(s, k));
     if (!jawab.length || jawab.length > batas || menyala(s, semua[0]) || menyala(s, semua[semua.length - 1])) continue;

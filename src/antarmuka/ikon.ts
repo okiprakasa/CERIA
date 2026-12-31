@@ -39,6 +39,8 @@ export const IKON = {
   dan: garis('<circle cx="13" cy="24" r="8" fill="currentColor"/><circle cx="35" cy="24" r="8" fill="currentColor"/>'),
   atau: garis('<circle cx="13" cy="24" r="8" fill="currentColor"/><circle cx="35" cy="24" r="8" stroke-dasharray="5 9"/>'),
   beda: garis('<circle cx="13" cy="24" r="8" fill="currentColor"/><circle cx="35" cy="24" r="8"/><path d="m29 30 12-12"/>'),
+  segitiga: garis('<path d="M24 8 42 39H6z" fill="currentColor"/>'),
+  hati: garis('<path d="M24 41C9 31 6 23 7 17c2-9 13-10 17-2 4-8 15-7 17 2 1 6-2 14-17 24z" fill="currentColor"/>'),
   bintang: garis('<path d="m24 6 5.500 12 13 1.500-9.500 9 2.500 13L24 35l-11.500 6.500 2.500-13-9.500-9 13-1.500z" fill="currentColor"/>'),
   bulan: garis('<path d="M30 7a17 17 0 1 0 11 25A15 15 0 0 1 30 7z" fill="currentColor"/>'),
   bola: garis('<circle cx="24" cy="24" r="16" fill="currentColor"/>'),

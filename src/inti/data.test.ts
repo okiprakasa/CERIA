@@ -17,7 +17,7 @@ test('nilai di luar batas dijepit, karya tidak sah dibuang', () => {
     tingkat: { jembatan: { nilai: 99 } }, ringkasan: { buah: { soal: 2, langsung: 9 } },
     karya: [{ benda: 'mobil', warna: ['#ff0000'] }, { benda: 'mobil', warna: ['url(x)'] }], setelan: { lama: 7, musik: false },
   });
-  expect(d.tingkat.jembatan.nilai).toBe(4);
+  expect(d.tingkat.jembatan.nilai).toBe(5);
   expect(d.ringkasan.buah.langsung).toBe(2);
   expect(d.karya).toHaveLength(1);
   expect(d.setelan).toEqual({ lama: 45, suara: true, musik: false });

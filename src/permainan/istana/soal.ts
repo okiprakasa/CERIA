@@ -12,15 +12,19 @@ export interface SoalIstana {
   sudah: Balok[];
   target: Balok[];
   baki: Macam[];
-  /** Bayangan tempat balok: berwarna, polos, atau tidak ada. */
-  bayangan: 'warna' | 'polos' | 'tidak';
+  /** Bayangan polos di tempat balok berikutnya. */
+  bayangan: boolean;
   putar: boolean;
 }
 
-export const BAGIAN: Balok[][] = isi.bagian.map((b) => b.balok.map((p) => {
+/** Dua rancangan istana yang dibangun bergantian; keduanya terdiri atas `BAGIAN` bagian. */
+export const RANCANGAN: Balok[][][] = [isi.bagian, isi.bagian2].map((r) => r.map((b) => b.balok.map((p) => {
   const [jenis, warna, x, y, z, lx, lz, t] = p as [JenisBalok, string, number, number, number, number, number, number];
   return { jenis, warna, x, y, z, lx, lz, t };
-}));
+})));
+export const BAGIAN = isi.bagian.length;
+/** Macam balok yang muat di baki. */
+export const BAKI_MAKS = 8;
 export const TEMA = isi.tema as Record<string, string>[];
 
 /** Balok yang sama tetap satu macam walau dipasang melintang. */
@@ -37,16 +41,17 @@ export const siap = (target: readonly Balok[], i: number, pasang: ReadonlySet<nu
 
 /** Istana yang sudah jadi sampai langkah ke-`istana`. Istana utuh tetap berdiri sampai yang baru dimulai. */
 export function berdiri(istana: number): { balok: Balok[]; tema: number } {
-  const n = BAGIAN.length;
-  const utuh = istana > 0 && istana % n === 0;
-  return { balok: BAGIAN.slice(0, utuh ? n : istana % n).flat(), tema: Math.floor((utuh ? istana - 1 : istana) / n) % TEMA.length };
+  const utuh = istana > 0 && istana % BAGIAN === 0;
+  const ke = Math.floor((utuh ? istana - 1 : istana) / BAGIAN);
+  return { balok: RANCANGAN[ke % RANCANGAN.length].slice(0, utuh ? BAGIAN : istana % BAGIAN).flat(), tema: ke % TEMA.length };
 }
 
-/** T1 bayangan berwarna, T2 bayangan polos dan pengecoh, T3 tanpa bayangan, T4 balok harus diputar. */
+/** T1 bayangan polos dan pengecoh, T2 tanpa bayangan, T3 balok juga harus diputar, T4 baki penuh pengecoh. */
 export function buatSoal(istana: number, tingkat: number, r: Acak): SoalIstana {
-  const n = BAGIAN.length;
-  const bagian = istana % n;
-  const target = BAGIAN[bagian];
+  const bagian = istana % BAGIAN;
+  const ke = Math.floor(istana / BAGIAN);
+  const rancangan = RANCANGAN[ke % RANCANGAN.length];
+  const target = rancangan[bagian];
   const macam = new Map<string, Macam>();
   for (const b of target) {
     const k = kunci(b);
@@ -56,7 +61,7 @@ export function buatSoal(istana: number, tingkat: number, r: Acak): SoalIstana {
   }
   const asli = [...macam.values()].filter((m) => ['balok', 'tabung', 'kerucut', 'atap'].includes(m.contoh.jenis));
   const warna = Object.keys(TEMA[0]);
-  const jumlah = macam.size + [0, 2, 2, 3][tingkat - 1];
+  const jumlah = tingkat === 4 ? BAKI_MAKS : macam.size + [2, 2, 3][tingkat - 1];
   while (macam.size < jumlah) {
     const c = pilih(r, asli).contoh;
     const palsu: Balok = r() < 0.5 ? { ...c, warna: pilih(r, warna) } : { ...c, lx: c.lx > 2 ? c.lx - 1 : c.lx + 1 };
@@ -64,7 +69,7 @@ export function buatSoal(istana: number, tingkat: number, r: Acak): SoalIstana {
     if (!macam.has(k)) macam.set(k, { kunci: k, contoh: palsu, jumlah: 0 });
   }
   return {
-    bagian, target, tema: Math.floor(istana / n) % TEMA.length, sudah: BAGIAN.slice(0, bagian).flat(), baki: kocok(r, [...macam.values()]),
-    bayangan: tingkat === 1 ? 'warna' : tingkat === 2 ? 'polos' : 'tidak', putar: tingkat === 4,
+    bagian, target, tema: ke % TEMA.length, sudah: rancangan.slice(0, bagian).flat(), baki: kocok(r, [...macam.values()]),
+    bayangan: tingkat === 1, putar: tingkat > 2,
   };
 }

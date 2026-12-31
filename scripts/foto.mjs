@@ -199,15 +199,16 @@ async function alur(bagian, nama, width, height) {
   if (bagian === 'tinggi') {
   // Tingkat tertinggi.
   const t = (nilai) => ({ nilai, lancar: 0, bantuan: 0 });
-  await atur({ tingkat: { jembatan: t(4), buah: t(5), tito: t(4) } });
+  await atur({ tingkat: { jembatan: t(5), buah: t(5), tito: t(5) } });
   await hal.click('.tempat.jembatan');
   await hal.waitForSelector('.batu');
   await hal.waitForTimeout(600);
   const salah = await hal.evaluate(() => { const s = JSON.parse(document.querySelector('#lapisan').dataset.soal); return s[1]; });
-  const kiri = width / 2 - (width / 8.65) * 1.75;
+  const n = JSON.parse(await soal()).length;
+  const kiri = width / 2 - ((n - 1) / 2) * (width / (n * 1.75 + 3.4)) * 1.75;
   for (let i = 0; i < 2; i++) { await seret(`.batu[data-suku="${salah}"]`, kiri, height * 0.6); await hal.waitForTimeout(600); }
   pastikan(await hal.locator('.batu.bersinar').count() === 1, 'petunjuk batu tidak muncul setelah dua kali keliru');
-  await foto('jembatan4');
+  await foto('jembatan5');
   await berubah(await jembatan());
   await pulang();
   await hal.click('.tempat.buah');
@@ -218,7 +219,12 @@ async function alur(bagian, nama, width, height) {
   await hal.click('[aria-label="Berikan kepada Lila"]');
   await berubah(l2);
   await pulang();
-  await atur({ tingkat: { tito: t(4) } });
+  await atur({ tingkat: { buah: t(4), tito: t(5) } });
+  await hal.click('.tempat.buah');
+  await hal.waitForSelector('.kartu-soal');
+  await hal.waitForTimeout(600);
+  await foto('buah4');
+  await pulang();
   await hal.click('.tempat.tito');
   await hal.waitForSelector('.pilihan');
   await hal.waitForTimeout(600);
@@ -230,7 +236,7 @@ async function alur(bagian, nama, width, height) {
   }
   pastikan(await hal.locator('.pilihan .bersinar').count() === 1, 'petunjuk kartu tidak muncul setelah dua kali meleset');
   await tito();
-  await foto('tito4');
+  await foto('tito5');
 
   }
 
@@ -261,7 +267,7 @@ async function alur(bagian, nama, width, height) {
   await hal.waitForSelector('.kartu-soal');
   await hal.waitForTimeout(600);
   await foto('es');
-  for (let i = 0; i < 2; i++) await berubah(await es());
+  for (let i = 0; i < 3; i++) await berubah(await es());
   await pulang();
   // Pajangan penuh adalah keadaan terberat bagi kedua pulau.
   await atur({ karya: ['mobil', 'bunga', 'kucing', 'payung', 'ikan', 'kereta', 'kelinci', 'boneka'].map((benda) => ({ benda, warna: [] })) });
@@ -274,7 +280,7 @@ async function alur(bagian, nama, width, height) {
   await foto('saljupenuh');
   const t = (nilai) => ({ nilai, lancar: 0, bantuan: 0 });
   // Tanpa suara, bongkah yang tepat langsung bersinar.
-  await atur({ setelan: { suara: false }, tingkat: { lentera: t(4), es: t(3) } });
+  await atur({ setelan: { suara: false }, tingkat: { lentera: t(5), es: t(4) } });
   await hal.click('.tujuan.salju');
   await hal.click('.tempat.es');
   await hal.waitForSelector('.kartu-soal');
@@ -288,7 +294,7 @@ async function alur(bagian, nama, width, height) {
   const benar = JSON.parse(await soal())[1];
   for (let i = 0; i < 2; i++) await hal.locator(`.lampu:not([data-lentera="${benar}"])`).first().click();
   pastikan(await hal.locator(`.bersinar[data-lentera="${benar}"]`).count() === 1, 'petunjuk lentera tidak muncul setelah dua kali keliru');
-  await foto('lentera4');
+  await foto('lentera5');
   await hal.waitForTimeout(600); // goyangan selesai
   await lentera();
   await hal.waitForSelector('.palet'); // soal ketiga: hadiah
@@ -339,8 +345,8 @@ async function alur(bagian, nama, width, height) {
   await buka();
   await susun('ketuk', 4);
   await foto('istana2');
-  // Bagian terakhir, tanpa bayangan dan harus diputar: istana utuh.
-  await atur({ istana: 7, menujuHadiah: 0, tingkat: { istana: t(4) } });
+  // Bagian terakhir rancangan kedua, tanpa bayangan dan harus diputar: istana utuh.
+  await atur({ istana: 15, menujuHadiah: 0, tingkat: { istana: t(4) } });
   await buka();
   await susun('seret');
   await hal.waitForTimeout(1300);
@@ -411,7 +417,7 @@ async function alur(bagian, nama, width, height) {
   await hal.click('.jalan');
   await berubah(await soal());
   } else {
-  await atur({ menujuHadiah: 1, tingkat: { gerbang: t(4), detektif: t(5) } });
+  await atur({ menujuHadiah: 1, tingkat: { gerbang: t(5), detektif: t(5) } });
   await hal.click('.tujuan.penemu');
   await masuk('gerbang', '.sakelar');
   for (let i = 0; i < 2; i++) { await hal.click('[aria-label="Nyalakan rangkaian"]'); await hal.waitForSelector('.terkunci'); await siap(); }
@@ -419,7 +425,7 @@ async function alur(bagian, nama, width, height) {
   const l = await gerbang();
   await hal.click('[aria-label="Nyalakan rangkaian"]');
   await hal.waitForTimeout(2600);
-  await foto('gerbang4');
+  await foto('gerbang5');
   await berubah(l);
   await pulang();
   await masuk('detektif', '.petunjuk');
@@ -455,9 +461,9 @@ async function alur(bagian, nama, width, height) {
   const botol = async () => { const lama = await soal(); const [, x, y] = JSON.parse(lama); await hal.mouse.click(x, y); return lama; };
   async function timbang() {
     const lama = await soal();
-    const [, n, kantong] = JSON.parse(lama);
-    if (kantong) await hal.click(`.kantong[data-isi="${n}"]`);
-    else for (let i = 0; i < Math.abs(n); i++) await hal.click(`[aria-label="${n > 0 ? 'Tambah' : 'Ambil'} satu mutiara"]`);
+    const [, n, tepat] = JSON.parse(lama);
+    for (const k of tepat) await hal.click(`.kantong[data-isi="${k}"]`);
+    if (!tepat.length) for (let i = 0; i < Math.abs(n); i++) await hal.click(`[aria-label="${n > 0 ? 'Tambah' : 'Ambil'} satu mutiara"]`);
     return lama;
   }
   if (bagian === 'laut') {
@@ -520,9 +526,9 @@ async function alur(bagian, nama, width, height) {
   await masuk('botol', '.pesan b');
   await hal.click('.pesan');
   await hal.waitForSelector('.pesan .dibaca');
-  const [, bx, by] = JSON.parse(await soal());
-  // Rakit di seberang jawaban pasti keliru; kata pembedanya bersinar.
-  for (let i = 0; i < 2; i++) await hal.mouse.click(width - bx, by);
+  // Rakit yang keliru: kata pembedanya bersinar.
+  const [, , , , bx, by] = JSON.parse(await soal());
+  for (let i = 0; i < 2; i++) await hal.mouse.click(bx, by);
   pastikan(await hal.locator('.pesan .bersinar').count() === 1, 'kata pembeda tidak bersinar setelah keliru');
   await foto('botol4');
   for (let i = 0; i < 2; i++) await berubah(await botol());
@@ -534,18 +540,19 @@ async function alur(bagian, nama, width, height) {
   await foto('botol3');
   await pulang();
   await masuk('timbang', '.kantong');
-  const n = JSON.parse(await soal())[1];
-  for (let i = 0; i < 2; i++) { await hal.locator(`.kantong:not([data-isi="${n}"])`).first().click(); await hal.waitForSelector('.terkunci'); await hal.waitForSelector('.terkunci', { state: 'detached' }); }
-  pastikan(await hal.locator(`.bersinar[data-isi="${n}"]`).count() === 1, 'kantong yang tepat tidak bersinar setelah dua kali keliru');
+  const [n1, n2] = JSON.parse(await soal())[2];
+  const pengecoh = hal.locator(`.kantong:not([data-isi="${n1}"]):not([data-isi="${n2}"])`);
+  for (let i = 0; i < 2; i++) { await pengecoh.nth(0).click(); await pengecoh.nth(1).click(); await hal.waitForSelector('.terkunci'); await hal.waitForSelector('.terkunci', { state: 'detached' }); }
+  pastikan(await hal.locator(`.bersinar[data-isi="${n1}"], .bersinar[data-isi="${n2}"]`).count() === 2, 'kantong yang tepat tidak bersinar setelah dua kali keliru');
   const l = await timbang();
   await hal.waitForTimeout(1500);
   await foto('timbang5');
   await berubah(l);
   await pulang();
-  await atur({ menujuHadiah: 0, tingkat: { timbang: t(3) } });
+  await atur({ menujuHadiah: 0, tingkat: { timbang: t(4) } });
   await hal.click('.tujuan.laut');
   await masuk('timbang', '.kantong');
-  await foto('timbang3');
+  await foto('timbang4');
   }
   }
 
@@ -593,7 +600,7 @@ async function alur(bagian, nama, width, height) {
   await hal.waitForTimeout(700);
   await foto('kebaikanpenuh');
   } else {
-  await atur({ menujuHadiah: 0, tingkat: { rasa: t(4), baik: t(4), bagi: t(4) } });
+  await atur({ menujuHadiah: 0, tingkat: { rasa: t(4), baik: t(4), bagi: t(5) } });
   await hal.click('.tujuan.kebaikan');
   await masuk('rasa', '.wajah');
   await foto('rasa4');
@@ -614,7 +621,7 @@ async function alur(bagian, nama, width, height) {
   for (let i = 0; i < 2; i++) await hal.click('[aria-label="Periksa"]');
   pastikan(await hal.locator('.bagian-kue .bersinar').count() === 1, 'saran membagi tidak muncul setelah dua kali keliru');
   await hal.waitForTimeout(500);
-  await foto('bagi4');
+  await foto('bagi5');
   await hal.click('[data-ambil="0"]');
   await berubah(await bagi());
   }

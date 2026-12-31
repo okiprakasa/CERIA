@@ -73,6 +73,8 @@ export const buat: PembuatPermainan = (k) => {
   let sudut = 0;
   let keliru = 0;
   let langkah = 0;
+  /** Kantong yang sudah ditaruh di piring kiri. */
+  let dipakai: { n: number; b: HTMLButtonElement }[] = [];
   let sibuk = true;
   let nomor = 0;
 
@@ -91,41 +93,44 @@ export const buat: PembuatPermainan = (k) => {
 
   const bertahap = () => !soal.kantong.length;
   function segarkan() {
-    kiri.isi(isi, bertahap() ? isi : soal.awal, soal.tertutup);
-    kiri.label.textContent = isi > soal.awal && !bertahap() ? `${soal.awal}+${isi - soal.awal}` : String(isi);
-    kanan.isi(soal.tujuan, soal.tujuan, soal.tertutup);
-    kanan.label.textContent = String(soal.tujuan);
+    // Isi kantong hanya ditulis angkanya, jadi tidak bisa dihitung satu per satu.
+    kiri.isi(isi, bertahap() ? isi : soal.awal, !bertahap());
+    kiri.label.textContent = [bertahap() ? isi : soal.awal, ...dipakai.map((d) => d.n)].join('+');
+    kanan.isi(soal.tujuan, soal.kanan[0], !bertahap());
+    kanan.label.textContent = soal.kanan.join('+');
     kurang.disabled = isi === 0;
     tambah.disabled = isi >= Math.min(MAKS, soal.tujuan + 5);
   }
   function tulisKartu(jawab?: number) {
     kartu.hidden = bertahap() && jawab === undefined;
     const b = (t: string | number, kelas?: string) => el('b', { kelas }, String(t));
-    kartu.replaceChildren(el('div', { kelas: 'lajur' }, ...(bertahap() ? [b(isi)] : [b(soal.awal), b('+'), jawab === undefined ? b('?', 'tanya') : b(jawab)]), b('='), b(soal.tujuan)));
+    kartu.replaceChildren(el('div', { kelas: 'lajur' }, ...(bertahap() ? [b(isi)] : [b(soal.awal), ...soal.tepat.flatMap((n) => [b('+'), jawab === undefined ? b('?', 'tanya') : b(n)])]), b('='), ...soal.kanan.flatMap((n, i) => [...(i ? [b('+')] : []), b(n)])));
+    kartu.classList.toggle('rapat', soal.kanan.length + soal.tepat.length > 2);
   }
 
   function soalBaru() {
     soal = buatSoal(k.tingkat(), Math.random, soal?.tujuan);
     isi = soal.awal;
     keliru = langkah = 0;
+    dipakai = [];
+    bawah.classList.toggle('empat', soal.kantong.length > 3);
     nomor++;
     sibuk = false;
     gugu.sikap = 'diam';
     k.lapisan.classList.remove('terkunci');
     for (const b of [kurang, tambah]) b.classList.remove('bersinar');
     bawah.replaceChildren(...(bertahap() ? [kurang, tambah] : soal.kantong.map((n) => {
-      const b: HTMLButtonElement = tombol('kantong', `Kantong berisi ${n}`, undefined, () => { void taruh(n, b); }, el('b', {}, String(n)),
-        !soal.tertutup && el('span', { kelas: 'deret' }, ...Array.from({ length: n }, () => el('i'))));
+      const b: HTMLButtonElement = tombol('kantong', `Kantong berisi ${n}`, undefined, () => { void taruh(n, b); }, el('b', {}, String(n)));
       b.dataset.isi = String(n);
       return b;
     })));
     segarkan();
     tulisKartu();
-    k.lapisan.dataset.soal = JSON.stringify([nomor, soal.jawab, soal.kantong.length]);
-    void k.petunjuk('timbang.mulai', bertahap() ? 'timbang.satu' : 'timbang.kantong');
+    k.lapisan.dataset.soal = JSON.stringify([nomor, soal.jawab, soal.tepat]);
+    void k.petunjuk('timbang.mulai', ...(soal.kanan.length > 1 ? ['timbang.jumlah'] : []), bertahap() ? 'timbang.satu' : soal.tepat.length > 1 ? 'timbang.dua' : 'timbang.kantong');
   }
 
-  /** T1-T2: satu per satu. Selesai setelah seimbang sejenak, jadi mengetuk terus-menerus akan kelewatan. */
+  /** T1: satu per satu. Selesai setelah seimbang sejenak, jadi mengetuk terus-menerus akan kelewatan. */
   function ubah(n: 1 | -1) {
     if (sibuk) return;
     const lalu = isi;
@@ -147,32 +152,38 @@ export const buat: PembuatPermainan = (k) => {
     if (keliru >= 2) (isi > soal.tujuan ? kurang : tambah).classList.add('bersinar');
   }
 
-  /** T3 ke atas: satu kantong sekaligus. */
+  /** T2 ke atas: kantong dinilai setelah semuanya ditaruh. Kantong yang sudah ditaruh bisa diambil lagi. */
   async function taruh(n: number, b: HTMLButtonElement) {
     if (sibuk) return;
+    const sudah = dipakai.findIndex((d) => d.b === b);
+    if (sudah >= 0) dipakai.splice(sudah, 1); else dipakai.push({ n, b });
+    b.classList.toggle('dipakai', sudah < 0);
+    b.classList.remove('bersinar');
+    isi = soal.awal + dipakai.reduce((j, d) => j + d.n, 0);
+    segarkan();
+    efek(sudah < 0 ? 'taruh' : 'petik');
+    if (dipakai.length < soal.tepat.length) { void ucap(`angka.${isi}`); return; }
     sibuk = true;
     k.lapisan.classList.add('terkunci');
-    b.classList.add('dipakai');
-    isi = soal.awal + n;
-    segarkan();
-    efek('taruh');
-    if (n === soal.jawab) { await a.jeda(0.6); void selesai(); return; }
+    if (isi === soal.tujuan) { await a.jeda(0.6); void selesai(); return; }
     keliru++;
     await a.jeda(0.5);
     efek('lagi');
     await a.tunggu(ucap(isi > soal.tujuan ? 'timbang.berat' : 'timbang.ringan'));
     await a.jeda(0.4);
     isi = soal.awal;
+    for (const d of dipakai) d.b.classList.remove('dipakai');
+    dipakai = [];
     segarkan();
-    b.classList.remove('dipakai');
     sibuk = false;
     k.lapisan.classList.remove('terkunci');
     if (keliru >= 2) {
-      bawah.querySelector(`[data-isi="${soal.jawab}"]`)?.classList.add('bersinar');
+      for (const t of soal.tepat) bawah.querySelector(`[data-isi="${t}"]`)?.classList.add('bersinar');
       void ucap('timbang.saran');
     }
   }
 
+  const jumlah = (isi: number[]) => isi.flatMap((n, i) => [...(i ? ['buah.tambah'] : []), `angka.${n}`]);
   async function selesai() {
     sibuk = true;
     k.lapisan.classList.add('terkunci');
@@ -180,7 +191,7 @@ export const buat: PembuatPermainan = (k) => {
     efek('benar');
     a.rayakan(new THREE.Vector3(0, 4.2, 1.5));
     tulisKartu(soal.jawab);
-    await a.tunggu(ucap('timbang.seimbang', ...(bertahap() ? [] : [`angka.${soal.awal}`, 'buah.tambah', `angka.${soal.jawab}`, 'buah.sama', `angka.${soal.tujuan}`]), pujian()));
+    await a.tunggu(ucap('timbang.seimbang', ...(bertahap() ? [] : [...jumlah([soal.awal, ...soal.tepat]), 'buah.sama', ...jumlah(soal.kanan)]), pujian()));
     await a.jeda(0.4);
     if (k.selesai(keliru === 0)) soalBaru();
   }

@@ -15,14 +15,16 @@ const RUPA: Record<NamaRobot, { warna: string; puncak: Bentuk; tanda: string }> 
   biru: { warna: '#3d8bfd', puncak: 'kotak', tanda: '<path d="M18 1h12v12H18z"/>' },
   hijau: { warna: '#4fbf5f', puncak: 'kerucut', tanda: '<path d="m24 0 7 13H17z"/>' },
   ungu: { warna: '#9160e8', puncak: 'sabit', tanda: '<path d="M27 0a7 7 0 1 0 5 11A7 7 0 0 1 27 0z"/>' },
+  putih: { warna: '#f1f4fb', puncak: 'donat', tanda: '<circle cx="24" cy="7" r="4.500" fill="none" stroke="#34405c" stroke-width="3.500"/>' },
 };
 const wajah = (n: NamaRobot) => `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#34405c">${RUPA[n].tanda}<path d="M22.500 12h3v5h-3z"/></g><rect x="5" y="16" width="38" height="30" rx="9" fill="${RUPA[n].warna}"/><rect x="10" y="21" width="28" height="19" rx="6" fill="#26324d"/><circle cx="19" cy="29" r="3" fill="#8ff3ff"/><circle cx="29" cy="29" r="3" fill="#8ff3ff"/><path d="M20 35q4 3 8 0" stroke="#8ff3ff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
 const garis = (d: string) => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-/** `kiri`: titik-titik lalu panah ke kiri; `dekat`: dua rumah berdempetan; `jauh`: dua rumah berdempetan dicoret. */
+/** `kiri`: titik-titik lalu panah ke kiri; `dekat`: dua rumah berdempetan; `jauh`: dua rumah berdempetan dicoret; `ujung`: rumah paling pinggir terisi. */
 const HUBUNG = {
   kiri: garis('<path d="M42 24H8M18 13 7 24l11 11"/>'),
   dekat: garis('<path d="M4 40V22l10-9 10 9v18zM24 40V22l10-9 10 9v18z"/>'),
   jauh: garis('<path d="M4 40V22l10-9 10 9v18zM24 40V22l10-9 10 9v18z"/><path d="M8 6l32 38" stroke="#d93636" stroke-width="6"/>'),
+  ujung: garis('<g stroke-width="3"><path d="M3 39V25l7-7 7 7v14z" fill="currentColor"/><path d="M19.500 39V28l4.500-5 4.500 5v11z"/><path d="M31 39V25l7-7 7 7v14z" fill="currentColor"/></g>'),
 };
 const JARAK = 1.5;
 
@@ -81,7 +83,7 @@ export const buat: PembuatPermainan = (k) => {
     isi.push(['bola', '#ffffff', -7, 0, -9, 12, 6, 4], ['bola', '#c9efdc', 6, 0, -10, 14, 7, 4]);
     jalanan.add(jala(isi));
     robot = new Map(soal.robot.map((nama) => {
-      const r = new Baut(RUPA[nama].warna, RUPA[nama].puncak, nama === 'kuning' ? '#ff9434' : '#ffd23f');
+      const r = new Baut(RUPA[nama].warna, RUPA[nama].puncak, nama === 'kuning' ? '#ff9434' : nama === 'putih' ? '#5d6880' : '#ffd23f');
       r.grup.visible = false;
       r.grup.scale.setScalar(0.86);
       jalanan.add(r.grup);
@@ -123,10 +125,10 @@ export const buat: PembuatPermainan = (k) => {
     });
   };
 
-  const bunyi = (p: Petunjuk) => [`robot.${p.a}`, `detektif.${p.jenis}`, ...('rumah' in p ? [`angka.${p.rumah + 1}`] : [`robot.${p.b}`, ...(p.jenis === 'kiri' ? ['detektif.boleh'] : [])])];
+  const bunyi = (p: Petunjuk) => [`robot.${p.a}`, `detektif.${p.jenis}`, ...('rumah' in p ? [`angka.${p.rumah + 1}`] : p.jenis === 'ujung' ? [] : [`robot.${p.b}`, ...(p.jenis === 'kiri' ? ['detektif.boleh'] : [])])];
   const gambar = (p: Petunjuk) => 'rumah' in p
     ? [el('span', { ikon: wajah(p.a) }), el('b', { kelas: p.jenis }, `${p.rumah + 1}`)]
-    : [el('span', { ikon: wajah(p.a) }), el('span', { kelas: `hubung ${p.jenis}`, ikon: HUBUNG[p.jenis] }), el('span', { ikon: wajah(p.b) })];
+    : [el('span', { ikon: wajah(p.a) }), el('span', { kelas: `hubung ${p.jenis}`, ikon: HUBUNG[p.jenis] }), 'b' in p && el('span', { ikon: wajah(p.b) })];
 
   function kunci(ya: boolean) {
     sibuk = ya;

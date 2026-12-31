@@ -67,14 +67,19 @@ export async function cadangkan(): Promise<string> {
   return JSON.stringify({ aplikasi: 'CERIA', data, rekaman: suara });
 }
 
-/** Berkas diperiksa seluruhnya sebelum ada yang ditimpa. Mengembalikan jumlah rekaman yang dipulihkan. */
-export async function pulihkan(teks: string, kunciSah: (k: string) => boolean): Promise<number> {
+/** Bentuk kunci ucapan. Kunci dari versi lain tetap diterima, supaya rekamannya tidak hilang. */
+const KUNCI = /^[a-z]+(\.[a-z0-9 ]{1,40}){1,2}$/;
+
+/**
+ * Berkas diperiksa seluruhnya sebelum ada yang ditimpa. Mengembalikan jumlah rekaman yang dipulihkan.
+ * Rekaman di HP yang tidak ada di berkas dibiarkan; yang kuncinya sama memakai isi berkas.
+ */
+export async function pulihkan(teks: string): Promise<number> {
   const b = JSON.parse(teks);
   if (b?.aplikasi !== 'CERIA' || typeof b.data !== 'object' || b.data === null) throw new Error('Bukan berkas cadangan CERIA');
   const suara = Object.entries((b.rekaman ?? {}) as Record<string, { tipe?: unknown; isi?: unknown; teks?: unknown }>)
-    .filter(([k, r]) => kunciSah(k) && typeof r?.tipe === 'string' && typeof r.isi === 'string')
+    .filter(([k, r]) => KUNCI.test(k) && typeof r?.tipe === 'string' && typeof r.isi === 'string')
     .map(([k, r]) => [k, { tipe: r.tipe as string, isi: Uint8Array.from(atob(r.isi as string), (c) => c.charCodeAt(0)).buffer, teks: typeof r.teks === 'string' ? r.teks : undefined }] as const);
-  await hapusSemua();
   data = rapikan(b.data);
   for (const [k, r] of suara) await simpanRekaman(k, r);
   await simpan();

@@ -65,7 +65,10 @@ button:disabled { opacity: .45; }
 .kartu-soal { position: absolute; top: calc(var(--atas) + 84px); left: 50%; translate: -50%; width: max-content; max-width: calc(100vw - 24px); padding: 8px 18px 12px; border-radius: 26px; background: var(--kertas); box-shadow: var(--bayang); display: grid; justify-items: center; gap: 6px; }
 .lajur { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .lajur b { font-size: 50px; line-height: 1; font-weight: 800; }
+.lajur.rapat, .kartu-soal.rapat .lajur { gap: 9px; } .lajur.rapat b, .kartu-soal.rapat .lajur b { font-size: 38px; }
 .deret { display: grid; grid-template-columns: repeat(5, auto); gap: 4px; }
+.deret.kolom10 { grid-template-columns: repeat(10, auto); gap: 5px 4px; } .deret.kolom3 { grid-template-columns: repeat(3, auto); } .deret.kolom2 { grid-template-columns: repeat(2, auto); }
+.kelompok { gap: 7px; align-items: stretch; } .kelompok .deret { padding: 7px 6px 6px; border-radius: 14px; background: #f6dfb4; align-content: center; } .kelompok i.buah { width: 16px; height: 16px; }
 i.buah { position: relative; width: 22px; height: 22px; border-radius: 50%; background: #ef4b4b; }
 i.buah::before { content: ""; position: absolute; top: -3px; left: 45%; width: 10px; height: 6px; border-radius: 8px 0; background: #4fbf5f; }
 i.buah.jeruk { background: #ff9434; } i.buah.mangga { background: #ffc53a; border-radius: 60% 50% 60% 45%; }
@@ -90,11 +93,12 @@ i.buah.coret::after { content: ""; position: absolute; left: -3px; right: -3px; 
 /* Lentera Pola */
 .pilihan-lentera { display: flex; justify-content: center; gap: 12px; }
 .lampu { width: 76px; height: 84px; padding: 14px; border-radius: 24px; background: var(--kertas); box-shadow: var(--bayang); }
-.lampu.bintang { color: #f0b400; } .lampu.bulan { color: #8d62dc; } .lampu.bola { color: #ef5f5f; } .lampu.kotak { color: #2aa79b; }
+.lampu.bintang { color: #f0b400; } .lampu.bulan { color: #8d62dc; } .lampu.bola { color: #ef5f5f; } .lampu.kotak { color: #2aa79b; } .lampu.segitiga { color: #5aa52f; } .lampu.hati { color: #ea5a9a; }
 
 /* Es Kejutan */
-.kartu-soal.inggris { grid-auto-flow: column; align-items: center; gap: 12px; min-height: 64px; }
+.kartu-soal.inggris { grid-template-columns: 40px auto; align-items: center; gap: 2px 12px; min-height: 64px; }
 .kartu-soal.inggris span { width: 40px; height: 40px; color: #2aa79b; }
+.kartu-soal.inggris b { grid-column: 2; text-align: left; } .kartu-soal.inggris span:has(~ b + b) { grid-row: 1 / 3; }
 .kartu-soal.inggris b { font-size: 32px; line-height: 1.1; }
 
 /* Istana Balok */
@@ -162,16 +166,17 @@ i.buah.coret::after { content: ""; position: absolute; left: -3px; right: -3px; 
 
 /* Timbangan Mutiara */
 .kantong { width: 96px; min-height: 96px; padding: 8px 6px; border-radius: 28px 28px 36px 36px; background: #ffd97a; box-shadow: var(--bayang); display: grid; justify-items: center; align-content: center; gap: 6px; transition: opacity .3s; }
-.kantong b { font-size: 40px; line-height: 1; } .kantong .deret i { width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #d99a1c; }
+.kantong b { font-size: 40px; line-height: 1; }
 .kantong.dipakai { opacity: .3; }
 .lajur b.tanya { min-width: 54px; padding: 4px 0; text-align: center; border-radius: 16px; background: #ffd97a; }
-.main-timbang .bawah { gap: 18px; }
+.main-timbang .bawah { gap: 18px; } .main-timbang .bawah.empat { gap: 8px; } .empat .kantong { width: 78px; }
 
 /* Pulau Kebaikan */
 .wajah, .sikap { display: grid; justify-items: center; align-content: center; gap: 4px; border-radius: 26px; background: var(--kertas); box-shadow: var(--bayang); font-size: 17px; line-height: 1.1; transition: scale .2s; }
 .wajah:active, .sikap:active { translate: 0 4px; }
 .main-rasa .bawah, .main-baik .bawah { gap: 8px; padding: 0 8px; align-items: stretch; }
 .wajah { flex: 0 1 112px; min-width: 0; height: 122px; padding: 8px 2px; }
+.enam { flex-wrap: wrap; } .enam .wajah { flex-basis: calc(33.3% - 8px); height: 104px; } .enam .wajah span { height: 60px; }
 .wajah span { width: min(72px, 100%); height: 72px; }
 .sikap { flex: 0 1 150px; min-width: 0; min-height: 142px; padding: 10px 5px; align-content: start; }
 .sikap span { width: 78px; height: 78px; }

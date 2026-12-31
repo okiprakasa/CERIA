@@ -53,25 +53,26 @@ export const buat: PembuatPermainan = (k) => {
   let keliru = 0;
   let sibuk = false;
 
-  const gambarBuah = (n: number, coret = 0) => el('span', { kelas: 'deret' },
+  const gambarBuah = (n: number, coret = 0, kolom = n > 10 ? 10 : 5) => el('span', { kelas: `deret kolom${kolom}` },
     ...Array.from({ length: n }, (_, i) => el('i', { kelas: `buah ${soal.buah}${i >= n - coret ? ' coret' : ''}` })));
 
   function tulisKartu(hasil?: number) {
-    const { jenis, a: x, b: y } = soal;
+    const { jenis, suku } = soal;
+    const [x, y] = suku;
     const angka = (t: string | number) => el('b', {}, String(t));
-    if (jenis === 'hitung') kartu.replaceChildren(el('div', { kelas: 'lajur' }, angka(x), el('i', { kelas: `buah besar ${soal.buah}` })), x <= 10 && gambarBuah(x) || '');
-    else {
-      kartu.replaceChildren(
-        el('div', { kelas: 'lajur' }, angka(x), angka(jenis === 'tambah' ? '+' : '−'), angka(y), ...(hasil === undefined ? [] : [angka('='), angka(hasil)])),
-        jenis === 'tambah' ? el('div', { kelas: 'lajur' }, gambarBuah(x), gambarBuah(y)) : gambarBuah(x, y));
-    }
+    const rumus = jenis === 'kali' ? [angka(x), angka('×'), angka(y)] : suku.flatMap((n, i) => [...(i ? [angka(n > 0 ? '+' : '−')] : []), angka(Math.abs(n))]);
+    // Tiga bilangan atau jumlah yang besar cukup ditemani satu buah; menghitungnya bagian dari soal.
+    const gambar = jenis === 'kali' ? el('div', { kelas: 'lajur kelompok' }, ...Array.from({ length: x }, () => gambarBuah(y, 0, y <= 4 ? 2 : y <= 6 ? 3 : 5)))
+      : suku.length > 2 || x > 10 && y > 0 || y > 10 ? el('i', { kelas: `buah besar ${soal.buah}` })
+        : y > 0 ? el('div', { kelas: 'lajur' }, gambarBuah(x), gambarBuah(y)) : gambarBuah(x, -y);
+    kartu.replaceChildren(el('div', { kelas: `lajur${suku.length > 2 ? ' rapat' : ''}` }, ...rumus, ...(hasil === undefined ? [] : [angka('='), angka(hasil)])), gambar);
   }
-  const ucapanSoal = (): string[] => {
-    const { jenis, a: x, b: y, buah } = soal;
-    return jenis === 'hitung'
-      ? ['buah.minta', `angka.${x}`, `buah.${buah}`]
-      : ['buah.hitung', `angka.${x}`, jenis === 'tambah' ? 'buah.tambah' : 'buah.kurangi', `angka.${y}`];
+  const ucapanRumus = (): string[] => {
+    const { jenis, suku, buah } = soal;
+    return jenis === 'kali' ? [`angka.${suku[0]}`, 'buah.keranjang', `angka.${suku[1]}`, `buah.${buah}`]
+      : suku.flatMap((n, i) => [...(i ? [n > 0 ? 'buah.tambah' : 'buah.kurangi'] : []), `angka.${Math.abs(n)}`]);
   };
+  const ucapanSoal = () => ['buah.hitung', ...ucapanRumus()];
 
   function letakPohon(n: number): THREE.Vector3[] {
     const kolom = n <= 9 ? 3 : n <= 16 ? 4 : 5;
@@ -182,15 +183,14 @@ export const buat: PembuatPermainan = (k) => {
     lila.sikap = 'senang';
     efek('benar');
     a.rayakan(new THREE.Vector3(0, 2.6, 2));
-    const { jenis, a: x, b: y, jawab } = soal;
-    if (jenis !== 'hitung') tulisKartu(jawab);
+    const { jenis, jawab } = soal;
+    tulisKartu(jawab);
     const makan = isi.map(async ({ m }, i) => {
       await a.jeda(0.4 + i * 0.09);
       await terbang(m, new THREE.Vector3(-1.45, 1.9, 1.95), 0.6);
       m.visible = false;
     });
-    await a.tunggu(ucap(...(jenis === 'hitung' ? [`angka.${jawab}`, `buah.${soal.buah}`]
-      : [`angka.${x}`, jenis === 'tambah' ? 'buah.tambah' : 'buah.kurangi', `angka.${y}`, 'buah.sama', `angka.${jawab}`]), 'buah.kenyang', pujian()));
+    await a.tunggu(ucap(...ucapanRumus(), jenis === 'kali' ? 'buah.semua' : 'buah.sama', `angka.${jawab}`, 'buah.kenyang', pujian()));
     await Promise.all(makan);
     await a.jeda(0.3);
     if (k.selesai(keliru === 0)) soalBaru();

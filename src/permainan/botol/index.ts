@@ -11,8 +11,8 @@ import { buatMakhluk } from './makhluk';
 import { beda, buatSoal, kunciKata, type Pesan } from './soal';
 
 const LETAK: Record<number, [number, number][]> = {
-  3: [[0, -3.7], [-1.55, 0.2], [1.55, 0.2]],
   4: [[-1.55, -3.7], [1.55, -3.7], [-1.55, 0.2], [1.55, 0.2]],
+  5: [[-1.55, -5.2], [1.55, -5.2], [0, -2.5], [-1.55, 0.2], [1.55, 0.2]],
 };
 const PER_SOAL = 2;
 const RAKIT: Bagian[] = [...[-0.96, -0.48, 0, 0.48, 0.96].map((z, i): Bagian => ['kotak', i % 2 ? '#d9a566' : '#c99352', 0, 0, z, 2.7, 0.24, 0.45]),
@@ -20,7 +20,7 @@ const RAKIT: Bagian[] = [...[-0.96, -0.48, 0, 0.48, 0.96].map((z, i): Bagian => 
 
 interface Rakit { grup: THREE.Group; isi: THREE.Group; kena: THREE.Object3D[]; cahaya: THREE.Mesh }
 
-/** Botol Pesan: membaca pesan 2-3 kata, lalu mengetuk rakit yang cocok. */
+/** Botol Pesan: membaca pesan 3-4 kata, lalu mengetuk rakit yang cocok. */
 export const buat: PembuatPermainan = (k) => {
   const a = new Adegan();
   a.bingkai = { arah: [0, 0.72, 1], sasaran: [0, 0.6, -0.1], lebar: 6.4, tinggi: 8, atas: 0.24, bawah: 0.03 };
@@ -80,6 +80,9 @@ export const buat: PembuatPermainan = (k) => {
     bacaan++;
     gugu.sikap = 'diam';
     const letak = LETAK[pesan.pilihan.length];
+    const lima = letak.length === 5;
+    Object.assign(a.bingkai, { sasaran: [0, 0.6, lima ? -0.7 : -0.1], tinggi: lima ? 9.4 : 8 });
+    a.tata(a.lebarLayar, a.tinggiLayar);
     rakit = pesan.pilihan.map((m, i) => {
       const grup = new THREE.Group();
       grup.position.set(letak[i][0], 0.12, letak[i][1]);
@@ -98,7 +101,9 @@ export const buat: PembuatPermainan = (k) => {
     a.scene.updateMatrixWorld(); // rakit baru langsung bisa diketuk, sebelum bingkai berikutnya digambar
     kertas.replaceChildren(el('i', { ikon: IKON.suara }), ...pesan.kata.map(({ teks }) => el('b', {}, teks)));
     const p = a.keLayar(new THREE.Vector3(letak[pesan.benar][0], 0.25, letak[pesan.benar][1]));
-    k.lapisan.dataset.soal = JSON.stringify([nomor, Math.round(p.x), Math.round(p.y), pesan.kata.map((x) => x.teks).join(' ')]);
+    const q = a.keLayar(new THREE.Vector3(...letak[(pesan.benar + 1) % letak.length].flatMap((v, i) => (i ? [0.25, v] : [v])) as [number, number, number]));
+    // Letak jawaban, lalu letak satu rakit yang keliru.
+    k.lapisan.dataset.soal = JSON.stringify([nomor, Math.round(p.x), Math.round(p.y), pesan.kata.map((x) => x.teks).join(' '), Math.round(q.x), Math.round(q.y)]);
     sibuk = false;
     k.lapisan.classList.remove('terkunci');
     // Pesannya sendiri tidak langsung dibacakan, supaya anak membaca lebih dulu.

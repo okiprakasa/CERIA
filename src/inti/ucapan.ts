@@ -29,8 +29,16 @@ for (const k of kata) {
   daftar(`inggris.${k.kata}`, 'inggris', k.inggris, 'en');
 }
 isi.angka.forEach((t, i) => daftar(`angka.${i}`, 'angka', t));
+isi.puluhan.forEach((t, i) => daftar(`puluhan.${i + 3}`, 'angka', t));
 for (const [h, t] of Object.entries(isi.huruf)) daftar(`huruf.${h}`, 'huruf', t);
 for (const w of warna) daftar(`warna.${w.nama}`, 'warna', w.nama);
+
+/** Kunci untuk membaca bilangan 0-99; di atas dua puluh disusun dari puluhan dan satuannya. */
+export function kunciBilangan(n: number): string[] {
+  if (n <= 20) return [`angka.${n}`];
+  const [p, s] = [Math.floor(n / 10), n % 10];
+  return [p === 2 ? 'angka.20' : `puluhan.${p}`, ...(s ? [`angka.${s}`] : [])];
+}
 
 /** Kalimat dengan nama tokoh pilihan pemain. */
 export const teksUcapan = (kunci: string) => isiNama(UCAPAN.get(kunci)?.teks ?? '', data.nama);

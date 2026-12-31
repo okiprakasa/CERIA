@@ -1,6 +1,7 @@
 # CERIA
 Game 3D belajar (PWA, GitHub Pages) untuk anak TK sampai awal SD yang baru bisa membaca suku kata. Berjalan di HP Android dan iPhone, posisi tegak.
-Rancangan lengkap: `docs/RANCANGAN.md`. Baca hanya bagian yang sedang dikerjakan.
+Mulai setiap sesi dari `docs/PETA.md`: letak kode, cara menambah soal, dan bentuk datanya. Dengan itu, buka hanya berkas yang akan diubah.
+Rancangan lengkap: `docs/RANCANGAN.md`. Baca hanya bagian yang sedang dikerjakan (`grep -n "^###"`, lalu baris itu saja).
 
 ## Perintah
 - `npm run dev` | `npm run cek` (tipe, uji, build; wajib lolos sebelum commit) | `npm run foto` (mainkan dan potret, lihat Tampilan)
@@ -18,6 +19,7 @@ Rancangan lengkap: `docs/RANCANGAN.md`. Baca hanya bagian yang sedang dikerjakan
 - Tokoh, nama, musik, dan warna khas harus orisinal. Jangan meniru Disney, Pixar, atau tokoh terkenal lain.
 - Tidak ada kekerasan, senjata, rokok, alkohol, horor, konten dewasa, iklan, tautan luar, atau belanja.
 - Tidak ada akun, analitik, atau pengiriman data. Jangan menulis nama atau data anak di repositori ini.
+- Rekaman suara orang tua tidak boleh hilang atau berhenti terpakai karena pembaruan. Aturannya di `docs/PETA.md`, bagian Rekaman.
 - Teks antarmuka memakai bahasa Indonesia baku yang ramah; "kamu" untuk anak, "Anda" untuk orang tua.
 
 ## Aturan teknis

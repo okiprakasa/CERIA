@@ -16,21 +16,21 @@ const HASIL_MAKS = 40;
 
 const judul = (n: NamaPermainan) => teksUcapan(`tempat.${n}`);
 const ISI_TINGKAT: Record<NamaPermainan, string[]> = {
-  jembatan: ['2 suku kata terbuka', 'Dengan batu pengecoh', 'Suku kata tertutup, ng, ny', '3 suku kata'],
-  buah: ['Menghitung 1-10', 'Menghitung 11-20', 'Penjumlahan sampai 10', 'Pengurangan sampai 10', 'Jumlah sampai 20'],
-  tito: ['Maju', 'Belok', 'Rintangan', 'Kartu ulang', 'Memperbaiki susunan'],
-  lentera: ['Pola dua bentuk', 'Pola tiga lentera', 'Lentera hilang di tengah', 'Dua lentera hilang'],
-  es: ['Kata Inggris dengan artinya', 'Lebih banyak kata', 'Hanya bahasa Inggris', 'Semua kata, hanya bahasa Inggris'],
-  istana: ['Dengan bayangan berwarna', 'Bayangan polos dan balok pengecoh', 'Mengingat bentuk tanpa bayangan', 'Mengingat dan memutar balok'],
-  robot: ['Urutan panjang', 'Resep (fungsi)', 'Resep dipakai berkali-kali', 'Mengulang resep', 'Memperbaiki program', 'Percabangan (jika)'],
-  gerbang: ['DAN, ATAU, dan BUKAN', 'Lebih banyak BUKAN', 'Empat sakelar', 'Empat sakelar, dua lampu', 'Gerbang BEDA'],
-  detektif: ['3 robot', '4 robot', '4 robot tanpa petunjuk pasti', '5 robot', '5 robot tanpa petunjuk pasti'],
-  pasir: ['Huruf dan angka yang mudah', 'Huruf dan angka yang lebih sulit', 'Suku kata', 'Kata pendek'],
-  botol: ['Benda dan warna', 'Benda, warna, dan ukuran', 'Jumlah, benda, dan warna', 'Benda dan hiasannya'],
-  timbang: ['Menyamakan jumlah sampai 6', 'Menambah atau mengambil sampai 10', 'Mencari pelengkap sampai 10', 'Pelengkap sampai 10 dengan angka', 'Pelengkap sampai 20 dengan angka'],
-  rasa: ['Senang dan sedih', 'Ditambah takut', 'Ditambah marah', 'Perasaan dua orang yang berbeda'],
-  baik: ['Kata maaf, tolong, terima kasih, permisi', 'Peduli dan menolong', 'Jujur, antre, dan menghargai', 'Pilihan yang sulit'],
-  bagi: ['Membagi untuk dua teman', 'Membagi untuk tiga teman', 'Menyamakan yang belum sama', 'Membagi dengan sisa'],
+  jembatan: ['2 suku kata terbuka', 'Suku kata tertutup, ng, ny', '3 suku kata', '3 suku kata yang sulit', '4 suku kata'],
+  buah: ['Tambah dan kurang sampai 10', 'Penjumlahan sampai 20', 'Pengurangan dari 11-20', 'Tiga bilangan', 'Kelompok sama banyak (perkalian awal)'],
+  tito: ['Belok', 'Rintangan', 'Kartu ulang', 'Memperbaiki susunan', 'Papan besar dengan kartu ulang', 'Memperbaiki susunan berkartu ulang'],
+  lentera: ['Pola tiga lentera', 'Lentera hilang di tengah', 'Dua lentera hilang', 'Pola yang bertambah', 'Pola cermin'],
+  es: ['Kata Inggris dengan artinya', 'Hanya bahasa Inggris', 'Lebih banyak kata', 'Semua kata, dua kata sekaligus'],
+  istana: ['Bayangan polos dan balok pengecoh', 'Mengingat bentuk tanpa bayangan', 'Mengingat dan memutar balok', 'Memutar balok dengan banyak pengecoh'],
+  robot: ['Resep (fungsi)', 'Resep dipakai berkali-kali', 'Mengulang resep', 'Memperbaiki program', 'Percabangan (jika)', 'Memperbaiki percabangan'],
+  gerbang: ['DAN, ATAU, dan BUKAN', 'Empat sakelar', 'Empat sakelar, dua lampu', 'Gerbang BEDA', 'Gerbang BEDA, dua lampu'],
+  detektif: ['4 robot', '4 robot tanpa petunjuk pasti', '5 robot', '5 robot tanpa petunjuk pasti', '5 robot, hanya letak antarteman'],
+  pasir: ['Huruf kecil dan angka', 'Huruf besar dan bilangan sampai 99', 'Kata 4 huruf', 'Kata 5 huruf'],
+  botol: ['Benda, warna, dan ukuran', 'Jumlah, benda, dan warna', 'Benda dan hiasannya', 'Jumlah, benda, dan hiasannya'],
+  timbang: ['Menambah atau mengambil sampai 12', 'Mencari pelengkap sampai 10', 'Mencari pelengkap sampai 20', 'Dua penjumlahan yang sama besar', 'Dua kantong sekaligus'],
+  rasa: ['Senang, sedih, dan takut', 'Ditambah marah', 'Ditambah malu dan bangga', 'Perasaan dua orang yang berbeda'],
+  baik: ['Kata santun dan menolong', 'Peduli, antre, dan menghargai', 'Jujur dan mengendalikan diri', 'Pilihan yang sulit'],
+  bagi: ['Membagi untuk tiga teman', 'Menyamakan yang belum sama', 'Membagi dengan sisa', 'Membagi untuk empat teman', 'Empat teman, belum sama, dan bersisa'],
 };
 
 type AcaraPasang = Event & { prompt(): Promise<unknown> };
@@ -298,7 +298,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         if (!f) return;
         try {
           const { sesi } = S.data;
-          const n = await S.pulihkan(await f.text(), (k) => UCAPAN.has(k));
+          const n = await S.pulihkan(await f.text());
           S.data.sesi = sesi; // waktu bermain hari ini tidak ikut berubah
           await S.simpan();
           gambar();

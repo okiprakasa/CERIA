@@ -4,6 +4,7 @@ import { buatBenda } from '../../dunia/benda';
 import { bayangan, jala } from '../../dunia/bentuk';
 import { Gugu } from '../../dunia/tokoh';
 import { efek, ucap } from '../../inti/suara';
+import { kunciBilangan } from '../../inti/ucapan';
 import { pujian, type PembuatPermainan } from '../jenis';
 import { buatSoal, Jejak, type SoalPasir, type Titik } from './soal';
 
@@ -139,8 +140,8 @@ export const buat: PembuatPermainan = (k) => {
     void a.gerak(0.5, (p) => { m.scale.setScalar(0.2 + 0.72 * p); m.position.y = HADIAH.y - 1.2 * (1 - p); });
   }
   /** Nama tulisan didahului jenisnya, supaya tidak terdengar seperti bagian dari perintah. */
-  const sebut = () => (soal.jenis === 'huruf' || soal.jenis === 'angka' ? ['pasir.ini', `pasir.${soal.jenis}`, bunyi()] : [bunyi()]);
-  const bunyi = () => (soal.jenis === 'huruf' ? `huruf.${soal.tulisan}` : soal.jenis === 'angka' ? `angka.${soal.tulisan}` : `${soal.jenis}.${soal.tulisan}`);
+  const sebut = () => (soal.jenis === 'kata' ? bunyi(soal.tulisan) : ['pasir.ini', `pasir.${soal.jenis}`, ...bunyi(soal.tulisan)]);
+  const bunyi = (t: string) => (/\d/.test(t) ? kunciBilangan(Number(t)) : [t.length > 1 ? `kata.${t}` : `huruf.${t.toLowerCase()}`]);
 
   function soalBaru() {
     if (benda) {
@@ -215,7 +216,7 @@ export const buat: PembuatPermainan = (k) => {
     goresanBaru();
     gambar();
     tunjukkan();
-    if (soal.milik[ke] !== huruf) void ucap(`huruf.${soal.tulisan[huruf]}`);
+    if (soal.milik[ke] !== huruf) void ucap(...bunyi(soal.tulisan[huruf]));
   }
 
   async function selesai() {

@@ -90,46 +90,37 @@ export function terpendek(s: Papan, maks: number): Kartu[] | null {
 const kosong = (n: number): null[] => Array<null>(n).fill(null);
 const acakTitik = (r: Acak, ukuran: number): Titik => ({ x: antara(r, 0, ukuran - 1), y: antara(r, 0, ukuran - 1) });
 
-/** T1: urutan panjang tanpa resep. */
-function urutan(r: Acak): SoalRobot {
-  for (;;) {
-    const ukuran = 4;
-    const semua = kocok(r, Array.from({ length: ukuran * ukuran }, (_, i) => ({ x: i % ukuran, y: Math.floor(i / ukuran) })));
-    const s: Papan = { ukuran, mulai: { ...semua[0], arah: antara(r, 0, 3) }, lampu: semua.slice(1, 3), rintangan: semua.slice(3, 6), ungu: [] };
-    const contoh = terpendek(s, 9);
-    if (!contoh || contoh.length < 6) continue;
-    return { ...s, kartu: [...DASAR], isi: { utama: kosong(Math.min(10, contoh.length + 1)), resep: [] }, contoh: { utama: contoh, resep: [] } };
-  }
-}
-
 const [R, U] = ['resep', 'ulang'] as const;
 const K = null; // diisi satu kartu dasar
-const POLA: Record<number, (Kartu | null)[][]> = {
-  2: [[R, R], [R, K, R], [K, R, R]],
-  3: [[R, K, R, R], [R, R, K, R], [K, R, K, R]],
-  4: [[U, R], [K, U, R], [U, R, K, R], [R, K, U, R]],
-  5: [[R, K, R], [R, K, R, R], [R, R, K, R]],
-  6: [[U, R], [U, R, R], [U, R, U, R]],
-};
+const POLA: (Kartu | null)[][][] = [
+  [[R, R], [R, K, R], [K, R, R], [R, R, R]],
+  [[R, K, R, R], [R, R, K, R], [K, R, K, R], [K, R, R, R], [R, K, K, R]],
+  [[U, R], [K, U, R], [U, R, K, R], [R, K, U, R], [K, K, U, R], [R, U, R]],
+  [[R, K, R], [R, K, R, R], [R, R, K, R], [K, R, K, R], [R, K, K, R], [K, K, R, R]],
+  [[U, R], [U, R, R], [R, R, R], [K, U, R], [R, K, R], [K, R, K, R], [R, K, K, R], [K, K, U, R], [R, R, K, R]],
+  [[U, R, R], [U, R, U, R], [K, U, R], [U, R, K, R], [R, K, U, R], [K, K, U, R], [R, R, K, R], [R, K, R, R]],
+];
 
 /**
- * T2-T6: program dibuat lebih dulu, lalu papannya mengikuti jalan robot, jadi soal selalu dapat diselesaikan.
+ * T1 resep, T2 resep berkali-kali, T3 mengulang resep, T4 memperbaiki, T5 percabangan, T6 memperbaiki program dengan percabangan.
+ * Program dibuat lebih dulu, lalu papannya mengikuti jalan robot, jadi soal selalu dapat diselesaikan.
  * Petak utama terlalu sedikit untuk kartu dasar saja, jadi resep memang dibutuhkan.
  */
 export function buatSoal(tingkat: number, r: Acak): SoalRobot {
-  if (tingkat === 1) return urutan(r);
   const ukuran = 5;
+  const adaJika = tingkat >= 5;
+  const perbaiki = tingkat === 4 || tingkat === 6;
   const belok = () => pilih(r, ['kiri', 'kanan', 'maju'] as const);
   for (;;) {
-    const utama = pilih(r, POLA[tingkat]).map((k) => k ?? belok());
-    const panjang = tingkat === 2 ? 3 : antara(r, 3, 4);
-    const wajib: Kartu[] = tingkat === 6 ? ['maju', 'nyala', 'jika'] : ['maju', 'nyala'];
-    const resep: Kartu[] = kocok(r, [...wajib, ...Array.from({ length: panjang - wajib.length }, () => (tingkat === 6 ? 'maju' : belok()))]);
+    const utama = pilih(r, POLA[tingkat - 1]).map((k) => k ?? belok());
+    const panjang = antara(r, 3, 4);
+    const wajib: Kartu[] = adaJika ? ['maju', 'nyala', 'jika'] : ['maju', 'nyala'];
+    const resep: Kartu[] = kocok(r, [...wajib, ...Array.from({ length: panjang - wajib.length }, belok)]);
     // Belok kiri lalu kanan saling menghapus.
     if (resep.some((k, i) => i > 0 && [k, resep[i - 1]].sort().join() === 'kanan,kiri')) continue;
     const contoh = { utama, resep };
     const mulai: Letak = { ...acakTitik(r, ukuran), arah: antara(r, 0, 3) };
-    const ungu = tingkat === 6 ? Array.from({ length: 8 }, () => acakTitik(r, ukuran)).filter((t, i, a) => di(a, t) === i) : [];
+    const ungu = adaJika ? Array.from({ length: 8 }, () => acakTitik(r, ukuran)).filter((t, i, a) => di(a, t) === i) : [];
     // Lampu yang mustahil membuat program berjalan sampai habis.
     const jalan = jalankan({ ukuran, mulai, rintangan: [], ungu, lampu: [{ x: -1, y: -1 }] }, contoh);
     if (jalan.salah) continue;
@@ -138,19 +129,19 @@ export function buatSoal(tingkat: number, r: Acak): SoalRobot {
     const dilewati = [mulai, ...jalan.langkah.map((l) => l.letak)];
     const sisa = kocok(r, Array.from({ length: ukuran * ukuran }, (_, i) => ({ x: i % ukuran, y: Math.floor(i / ukuran) })).filter((t) => di(dilewati, t) < 0 && di(ungu, t) < 0));
     const s: Papan = { ukuran, mulai, lampu, rintangan: sisa.slice(0, 3), ungu };
-    const longgar = tingkat <= 3 ? 1 : 0;
+    const longgar = tingkat <= 2 ? 1 : 0;
     const petak = { utama: Math.min(4, utama.length + longgar), resep: Math.min(4, resep.length + longgar) };
     if (terpendek(s, petak.utama)) continue;
     // Kartu JIKA harus berarti: tidak pernah belok atau selalu belok tidak boleh menyelesaikan soal.
-    if (tingkat === 6 && (jalankan({ ...s, ungu: [] }, contoh).sampai || jalankan(s, { utama, resep: resep.map((k) => (k === 'jika' ? 'kanan' : k)) }).sampai)) continue;
-    const kartu: Kartu[] = [...DASAR, 'resep', ...(tingkat === 4 || tingkat === 6 ? ['ulang' as const] : []), ...(tingkat === 6 ? ['jika' as const] : [])];
+    if (adaJika && (jalankan({ ...s, ungu: [] }, contoh).sampai || jalankan(s, { utama, resep: resep.map((k) => (k === 'jika' ? 'kanan' : k)) }).sampai)) continue;
+    const kartu: Kartu[] = [...DASAR, 'resep', ...(utama.includes(U) || tingkat === 3 || adaJika ? [U] : []), ...(adaJika ? ['jika' as const] : [])];
     const isi: Program = { utama: kosong(petak.utama), resep: kosong(petak.resep) };
-    if (tingkat === 5) {
+    if (perbaiki) {
       // Satu kartu dasar keliru, di kotak utama atau di dalam resep.
       isi.utama = [...utama];
       isi.resep = [...resep];
       const kotak = pilih(r, ['utama', 'resep'] as const);
-      const calon = contoh[kotak].flatMap((k, i) => (k === 'resep' ? [] : [i]));
+      const calon = contoh[kotak].flatMap((k, i) => (k === R || k === U ? [] : [i]));
       const i = pilih(r, calon);
       isi[kotak][i] = pilih(r, DASAR.filter((k) => k !== contoh[kotak][i]));
       if (jalankan(s, isi).sampai) continue;
