@@ -203,12 +203,12 @@ i.buah.coret::after { content: ""; position: absolute; left: -3px; right: -3px; 
 
 /* Ruang orang tua */
 .lembar { position: fixed; inset: 0; z-index: 10; font: 16px/1.5 system-ui, sans-serif; background: #f6f7fa; }
-.lembar.kecil { display: grid; place-items: center; padding: 20px; background: rgb(38 48 78 / .6); }
+.lembar.kecil { display: grid; place-items: safe center; overflow-y: auto; touch-action: pan-y; padding: 20px; background: rgb(38 48 78 / .6); }
 .lembar.kecil .isi { width: min(100%, 360px); padding: 24px; border-radius: 24px; background: #fff; display: grid; gap: 16px; }
-.lembar h2 { font-size: 22px; } .lembar h3 { font-size: 18px; margin-bottom: 8px; }
+.lembar h2 { font-size: 22px; line-height: 1.25; outline: none; } .lembar header h2 { flex: 1; } .lembar header .bulat { flex: none; box-shadow: none; background: #e9edf5; padding: 18px; } .lembar h3 { font-size: 18px; margin-bottom: 8px; }
 .lembar ol { padding-left: 22px; }
 .lembar.penuh { display: flex; flex-direction: column; padding-top: var(--atas); }
-.lembar header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: #fff; border-bottom: 1px solid #dfe3ec; }
+.lembar header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: #fff; border-bottom: 1px solid #dfe3ec; }
 .lembar.penuh > .isi { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 14px calc(var(--bawah) + 60px); display: grid; gap: 14px; align-content: start; width: 100%; max-width: 640px; margin: auto; touch-action: pan-y; }
 .lembar section { min-width: 0; padding: 16px; border-radius: 16px; background: #fff; border: 1px solid #e4e8f0; }
 .baris { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
@@ -225,10 +225,27 @@ i.buah.coret::after { content: ""; position: absolute; left: -3px; right: -3px; 
 .lembar textarea { display: block; width: 100%; min-height: 110px; padding: 10px 12px; font: inherit; border: 1px solid #b9c2d3; border-radius: 12px; background: #fff; color: inherit; resize: vertical; }
 .surel { margin-top: 10px; overflow-wrap: anywhere; } .surel b { user-select: text; -webkit-user-select: text; }
 .isi-cadangan { margin-top: 8px; }
-.riwayat { margin-top: 6px; } .riwayat summary { min-height: 46px; display: list-item; align-content: center; font-weight: 600; cursor: pointer; } .riwayat div { padding: 10px 0; border-top: 1px solid #e9edf5; } .riwayat ul { padding-left: 20px; }
+.lembar ul:not(.rekaman) { padding-left: 20px; }
+.lembar.penuh > .utama-menu { gap: 10px; padding-top: 12px; padding-bottom: calc(var(--bawah) + 4px); } .utama-menu section { padding: 12px 14px; } .utama-menu h3 { margin-bottom: 0; } .utama-menu .tombol2 { display: grid; grid-template-columns: 1fr 1fr; } .utama-menu .tombol2 .teks { padding: 8px 4px; }
+.menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pintu { min-height: 74px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 600; line-height: 1.25; border-radius: 16px; background: #fff; border: 1px solid #e4e8f0; }
+.pintu:active, .lipat summary:active { background: #eef2f9; }
+.pintu span { flex: none; width: 42px; height: 42px; padding: 9px; border-radius: 13px; color: #24783b; background: #e3f4e7; }
+.pintu.nama span, .pintu.rekam span { color: #a8480f; background: #ffecdf; } .pintu.suara span, .pintu.bagikan span { color: #2460b8; background: #e4efff; } .pintu.data span, .pintu.hukum span { color: #6b3fc0; background: #f0e9ff; }
+@media (max-width: 380px) { .pintu { padding: 8px; gap: 8px; font-size: 15px; } .pintu span { width: 36px; height: 36px; padding: 7px; } }
+.versi-kini { min-height: 48px; background: none; color: #5d6880; font-size: 14px; }
+.lipat { border-radius: 16px; background: #fff; border: 1px solid #e4e8f0; }
+.lipat summary { border-radius: 15px; min-height: 64px; padding: 10px 16px; display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; list-style: none; } .lipat summary::-webkit-details-marker { display: none; }
+.lipat summary .redup { margin-left: auto; font-weight: 400; } .lipat summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: -5px 4px 0 auto; border: solid #5d6880; border-width: 0 3px 3px 0; rotate: 45deg; } .lipat summary:has(.redup)::after { margin-left: 4px; }
+.lipat[open] summary { border-radius: 15px 15px 0 0; border-bottom: 1px solid #e4e8f0; } .lipat[open] summary::after { rotate: 225deg; margin-top: 5px; }
+.lipat .kemajuan { padding: 14px 16px; } .lipat .kemajuan:last-child { border: 0; }
+.pasal { padding: 12px 16px 0; user-select: text; -webkit-user-select: text; } .pasal:last-child { padding-bottom: 16px; } .pasal h4 { font-size: 16px; } .pasal p { margin-top: 4px; overflow-wrap: anywhere; }
+.saring { position: sticky; top: -14px; z-index: 1; margin: 6px -16px 0; padding: 4px 16px 8px; background: #fff; border-bottom: 1px solid #e4e8f0; } .saring select { width: 100%; }
+.lembar textarea { margin-top: 10px; } .lembar textarea + .tombol2 { margin-top: 10px; } .lembar section > select { width: 100%; margin-top: 10px; }
+.persetujuan .teks { min-height: 64px; }
 .bagian-rekam > .teks { margin-top: 8px; }
 .cari { width: 100%; margin: 10px 0; appearance: none; -webkit-appearance: none; }
-.rekaman { list-style: none; padding: 0; margin-top: 10px; } .rekaman li { padding: 12px 0; border-top: 1px solid #e9edf5; } .rekaman .tombol2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .rekaman .teks { padding: 8px 0; font-size: 15px; } .rekaman b { display: block; }
+.rekaman { list-style: none; padding: 0; margin-top: 10px; } .rekaman li { padding: 12px 0; border-top: 1px solid #e9edf5; } .rekaman .tombol2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .rekaman .teks { padding: 8px 0; font-size: 15px; } .rekaman b { display: block; } .saring + .rekaman li:first-child { border-top: 0; }
 .kabar { pointer-events: none; position: absolute; left: 14px; right: 14px; bottom: calc(var(--bawah) + 12px); padding: 12px 16px; border-radius: 12px; background: var(--tinta); color: #fff; } .kabar:empty { display: none; }
 .tahan { height: 72px; border-radius: 20px; font-weight: 700; background: linear-gradient(90deg, #ffd23f 50%, #e9edf5 50%) 100% 0 / 201% 100%; touch-action: none; }
 .tahan.ditahan { background-position: 0 0; transition: background-position 3s linear; }

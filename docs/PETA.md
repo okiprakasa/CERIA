@@ -12,7 +12,8 @@ Baca ini dulu di setiap sesi, lalu buka hanya berkas yang akan diubah. Perbarui 
 | Banyak tingkat | `TINGKAT_MAKS` di `src/inti/data.ts` dan `ISI_TINGKAT` di `src/antarmuka/orangtua.ts` |
 | Naik turun tingkat | `src/inti/tingkat.ts` |
 | Simpanan, cadangan, rekaman | `src/inti/simpanan.ts`, `src/inti/ucapan.ts`, `src/inti/suara.ts` |
-| Ruang orang tua | `src/antarmuka/orangtua.ts` |
+| Ruang orang tua | `src/antarmuka/orangtua.ts`; halaman baru: tambah di `HALAMAN` |
+| Kebijakan privasi, ketentuan, penafian, lisensi | `src/isi/hukum.json`; tampilan dan layar persetujuan di `src/antarmuka/hukum.ts` |
 | Pulau dan letak tempat | `src/isi/peta.json`, `src/dunia/pulau.ts` |
 | Tokoh; pose dan taman Pulau Kebaikan | `src/dunia/tokoh.ts`; `src/dunia/taman.ts` |
 | Bentuk dasar model (`Bagian`) | `src/dunia/bentuk.ts`, benda hadiah di `src/dunia/benda-dasar.ts` |
@@ -39,6 +40,7 @@ Ditambah `sanggar` (hadiah mewarnai, tanpa tingkat).
   - Nama tokoh selalu ditulis `{cimi}`, `{nuri}`, dan seterusnya karena bisa diganti pemain.
 - `laut.json`: daftar kata botol. `ringkas` = benda yang cukup ringan untuk ditampilkan berjumlah atau berhias.
 - `goresan.json`: goresan huruf untuk Tulis di Pasir. `istana.json`: `bagian` dan `bagian2` (dua rancangan), `tema`.
+- `hukum.json`: naikkan `versi` hanya bila isinya berubah secara berarti; orang tua diminta setuju lagi. Perbaikan ejaan tidak menaikkannya. Fitur yang mengubah cara data ditangani wajib memperbarui berkas ini.
 - `versi.json`: entri teratas = versi kini, harus sama dengan `package.json`.
 
 ## Rekaman

@@ -116,9 +116,13 @@ Menit ke-40: langit menjadi senja. Menit ke-45: soal berjalan diselesaikan dulu,
 
 ## Ruang orang tua
 Kunci: tahan tombol 3 detik, lalu jawab perkalian dua angka dengan satu angka (acak). Tidak ada PIN yang bisa terlupa.
+Susunan: satu menu yang muat tanpa digulir di 360x720 (waktu bermain di atas, lalu delapan pintu), dan satu halaman untuk tiap urusan dengan tombol kembali. Kemajuan dan dokumen hukum memakai lipatan.
 Isi: lama sesi, tambah waktu, nama tokoh, ringkasan per permainan, tingkat, suara dan musik, rekam suara (dengan pencarian kalimat di semua kelompok, unduh satu rekaman atau semuanya sebagai ZIP), cadangkan/pulihkan berkas (termasuk semua rekaman suara), hapus data, bagikan tautan, masukan dan saran, versi dan riwayatnya.
 
 Masukan dibuka di aplikasi email orang tua dan dikirim dari sana; CERIA sendiri tidak mengirim apa pun. Alamat email, tombol bagikan, dan riwayat versi hanya ada di balik kunci orang tua. Setiap rilis: tambah entri teratas di `src/isi/versi.json` dan samakan `version` di `package.json`.
+
+## Persetujuan dan dokumen hukum
+Sebelum anak bermain, orang tua membaca ringkasan, menekan Saya setuju, lalu membuka kunci. Versi yang disetujui tersimpan di `setuju`; menghapus semua data menariknya. Dasarnya: UU 27/2022 Pasal 25 (persetujuan orang tua untuk data anak), PP 17/2025 Pasal 2, 9, 20, dan 23 (usia minimum, persetujuan sebelum bermain, jalur laporan), serta UU 8/1999 Pasal 18 (penafian tidak boleh mengalihkan semua tanggung jawab, perubahan sepihak tidak mengikat). Dokumen ini bukan pengganti pemeriksaan ahli hukum.
 
 ## Suara
 Urutan: rekaman orang tua, lalu `speechSynthesis` (`id-ID` atau `en-US`), lalu gambar saja. Tiap ucapan punya kunci, misalnya `suku.ku`. Kunci dan kalimat yang sudah terbit tidak diubah lagi (`src/inti/ucapan-lama.json`), supaya rekaman orang tua tetap terpakai setelah pembaruan. Memulihkan cadangan menambah atau mengganti rekaman, tidak menghapus yang lain. Rekaman memakai `MediaRecorder`, disimpan di IndexedDB; pilih format dengan `isTypeSupported` karena iPhone dan Android berbeda. Efek bunyi dibuat dengan Web Audio.

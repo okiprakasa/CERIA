@@ -27,6 +27,22 @@ test('data sah tidak berubah', () => {
   d.tingkat.tito.nilai = 3;
   expect(rapikan(JSON.parse(JSON.stringify(d)))).toEqual(d);
 });
+test('pembaruan dari 1.7 tidak mengubah kemajuan, karya, nama, waktu, atau setelan', () => {
+  const lama: Partial<ReturnType<typeof dataAwal>> = dataAwal();
+  delete lama.setuju; // belum ada di 1.7
+  lama.tingkat!.buah = { nilai: 4, lancar: 2, bantuan: 0 };
+  lama.ringkasan!.buah = { soal: 40, langsung: 31 };
+  lama.karya = [{ benda: 'mobil', warna: ['#ff0000'] }];
+  lama.nama!.cimi = 'Momo';
+  lama.kenal = true;
+  lama.setelan = { lama: 30, suara: true, musik: false };
+  expect(rapikan(JSON.parse(JSON.stringify(lama)))).toEqual({ ...lama, setuju: 0 });
+});
+test('simpanan tanpa persetujuan orang tua dianggap belum setuju', () => {
+  expect(rapikan({ versi: 3, kenal: true }).setuju).toBe(0);
+  expect(rapikan({ versi: 3, setuju: 'ya' }).setuju).toBe(0);
+  expect(rapikan({ versi: 3, setuju: 1 }).setuju).toBe(1);
+});
 test('simpanan versi 1 beralih ke 45 menit sekali, waktu terpakai tetap', () => {
   const lama = { versi: 1, setelan: { lama: 30 }, sesi: { tanggal: '2026-01-01', terpakai: 1800, batas: 1800 } };
   const d = rapikan(lama);

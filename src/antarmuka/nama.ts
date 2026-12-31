@@ -2,6 +2,7 @@ import { NAMA_BAWAAN, PANJANG_NAMA, rapikanNama, TOKOH, type NamaTokoh } from '.
 import * as S from '../inti/simpanan';
 import { hentikanUcapan, ucap } from '../inti/suara';
 import { el, tombol } from './el';
+import { perluSetuju, persetujuan } from './hukum';
 import { IKON } from './ikon';
 import { kunciOrangTua, lembar, ruangOrangTua } from './orangtua';
 
@@ -37,6 +38,7 @@ export function perkenalan(potret: Potret, lanjut = true): Promise<void> {
             hentikanUcapan();
             if (!(await kunciOrangTua())) return;
             await ruangOrangTua(potret, true);
+            if (perluSetuju()) await persetujuan(); // semua data baru saja dihapus di sana
             gambar();
           }, 'Rekam suara Anda')),
         kolomNama(potret)),

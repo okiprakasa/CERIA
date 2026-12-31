@@ -1,4 +1,10 @@
 [
+  { "versi": "1.8", "tanggal": "2026-12-31", "isi": [
+    "Ruang orang tua kini berupa satu menu ringkas, dengan halaman tersendiri untuk setiap urusan.",
+    "Kebijakan privasi, ketentuan penggunaan, penafian, serta hak cipta dan lisensi.",
+    "Persetujuan orang tua diminta sekali sebelum anak bermain.",
+    "Pesan kepada pengembang dapat ditandai sebagai masukan, laporan, atau pertanyaan privasi."
+  ] },
   { "versi": "1.7", "tanggal": "2026-12-31", "isi": [
     "Soal di semua permainan lebih menantang, naik 1-2 tahun.",
     "Ragam soal lebih dari dua kali lipat: kata, hitungan, pola, cerita, dan istana baru.",

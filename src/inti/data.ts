@@ -24,6 +24,8 @@ export interface Data {
   nama: DaftarNama;
   /** Layar nama tokoh sudah pernah diselesaikan. */
   kenal: boolean;
+  /** Versi `hukum.json` yang sudah disetujui orang tua; 0 berarti belum. */
+  setuju: number;
   setelan: { lama: number; suara: boolean; musik: boolean };
 }
 
@@ -41,6 +43,7 @@ export const dataAwal = (): Data => ({
   sesi: sesiBaru(45),
   nama: { ...NAMA_BAWAAN },
   kenal: false,
+  setuju: 0,
   setelan: { lama: 45, suara: true, musik: true },
 });
 
@@ -85,6 +88,7 @@ export function rapikan(mentah: unknown): Data {
       : sesiBaru(lama),
     nama: Object.fromEntries(TOKOH.map((t) => [t, rapikanNama(nama[t], t)])) as DaftarNama,
     kenal: benar(d.kenal, false),
+    setuju: bulat(d.setuju, 0, 1e6, 0),
     setelan: { lama, suara: benar(setelan.suara, true), musik: benar(setelan.musik, true) },
   };
 }

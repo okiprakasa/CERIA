@@ -61,7 +61,7 @@ async function alur(bagian, nama, width, height) {
     if (await hal.locator('.lanjut').count()) await hal.click('.lanjut');
   };
   /** Mengubah simpanan lalu memuat ulang. */
-  const atur = async (ubah) => {
+  const tulis = async (ubah) => {
     await hal.evaluate((u) => new Promise((ya, tidak) => {
       const b = indexedDB.open('ceria', 1);
       b.onerror = tidak;
@@ -76,7 +76,26 @@ async function alur(bagian, nama, width, height) {
       };
     }), ubah);
     await hal.reload();
-    await mulai();
+  };
+  const atur = async (ubah) => { await tulis(ubah); await mulai(); };
+  /** Kunci orang tua: tahan dengan sentuhan, lalu perkalian. Android mengirim contextmenu di tengahnya dan itu tidak boleh membatalkan. */
+  const bukaKunci = async () => {
+    const tahan = await hal.locator('.tahan').boundingBox();
+    const cdp = await hal.context().newCDPSession(hal);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: tahan.x + 50, y: tahan.y + 30 }] });
+    await hal.waitForTimeout(600);
+    await hal.locator('.tahan').dispatchEvent('contextmenu');
+    await hal.waitForSelector('.lembar form', { timeout: 5000 });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const [a, b] = (await hal.locator('.lembar h2').last().textContent()).match(/\d+/g).map(Number);
+    await hal.fill('.lembar form input', String(a * b));
+    await hal.click('.lembar form button');
+  };
+  /** Berpindah halaman di ruang orang tua, selalu lewat menu. */
+  const ke = async (halaman) => {
+    if (await hal.locator('[aria-label="Kembali ke menu"]').count()) await hal.click('[aria-label="Kembali ke menu"]');
+    await hal.click(`[data-halaman="${halaman}"]`);
+    await hal.waitForSelector('[aria-label="Kembali ke menu"]');
   };
   const hari = await hal.evaluate(() => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-'); });
   const seret = async (dari, x, y) => {
@@ -142,7 +161,26 @@ async function alur(bagian, nama, width, height) {
   pastikan(!await hal.evaluate(() => /native code/.test(speechSynthesis.speak)), 'uji masih memakai suara sistem');
   await hal.waitForTimeout(1200);
 
+  if (bagian !== 'awal') { await tulis({ setuju: 1e6 }); await hal.waitForSelector('.mulai'); await hal.waitForTimeout(600); }
+
   if (bagian === 'awal') {
+  // Anak belum bisa bermain sebelum orang tua setuju; batal di kunci tidak melewatinya.
+  await hal.waitForSelector('.persetujuan');
+  await foto('persetujuan');
+  await hal.click('text="Baca privasi dan ketentuan"');
+  await hal.click('text="Kebijakan privasi"');
+  await foto('hukum');
+  await hal.click('[aria-label="Kembali"]');
+  await hal.click('text="Saya setuju"');
+  await hal.click('text="Batal"');
+  pastikan(await hal.locator('.persetujuan').count() === 1, 'persetujuan orang tua bisa dilewati');
+  await hal.click('text="Saya setuju"');
+  await bukaKunci();
+  await hal.waitForSelector('.persetujuan', { state: 'detached' });
+  await hal.reload();
+  await hal.waitForSelector('.mulai');
+  await hal.waitForTimeout(1200);
+  pastikan(await hal.locator('.persetujuan').count() === 0, 'persetujuan diminta lagi padahal sudah diberikan');
   await foto('judul');
   const main = await hal.locator('.mulai').boundingBox();
   for (let i = 0; i < 4; i++) { await hal.mouse.click(main.x + 58, main.y + 58); await hal.waitForTimeout(120); } // ketukan beruntun tidak melewati apa pun
@@ -641,6 +679,50 @@ async function alur(bagian, nama, width, height) {
     }
     await foto(`lebar${w}`);
   }
+  // Pembaruan dari versi 1.7: simpanan tanpa `setuju`, dengan kemajuan dan rekaman. Tidak satu pun boleh hilang.
+  catatan('pembaruan');
+  await hal.setViewportSize({ width, height });
+  const isiSimpanan = (tulisRekaman) => hal.evaluate((tulis) => new Promise((ya, tidak) => {
+    const b = indexedDB.open('ceria');
+    b.onerror = tidak;
+    b.onsuccess = () => {
+      const t = b.result.transaction(['data', 'rekaman'], 'readwrite');
+      const [d, r] = [t.objectStore('data').get('utama'), t.objectStore('rekaman')];
+      if (tulis) {
+        r.put({ tipe: 'audio/mp4', isi: new Uint8Array([7, 8, 9]).buffer, teks: 'Hutan' }, 'pulau.hutan');
+        d.onsuccess = () => { delete d.result.setuju; t.objectStore('data').put(d.result, 'utama'); };
+      }
+      const s = r.get('pulau.hutan');
+      t.oncomplete = () => { const { setuju, sesi, ...lain } = d.result; b.result.close(); ya(JSON.stringify({ versi: b.result.version, setuju, lain, suara: [...new Uint8Array(s.result.isi)], teks: s.result.teks })); };
+    };
+  }), tulisRekaman);
+  await tulis({ kenal: true, tingkat: { buah: { nilai: 4, lancar: 1, bantuan: 0 } }, ringkasan: { buah: { soal: 40, langsung: 31 } }, karya: [{ benda: 'mobil', warna: ['#ff0000'] }], nama: { cimi: 'Momo' } });
+  await hal.waitForSelector('.mulai');
+  const sebelum = JSON.parse(await isiSimpanan(true));
+  await hal.reload();
+  await hal.click('text="Saya setuju"');
+  await bukaKunci();
+  await hal.waitForSelector('.persetujuan', { state: 'detached' });
+  await mulai();
+  const sesudah = JSON.parse(await isiSimpanan(false));
+  pastikan(sesudah.setuju > 0 && sesudah.lain.ringkasan.buah.soal === 40 && sesudah.lain.tingkat.buah.nilai === 4 && sesudah.lain.karya.length === 1 && sesudah.lain.nama.cimi === 'Momo', 'kemajuan hilang setelah pembaruan');
+  // Menghapus data lewat layar nama tokoh juga harus meminta persetujuan lagi.
+  await hal.reload();
+  await hal.click('[aria-label="Ganti nama tokoh"]');
+  await hal.waitForTimeout(800);
+  await hal.click('text="Rekam suara Anda"');
+  await bukaKunci();
+  await ke('data');
+  await hal.click('text="Hapus semua data"');
+  await hal.click('.bahaya');
+  await hal.waitForSelector('text="Semua data sudah dihapus."');
+  await hal.click('[aria-label="Tutup dan kembali bermain"]');
+  await hal.waitForSelector('.persetujuan');
+  // Layar pendek (HP mendatar): tombol setuju tetap bisa dicapai.
+  await hal.setViewportSize({ width: 720, height: 320 });
+  await hal.click('text="Saya setuju"');
+  await hal.waitForSelector('.tahan');
+  pastikan(sesudah.versi === sebelum.versi && sesudah.suara.join() === '7,8,9' && sesudah.teks === 'Hutan', 'rekaman hilang setelah pembaruan');
   }
 
   if (bagian === 'malam') {
@@ -654,29 +736,35 @@ async function alur(bagian, nama, width, height) {
   await hal.waitForTimeout(900);
   await foto('malam');
   await hal.click('[aria-label="Ruang orang tua"]');
-  const tahan = await hal.locator('.tahan').boundingBox();
-  // Tekan lama dengan sentuhan; Android mengirim contextmenu di tengahnya dan itu tidak boleh membatalkan.
-  const cdp = await hal.context().newCDPSession(hal);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: tahan.x + 50, y: tahan.y + 30 }] });
-  await hal.waitForTimeout(600);
-  await hal.locator('.tahan').dispatchEvent('contextmenu');
-  await hal.waitForSelector('.lembar form', { timeout: 5000 });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  const [a, b] = (await hal.textContent('.lembar h2')).match(/\d+/g).map(Number);
-  await hal.fill('.lembar input', String(a * b));
-  await hal.click('.lembar form button');
+  await bukaKunci();
   await hal.waitForSelector('.lembar.penuh');
   await foto('orangtua');
+  const lebih = await hal.locator('.lembar .isi').evaluate((e) => e.scrollHeight - e.clientHeight);
+  pastikan(lebih <= 0, `menu orang tua harus digulir ${lebih} px`);
+  await ke('kemajuan');
+  await hal.click('text="Pulau Salju"');
+  pastikan(await hal.locator('.lipat[open]').evaluate((e) => e.scrollHeight <= e.clientHeight + 1), 'isi lipatan terpotong');
+  await foto('kemajuan');
+  for (const h of ['nama', 'suara', 'hukum']) await ke(h);
+  await ke('bagikan');
   // Bagian pemasangan selalu ada: langkah manual, lalu tombol bila peramban mengizinkan.
   await hal.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = async () => { window.dipasang = true; }; dispatchEvent(e); });
   await hal.click('text="Pasang di HP ini"');
   pastikan(await hal.evaluate(() => window.dipasang === true), 'tombol pasang tidak memanggil peramban');
   await hal.waitForSelector('text=Tambahkan ke layar utama');
   catatan('rekam');
+  await ke('rekam');
   const rekam = hal.locator('.rekaman li').first();
   await rekam.getByText('Rekam', { exact: true }).click();
   await rekam.getByText('Berhenti').click({ delay: 400 });
   await rekam.getByText('Suara Anda').waitFor();
+  catatan('mikrofon saat ditinggalkan');
+  const lain = hal.locator('.rekaman li').nth(1);
+  await lain.getByText('Rekam', { exact: true }).click();
+  await lain.getByText('Berhenti').waitFor();
+  await hal.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+  await lain.getByText('Rekam', { exact: true }).waitFor();
+  pastikan(await lain.getByText('Suara perangkat').count() === 1, 'rekaman yang ditinggalkan malah tersimpan');
   catatan('unduh rekaman');
   const ambil = async (aksi) => { const [d] = await Promise.all([hal.waitForEvent('download'), aksi()]); return [d.suggestedFilename(), await d.path()]; };
   const [namaSatu, satu] = await ambil(() => rekam.getByText('Unduh', { exact: true }).click());
@@ -690,7 +778,6 @@ async function alur(bagian, nama, width, height) {
   await rekam.getByText('Rekam', { exact: true }).click();
   await rekam.getByText('Berhenti').click({ delay: 400 });
   await rekam.getByText('Suara Anda').waitFor();
-  await hal.locator('.bagian-rekam').evaluate((e) => e.scrollIntoView());
   await foto('cari');
   const [namaZip, isiZip] = await ambil(() => hal.click('text="Unduh semua (2 rekaman)"'));
   const daftarZip = execFileSync('unzip', ['-t', isiZip], { encoding: 'utf8' }); // gagal bila ZIP rusak
@@ -710,34 +797,53 @@ async function alur(bagian, nama, width, height) {
   await hal.fill('.cari', '');
   await hal.waitForSelector('[aria-label="Kelompok ucapan"]');
   catatan('cadangan');
+  await ke('data');
+  await foto('data');
   const [unduh] = await Promise.all([hal.waitForEvent('download'), hal.click('text="Cadangkan"')]);
   const berkas = await unduh.path();
   await hal.click('text="Hapus semua data"');
   await hal.click('.bahaya');
   await hal.waitForSelector('text="Semua data sudah dihapus."');
-  await hal.waitForSelector('button:disabled:text-is("Unduh semua")');
+  await hal.waitForSelector('text=rekaman suara (belum ada)');
   await hal.setInputFiles('input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
   await hal.waitForSelector('text=bukan cadangan CERIA');
   await hal.setInputFiles('input[type=file]', berkas);
   await hal.waitForSelector('text="Data dan 2 rekaman suara sudah dipulihkan."');
+  await hal.waitForSelector('text=2 rekaman suara.');
+  await ke('rekam');
   await rekam.getByText('Suara Anda').waitFor();
   catatan('masukan');
+  await ke('masukan');
   await hal.evaluate(() => {
     window.surel = [];
     HTMLAnchorElement.prototype.click = function () { window.surel.push(this.href); };
     navigator.share = async (d) => { window.tautan = d.url; };
   });
+  await hal.selectOption('[aria-label="Jenis pesan"]', 'Laporan');
   await hal.fill('.lembar textarea', 'Tambah lagu & warna');
   await hal.click('text="Kirim lewat email"');
-  pastikan((await hal.evaluate(() => window.surel.join())).includes('Tambah%20lagu%20%26%20warna'), 'isi masukan tidak masuk ke email');
+  pastikan(/subject=Laporan.*Tambah%20lagu%20%26%20warna/.test(await hal.evaluate(() => window.surel.join())), 'isi masukan tidak masuk ke email');
+  await foto('masukan');
+  await ke('bagikan');
   await hal.click('text="Bagikan"');
   pastikan((await hal.evaluate(() => window.tautan)) === alamat, 'tautan yang dibagikan keliru');
-  await hal.click('text="Riwayat versi"');
-  await hal.locator('.riwayat').evaluate((e) => e.parentElement.previousElementSibling.scrollIntoView());
-  await foto('tentang');
+  await ke('versi');
+  await hal.click('[aria-label="Kembali ke menu"]');
   await hal.click('text="Tambah 10 menit"');
   await hal.click('[aria-label="Tutup dan kembali bermain"]');
   await hal.waitForSelector('.tempat');
+  // Menghapus semua data juga menarik persetujuan.
+  catatan('tarik persetujuan');
+  await hal.click('[aria-label="Ruang orang tua"]');
+  await bukaKunci();
+  await ke('data');
+  await hal.click('text="Hapus semua data"');
+  await hal.click('.bahaya');
+  await hal.waitForSelector('text="Semua data sudah dihapus."');
+  await hal.click('[aria-label="Tutup dan kembali bermain"]');
+  await hal.waitForSelector('.persetujuan');
+  await tulis({ setuju: 1e6 });
+  await mulai();
 
   // Mode pesawat: aplikasi tetap terbuka dari simpanan peramban.
   catatan('tanpa jaringan');

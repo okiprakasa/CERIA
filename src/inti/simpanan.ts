@@ -72,6 +72,7 @@ const KUNCI = /^[a-z]+(\.[a-z0-9 ]{1,40}){1,2}$/;
 
 /**
  * Berkas diperiksa seluruhnya sebelum ada yang ditimpa. Mengembalikan jumlah rekaman yang dipulihkan.
+ * Semuanya ditulis dalam satu transaksi: bila gagal di tengah, misalnya memori penuh, tidak ada yang berubah.
  * Rekaman di HP yang tidak ada di berkas dibiarkan; yang kuncinya sama memakai isi berkas.
  */
 export async function pulihkan(teks: string): Promise<number> {
@@ -80,8 +81,16 @@ export async function pulihkan(teks: string): Promise<number> {
   const suara = Object.entries((b.rekaman ?? {}) as Record<string, { tipe?: unknown; isi?: unknown; teks?: unknown }>)
     .filter(([k, r]) => KUNCI.test(k) && typeof r?.tipe === 'string' && typeof r.isi === 'string')
     .map(([k, r]) => [k, { tipe: r.tipe as string, isi: Uint8Array.from(atob(r.isi as string), (c) => c.charCodeAt(0)).buffer, teks: typeof r.teks === 'string' ? r.teks : undefined }] as const);
-  data = rapikan(b.data);
-  for (const [k, r] of suara) await simpanRekaman(k, r);
-  await simpan();
+  const baru = rapikan(b.data);
+  if (db) {
+    const t = db.transaction(['data', 'rekaman'], 'readwrite');
+    await new Promise<void>((ya, tidak) => {
+      t.oncomplete = () => ya();
+      t.onabort = t.onerror = () => tidak(t.error);
+      for (const [k, r] of suara) t.objectStore('rekaman').put(r, k);
+      t.objectStore('data').put(baru, 'utama');
+    });
+  } else for (const [k, r] of suara) sementara.set(k, r);
+  data = baru;
   return suara.length;
 }

@@ -1,0 +1,63 @@
+{
+  "versi": 1,
+  "tanggal": "2026-12-31",
+  "ringkas": [
+    "CERIA gratis, tanpa akun, tanpa iklan, dan tanpa pelacak.",
+    "Kemajuan anak dan rekaman suara hanya tersimpan di perangkat ini.",
+    "CERIA dirancang untuk anak sekitar 5 sampai 9 tahun, usia minimum 5 tahun, dengan pendampingan orang tua atau wali.",
+    "Anda dapat menyalin atau menghapus semua data kapan saja di menu Data dan cadangan."
+  ],
+  "dokumen": [
+    { "id": "privasi", "judul": "Kebijakan privasi", "bagian": [
+      { "judul": "Pengelola", "isi": ["CERIA dibuat dan dikelola oleh perorangan sebagai proyek pribadi, disebut \"pengembang\" di sini. Pertanyaan tentang privasi dapat dikirim ke {surel}."] },
+      { "judul": "Data yang disimpan di perangkat Anda", "isi": [
+        "Kemajuan dan tingkat permainan, karya, nama tokoh, setelan, waktu bermain, catatan persetujuan Anda, dan rekaman suara yang Anda buat.",
+        "Data ini tidak dikirim kepada pengembang, dan pengembang tidak dapat melihatnya.",
+        "Tingkat soal menyesuaikan diri dengan jawaban anak. Penghitungannya terjadi di perangkat dan hanya dipakai untuk memilih soal."
+      ] },
+      { "judul": "Data yang tidak diminta", "isi": ["CERIA tidak meminta nama anak, usia, foto, lokasi, kontak, atau nomor telepon. Tidak ada kuki pelacak, analitik, atau iklan. Kolom nama tokoh sebaiknya tidak diisi nama lengkap anak."] },
+      { "judul": "Mikrofon dan rekaman suara", "isi": [
+        "Mikrofon hanya menyala setelah Anda menekan Rekam di ruang orang tua, dan mati saat Anda menekan Berhenti atau keluar dari halaman itu.",
+        "Bila merekam suara orang lain, mintalah izinnya lebih dulu. Untuk suara anak, izin diberikan oleh orang tua atau walinya."
+      ] },
+      { "judul": "Layanan pihak lain", "isi": [
+        "GitHub Pages menyajikan berkas CERIA. Seperti situs web pada umumnya, GitHub mencatat alamat IP pengunjung untuk keamanan, sesuai pernyataan privasi GitHub.",
+        "Suara bawaan berasal dari perangkat atau peramban Anda. CERIA mengutamakan suara yang bekerja di perangkat. Bila yang tersedia hanya suara daring, kalimat yang dibacakan, termasuk nama tokoh, dapat diproses oleh penyedia suara itu.",
+        "Bila Anda mengirim masukan, pengembang menerima alamat email dan isi pesan Anda, dan memakainya hanya untuk menanggapi dan memperbaiki CERIA. Anda dapat meminta pesan itu dihapus."
+      ] },
+      { "judul": "Lama penyimpanan dan hak Anda", "isi": [
+        "Data tersimpan sampai Anda menghapusnya di CERIA, menghapus data peramban, atau mencopot aplikasi. Peramban juga dapat menghapusnya sendiri, misalnya saat memori penuh.",
+        "Anda dapat melihat kemajuan, mengubah setelan, menyalin data lewat Cadangkan, dan menghapus semuanya lewat Hapus semua data. Menghapus semua data juga menarik persetujuan Anda.",
+        "Berkas cadangan dan rekaman yang Anda unduh atau bagikan berada di luar CERIA. Simpanlah di tempat yang aman."
+      ] },
+      { "judul": "Data anak", "isi": ["Anak baru dapat bermain setelah orang tua atau wali memberi persetujuan. Bila Anda menemukan masalah privasi atau keamanan anak, laporkan lewat Masukan dan laporan."] },
+      { "judul": "Perubahan", "isi": ["Bila cara CERIA menangani data berubah secara berarti, kebijakan ini diperbarui dan persetujuan Anda diminta lagi sebelum anak bermain."] }
+    ] },
+    { "id": "ketentuan", "judul": "Ketentuan penggunaan", "bagian": [
+      { "judul": "Persetujuan", "isi": ["Ketentuan ini berlaku setelah disetujui oleh orang tua atau wali yang sudah dewasa. Bila Anda tidak setuju, jangan menggunakan CERIA."] },
+      { "judul": "Penggunaan yang diizinkan", "isi": ["CERIA boleh dipakai gratis untuk keperluan pribadi, keluarga, dan kegiatan belajar yang tidak mencari keuntungan. Tautannya boleh dibagikan."] },
+      { "judul": "Yang tidak diizinkan", "isi": ["Menjual CERIA, mengakuinya sebagai karya sendiri, menerbitkan salinannya tanpa izin tertulis, atau menggunakannya untuk tindakan yang melanggar hukum atau merugikan anak."] },
+      { "judul": "Peran orang tua", "isi": ["Dampingi anak, atur lama bermain, periksa apakah isinya cocok untuk anak Anda, dan buat cadangan secara berkala. Rekaman yang Anda buat adalah milik dan tanggung jawab Anda."] },
+      { "judul": "Perubahan layanan", "isi": ["CERIA dapat diperbarui, diubah, atau dihentikan. Bila ketentuan berubah secara berarti, persetujuan Anda diminta lagi, dan Anda bebas menolaknya."] },
+      { "judul": "Hukum dan penyelesaian masalah", "isi": ["Ketentuan ini mengikuti hukum Republik Indonesia. Bila ada masalah, hubungi pengembang lebih dulu supaya dapat diselesaikan secara musyawarah. Ini tidak mengurangi hak Anda untuk menempuh jalur hukum."] }
+    ] },
+    { "id": "penafian", "judul": "Penafian", "bagian": [
+      { "judul": "Alat bantu belajar", "isi": ["CERIA melengkapi, bukan menggantikan, guru, sekolah, atau pendampingan orang tua. Hasil belajar setiap anak berbeda dan tidak dijanjikan."] },
+      { "judul": "Bukan penilaian ahli", "isi": ["Angka kemajuan dan tingkat hanya gambaran dari permainan. Angka itu bukan tes kecerdasan, diagnosis, atau nasihat medis dan psikologis. Bila Anda khawatir tentang perkembangan anak, hubungi tenaga ahli."] },
+      { "judul": "Kesehatan dan keselamatan", "isi": ["CERIA menampilkan gambar 3D bergerak dan cahaya yang bersinar. Hentikan bermain bila anak pusing, mual, atau matanya lelah. Bila anak pernah kejang atau peka terhadap cahaya, tanyakan kepada dokter sebelum bermain. Jangan bermain sambil berjalan."] },
+      { "judul": "Ketersediaan dan data", "isi": ["CERIA disediakan sebagaimana adanya. Isinya diperiksa, tetapi kekeliruan atau gangguan tetap mungkin terjadi, dan data di perangkat dapat hilang. Cadangan membantu Anda memulihkannya."] },
+      { "judul": "Batas tanggung jawab", "isi": ["Sejauh diizinkan hukum, pengembang tidak menanggung kerugian yang timbul dari penggunaan yang tidak sesuai ketentuan, gangguan perangkat atau layanan pihak lain, atau hilangnya data yang tidak dicadangkan. Penafian ini tidak menghapus tanggung jawab atau hak Anda yang menurut hukum tidak boleh dikecualikan."] },
+      { "judul": "Tidak mewakili pihak lain", "isi": ["CERIA adalah proyek pribadi. CERIA tidak mewakili, disponsori, atau didukung oleh instansi, sekolah, atau perusahaan mana pun. Tokoh dan ceritanya rekaan; kemiripan dengan orang atau peristiwa nyata tidak disengaja."] }
+    ] },
+    { "id": "hakcipta", "judul": "Hak cipta dan lisensi", "bagian": [
+      { "judul": "Karya CERIA", "isi": ["© 2026 pengembang CERIA. Tokoh, gambar, musik, cerita, dan kode CERIA dilindungi hak cipta, kecuali komponen di bawah ini. Rekaman suara Anda tetap milik Anda."] },
+      { "judul": "Laporan hak cipta", "isi": ["Bila Anda menilai ada isi yang melanggar hak Anda, kirim penjelasannya ke {surel} supaya dapat diperiksa dan diperbaiki."] },
+      { "judul": "Komponen sumber terbuka", "isi": ["three.js, © 2010-2026 three.js authors. Workbox, © 2018 Google LLC. vite-plugin-pwa, © 2020 sampai kini Anthony Fu. Ketiganya memakai lisensi MIT berikut."] }
+    ] }
+  ],
+  "mit": [
+    "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:",
+    "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+    "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+  ]
+}

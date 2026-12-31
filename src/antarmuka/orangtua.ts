@@ -5,9 +5,11 @@ import * as S from '../inti/simpanan';
 import { adaSuara, bukaSuara, hentikanUcapan, putarRekaman, rekam, ucap, type Perekam } from '../inti/suara';
 import { alamatSurel, SUREL, tanggalPanjang, VERSI_KINI } from '../inti/tentang';
 import { akhiran, namaBerkas, susunBerkas, zip } from '../inti/unduhan';
+import peta from '../isi/peta.json';
 import riwayat from '../isi/versi.json';
 import { cariUcapan, KELOMPOK, rekamanUcapan, teksUcapan, UCAPAN } from '../inti/ucapan';
 import { el, tombol } from './el';
+import { isiHukum } from './hukum';
 import { IKON } from './ikon';
 import { kolomNama, type Potret } from './nama';
 
@@ -116,7 +118,9 @@ async function unduh(f: File): Promise<boolean> {
   return true;
 }
 
-/** Ruang orang tua. Selesai saat ditutup. `keRekaman` langsung memperlihatkan bagian rekam suara. */
+type Halaman = 'menu' | 'kemajuan' | 'nama' | 'suara' | 'rekam' | 'data' | 'bagikan' | 'masukan' | 'hukum' | 'versi';
+
+/** Ruang orang tua: satu menu tanpa gulir, lalu satu halaman per urusan. Selesai saat ditutup. `keRekaman` langsung membuka halaman rekam suara. */
 export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> {
   bukaSuara();
   return new Promise((selesai) => {
@@ -124,8 +128,18 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
     let perekam: Perekam | null = null;
     let membuka = false; // izin mikrofon sedang ditanyakan
     let tertutup = false;
+    let kini: Halaman = keRekaman ? 'rekam' : 'menu';
     /** Mematikan mikrofon dan membuang rekaman yang belum disimpan. */
-    const batalRekam = async () => { const p = perekam; perekam = null; await p?.berhenti(); };
+    const batalRekam = async () => {
+      const p = perekam;
+      perekam = null;
+      const t = l.querySelector('.merekam');
+      if (t) { t.textContent = 'Rekam'; t.classList.remove('merekam'); }
+      await p?.berhenti();
+    };
+    /** Mikrofon tidak boleh tetap menyala saat orang tua berpindah aplikasi atau mengunci layar. */
+    const saatSembunyi = () => { if (document.hidden && perekam) { void batalRekam(); beri('Rekaman dihentikan karena CERIA ditinggalkan. Silakan rekam lagi.'); } };
+    document.addEventListener('visibilitychange', saatSembunyi);
     const kabar = el('p', { kelas: 'kabar', role: 'status' });
     let jamKabar = 0;
     /** Pesan singkat di bawah layar. Hilang sendiri supaya tidak menutupi bagian paling bawah. */
@@ -139,6 +153,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
     async function tutup() {
       tertutup = true;
       saatPasangBerubah = null;
+      document.removeEventListener('visibilitychange', saatSembunyi);
       await batalRekam();
       hentikanUcapan();
       l.remove();
@@ -153,8 +168,8 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
     };
 
     function waktu() {
-      const teks = el('p', {});
-      const tulis = () => { teks.textContent = `Sisa waktu hari ini: ${Math.ceil(sisa(S.data.sesi) / 60)} menit.`; };
+      const teks = el('p', { role: 'status' });
+      const tulis = () => { teks.textContent = `Sisa hari ini: ${Math.ceil(sisa(S.data.sesi) / 60)} menit`; };
       const lama = el('select', {}, ...PILIHAN_LAMA.map((m) => el('option', { value: m, selected: m === S.data.setelan.lama }, `${m} menit`)));
       lama.addEventListener('change', () => {
         S.data.setelan.lama = Number(lama.value);
@@ -162,32 +177,32 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         tulis(); simpan();
       });
       tulis();
-      return bagian('Waktu bermain', el('label', { kelas: 'baris' }, 'Lama sesi per hari', lama), teks, el('div', { kelas: 'tombol2' },
+      return bagian('Waktu bermain', el('label', { kelas: 'baris' }, 'Lama per hari', lama), teks, el('div', { kelas: 'tombol2' },
         tombol('teks', 'Tambah 10 menit', undefined, () => { S.data.sesi = tambahWaktu(S.data.sesi, 10); tulis(); simpan(); }, 'Tambah 10 menit'),
         tombol('teks', 'Mulai sesi baru', undefined, () => { S.data.sesi = sesiBaru(S.data.setelan.lama); tulis(); simpan(); }, 'Mulai sesi baru')));
     }
 
-    let segarkanCadangan: (rekaman: number) => void = () => undefined;
-    let segarkanRekaman: () => Promise<void> = async () => undefined;
-    const nama = () => {
-      const kolom = kolomNama(potret);
-      // Kalimat yang direkam ikut memakai nama baru.
-      for (const j of ['change', 'click']) kolom.addEventListener(j, (e) => { if (j === 'change' || (e.target as Element).closest('button')) void segarkanRekaman(); });
-      return bagian('Nama tokoh', kolom);
-    };
+    const nama = () => bagian('Ketuk nama untuk menggantinya', kolomNama(potret));
 
-    const kemajuan = () => bagian('Kemajuan', ...PERMAINAN.map((n) => {
-      const r = S.data.ringkasan[n];
-      const t = el('select', { 'aria-label': `Tingkat ${judul(n)}` }, ...Array.from({ length: TINGKAT_MAKS[n] }, (_, i) =>
-        el('option', { value: i + 1, selected: S.data.tingkat[n].nilai === i + 1 }, `${i + 1}. ${ISI_TINGKAT[n][i]}`)));
-      t.addEventListener('change', () => { S.data.tingkat[n] = { nilai: Number(t.value), lancar: 0, bantuan: 0 }; simpan(); });
-      return el('div', { kelas: 'kemajuan' }, el('b', {}, judul(n)),
-        el('p', {}, r.soal ? `${r.soal} soal selesai, ${Math.round((r.langsung / r.soal) * 100)}% benar pada percobaan pertama.` : 'Belum dimainkan.'), t);
-    }), el('p', { kelas: 'redup' }, 'Tingkat berubah sendiri mengikuti kemampuan anak. Anak tidak melihat angkanya.'));
+    /** Satu lipatan per pulau, supaya 15 permainan tidak menjadi satu daftar panjang. */
+    const kemajuan = () => [el('p', { kelas: 'redup' }, 'Ketuk pulau untuk melihat permainannya. Tingkat berubah sendiri mengikuti kemampuan anak, dan anak tidak melihat angkanya.'),
+      ...[...new Set(peta.tempat.map((t) => t.pulau))].map((p) => {
+        const isi = PERMAINAN.filter((n) => peta.tempat.some((t) => t.id === n && t.pulau === p));
+        const jumlah = isi.reduce((j, n) => j + S.data.ringkasan[n].soal, 0);
+        return el('details', { kelas: 'lipat', name: 'pulau' }, el('summary', {}, teksUcapan(`pulau.${p}`), el('span', { kelas: 'redup' }, jumlah ? `${jumlah} soal` : 'Belum dimainkan')), ...isi.map((n) => {
+          const r = S.data.ringkasan[n];
+          const t = el('select', { 'aria-label': `Tingkat ${judul(n)}` }, ...Array.from({ length: TINGKAT_MAKS[n] }, (_, i) =>
+            el('option', { value: i + 1, selected: S.data.tingkat[n].nilai === i + 1 }, `${i + 1}. ${ISI_TINGKAT[n][i]}`)));
+          t.addEventListener('change', () => { S.data.tingkat[n] = { nilai: Number(t.value), lancar: 0, bantuan: 0 }; simpan(); });
+          return el('div', { kelas: 'kemajuan' }, el('b', {}, judul(n)),
+            el('p', {}, r.soal ? `${r.soal} soal selesai, ${Math.round((r.langsung / r.soal) * 100)}% benar pada percobaan pertama.` : 'Belum dimainkan.'), t);
+        }));
+      })];
 
-    const suara = () => bagian('Suara', saklar('Suara dan ucapan', 'suara'), saklar('Musik', 'musik'),
-      adaSuara('id') ? null : el('p', { kelas: 'peringatan' }, 'HP ini belum punya suara bahasa Indonesia. Pasang lewat pengaturan teks ke ucapan di HP, atau rekam suara Anda di bawah.'),
-      adaSuara('en') ? null : el('p', { kelas: 'peringatan' }, 'HP ini belum punya suara bahasa Inggris.'));
+    const suara = () => bagian('Yang terdengar saat bermain', saklar('Suara dan ucapan', 'suara'), saklar('Musik', 'musik'),
+      adaSuara('id') ? null : el('p', { kelas: 'peringatan' }, 'HP ini belum punya suara bahasa Indonesia. Pasang lewat pengaturan teks ke ucapan di HP, atau rekam suara Anda.'),
+      adaSuara('en') ? null : el('p', { kelas: 'peringatan' }, 'HP ini belum punya suara bahasa Inggris.'),
+      el('div', { kelas: 'tombol2' }, tombol('teks', 'Rekam suara Anda', undefined, () => void buka('rekam'), 'Rekam suara Anda')));
 
     function rekaman() {
       const daftar = el('ul', { kelas: 'rekaman' });
@@ -200,7 +215,6 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
       const hitung = async () => {
         siap = undefined;
         const n = (await S.daftarRekaman()).filter((k) => UCAPAN.has(k)).length;
-        segarkanCadangan(n);
         semua.disabled = n === 0;
         semua.textContent = n ? `Unduh semua (${n} rekaman)` : 'Unduh semua';
       };
@@ -241,8 +255,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
       cari.addEventListener('input', () => void isi());
       cari.addEventListener('keydown', (e) => { if (e.key === 'Enter') cari.blur(); }); // menutup papan ketik
       void isi();
-      segarkanRekaman = isi;
-      const b = bagian('Rekam suara Anda', el('p', {}, 'Rekaman Anda menggantikan suara perangkat dan hanya tersimpan di HP ini. Unduh untuk menyimpan atau mendengarkannya di luar CERIA.'), semua, cari, pilih, hasil, daftar);
+      const b = bagian('Ganti suara perangkat', el('p', {}, 'Rekaman Anda menggantikan suara perangkat dan hanya tersimpan di HP ini. Unduh untuk menyimpan atau mendengarkannya di luar CERIA.'), semua, el('div', { kelas: 'saring' }, cari, pilih, hasil), daftar);
       b.classList.add('bagian-rekam');
       return b;
     }
@@ -256,14 +269,14 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         const r = await S.rekaman(kunci);
         if (r && !await unduh(new File([r.isi], `${namaBerkas(r.teks ?? teks)}.${akhiran(r.tipe)}`, { type: r.tipe.split(';')[0] }))) beri('Ketuk Unduh sekali lagi.');
       });
-      let milik = false;
+      let milik: Perekam | null = null; // hanya perekam yang dimulai dari baris ini yang boleh disimpan di sini
       rekamTombol.addEventListener('click', async () => {
         rekamTombol.disabled = true;
         try {
-          if (milik && perekam) {
+          if (perekam && perekam === milik) {
             const alat = perekam;
             perekam = null;
-            milik = false;
+            milik = null;
             const r = { ...(await alat.berhenti()), teks };
             rekamTombol.textContent = 'Rekam';
             rekamTombol.classList.remove('merekam');
@@ -276,8 +289,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
             membuka = true;
             const baru = await rekam().finally(() => { membuka = false; });
             if (tertutup || !rekamTombol.isConnected) { await baru.berhenti(); return; }
-            perekam = baru;
-            milik = true;
+            perekam = milik = baru;
             rekamTombol.textContent = 'Berhenti';
             rekamTombol.classList.add('merekam');
           }
@@ -297,9 +309,10 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         berkas.value = '';
         if (!f) return;
         try {
-          const { sesi } = S.data;
+          const { sesi, setuju } = S.data;
           const n = await S.pulihkan(await f.text());
           S.data.sesi = sesi; // waktu bermain hari ini tidak ikut berubah
+          S.data.setuju = Math.max(setuju, S.data.setuju);
           await S.simpan();
           gambar();
           beri(`Data dan ${n} rekaman suara sudah dipulihkan.`);
@@ -321,7 +334,10 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         cadangkan.disabled = false;
       };
       const isi = el('p', { kelas: 'isi-cadangan' });
-      segarkanCadangan = (n) => { siapkan(); isi.textContent = `Isi cadangan: kemajuan, karya, nama tokoh, setelan, dan ${n ? `${n} rekaman suara` : 'rekaman suara (belum ada)'}.`; };
+      void (async () => {
+        const n = (await S.daftarRekaman()).filter((k) => UCAPAN.has(k)).length;
+        isi.textContent = `Isi cadangan: kemajuan, karya, nama tokoh, setelan, dan ${n ? `${n} rekaman suara` : 'rekaman suara (belum ada)'}.`;
+      })();
       const hapus = el('button', { type: 'button', kelas: 'teks bahaya' }, 'Hapus semua data');
       let yakin = false;
       hapus.addEventListener('click', async () => {
@@ -334,9 +350,10 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         gambar();
         beri('Semua data sudah dihapus.');
       });
-      return bagian('Data', el('p', {}, 'Semua data hanya ada di perangkat ini. Untuk pindah ke HP atau komputer lain, cadangkan di sini, lalu pulihkan berkasnya di sana.'), isi, el('div', { kelas: 'tombol2' },
+      return [bagian('Cadangan', el('p', {}, 'Semua data hanya ada di perangkat ini. Untuk pindah ke HP atau komputer lain, cadangkan di sini, lalu pulihkan berkasnya di sana.'), isi, el('div', { kelas: 'tombol2' },
         cadangkan,
-        tombol('teks', 'Pulihkan', undefined, () => berkas.click(), 'Pulihkan')), berkas, hapus);
+        tombol('teks', 'Pulihkan', undefined, () => berkas.click(), 'Pulihkan')), berkas),
+      bagian('Hapus data', el('p', {}, 'Kemajuan, karya, nama tokoh, setelan, rekaman, dan persetujuan Anda dihapus dari perangkat ini. Tidak dapat dibatalkan tanpa cadangan.'), hapus)];
     }
 
     const salin = async (teks: string, kabarnya: string) => {
@@ -345,17 +362,18 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
 
     /** CERIA tidak mengirim apa pun sendiri: isinya dibuka di aplikasi email milik orang tua. */
     function masukan() {
-      const tulisan = el('textarea', { rows: 4, maxlength: 1000, placeholder: 'Tulis masukan atau saran', 'aria-label': 'Masukan atau saran' });
+      const tulisan = el('textarea', { rows: 4, maxlength: 1000, placeholder: 'Tulis pesan Anda', 'aria-label': 'Pesan' });
+      const jenis = el('select', { 'aria-label': 'Jenis pesan' }, ...[['Masukan', 'Masukan atau saran'], ['Laporan', 'Laporan isi atau keamanan anak'], ['Privasi', 'Pertanyaan privasi']].map(([v, t]) => el('option', { value: v }, t)));
       const kirim = () => {
-        if (!tulisan.value.trim()) { tulisan.focus(); beri('Tulis masukan Anda dulu.'); return; }
+        if (!tulisan.value.trim()) { tulisan.focus(); beri('Tulis pesan Anda dulu.'); return; }
         beri('Aplikasi email dibuka. Tekan kirim di sana. Bila tidak terbuka, salin alamat emailnya.');
-        el('a', { href: alamatSurel(tulisan.value) }).click();
+        el('a', { href: alamatSurel(tulisan.value, jenis.value) }).click();
       };
-      return bagian('Masukan dan saran', tulisan, el('div', { kelas: 'tombol2' },
+      return bagian('Tulis kepada pengembang', el('p', {}, 'Laporkan juga isi yang tidak pantas untuk anak atau masalah keamanan.'), jenis, tulisan, el('div', { kelas: 'tombol2' },
         tombol('teks utama', 'Kirim lewat email', undefined, kirim, 'Kirim lewat email'),
         tombol('teks', 'Salin alamat email', undefined, () => void salin(SUREL, 'Alamat email sudah disalin.'), 'Salin alamat email')),
       el('p', { kelas: 'surel' }, 'Email pengembang: ', el('b', {}, SUREL)),
-      el('p', { kelas: 'redup' }, 'Hanya tulisan Anda dan nomor versi yang dimasukkan ke email. Data anak tidak disertakan.'));
+      el('p', { kelas: 'redup' }, 'Hanya jenis pesan, tulisan Anda, dan nomor versi yang dimasukkan ke email. Data anak tidak disertakan.'));
     }
 
     function bagikan() {
@@ -372,9 +390,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
         el('div', { kelas: 'tombol2' }, tombol('teks utama', 'Bagikan', undefined, () => void kirim(), 'Bagikan')));
     }
 
-    const versi = () => bagian('Tentang CERIA', el('p', {}, `Versi ${VERSI_KINI}`), el('details', { kelas: 'riwayat' }, el('summary', {}, 'Riwayat versi'),
-      ...riwayat.map((v) => el('div', {}, el('b', {}, `Versi ${v.versi}`), el('span', { kelas: 'redup' }, ` · ${tanggalPanjang(v.tanggal)}`),
-        el('ul', {}, ...v.isi.map((t) => el('li', {}, t)))))));
+    const versi = () => riwayat.map((v) => bagian(`Versi ${v.versi}`, el('p', { kelas: 'redup' }, tanggalPanjang(v.tanggal)), el('ul', {}, ...v.isi.map((t) => el('li', {}, t)))));
 
     /** Tombol bila peramban mengizinkan, atau langkah manual. Isinya menyusul bila izin datang belakangan. */
     function pasang() {
@@ -395,11 +411,39 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
       return bagian('Pasang aplikasi', isi);
     }
 
+    const HALAMAN: Record<Exclude<Halaman, 'menu'>, { judul: string; ikon?: string; isi: () => (Node | null)[] }> = {
+      kemajuan: { judul: 'Kemajuan anak', ikon: IKON.kemajuan, isi: kemajuan },
+      nama: { judul: 'Nama tokoh', ikon: IKON.nama, isi: () => [nama()] },
+      suara: { judul: 'Suara dan musik', ikon: IKON.suara, isi: () => [suara()] },
+      rekam: { judul: 'Rekam suara Anda', ikon: IKON.mikrofon, isi: () => [rekaman()] },
+      data: { judul: 'Data dan cadangan', ikon: IKON.data, isi: cadangan },
+      bagikan: { judul: 'Pasang dan bagikan', ikon: IKON.bagikan, isi: () => [pasang(), bagikan()] },
+      masukan: { judul: 'Masukan dan laporan', ikon: IKON.surat, isi: () => [masukan()] },
+      hukum: { judul: 'Privasi dan ketentuan', ikon: IKON.perisai, isi: isiHukum },
+      versi: { judul: 'Riwayat versi', isi: versi },
+    };
+    const menu = () => [waktu(), el('nav', { kelas: 'menu', 'aria-label': 'Menu orang tua' }, ...Object.entries(HALAMAN).filter(([, h]) => h.ikon).map(([k, h]) =>
+      el('button', { type: 'button', kelas: `pintu ${k}`, 'data-halaman': k, saat: { click: () => void buka(k as Halaman) } }, el('span', { ikon: h.ikon }), h.judul))),
+    el('button', { type: 'button', kelas: 'versi-kini', 'data-halaman': 'versi', saat: { click: () => void buka('versi') } }, `CERIA versi ${VERSI_KINI} · Lihat yang baru`)];
+
+    async function buka(ke: Halaman) {
+      const dari = kini;
+      kini = ke;
+      hentikanUcapan();
+      await batalRekam();
+      if (tertutup || kini !== ke) return;
+      gambar();
+      // Pembaca layar dan papan ketik melanjutkan dari tempat yang tepat.
+      (ke === 'menu' ? l.querySelector<HTMLElement>(`[data-halaman="${dari}"]`) : l.querySelector<HTMLElement>('h2'))?.focus();
+    }
+
     function gambar() {
-      l.replaceChildren(el('header', {}, el('h2', {}, 'Ruang orang tua'), tombol('bulat', 'Tutup dan kembali bermain', IKON.cek, () => void tutup())),
-        el('div', { kelas: 'isi' }, waktu(), nama(), kemajuan(), suara(), rekaman(), cadangan(), pasang(), bagikan(), masukan(), versi()), kabar);
+      saatPasangBerubah = null;
+      const h = kini === 'menu' ? null : HALAMAN[kini];
+      l.replaceChildren(el('header', {}, h && tombol('bulat', 'Kembali ke menu', IKON.kembali, () => void buka('menu')),
+        el('h2', { tabindex: '-1' }, h?.judul ?? 'Ruang orang tua'), tombol('bulat', 'Tutup dan kembali bermain', IKON.tutup, () => void tutup())),
+      el('div', { kelas: h ? 'isi' : 'isi utama-menu' }, ...(h ? h.isi() : menu())), kabar);
     }
     gambar();
-    if (keRekaman) l.querySelector('.bagian-rekam')?.scrollIntoView();
   });
 }

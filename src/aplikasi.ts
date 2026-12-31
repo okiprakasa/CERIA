@@ -1,4 +1,5 @@
 import peta from './isi/peta.json';
+import { perluSetuju, persetujuan } from './antarmuka/hukum';
 import { ajakanPasang, iphone, kunciOrangTua, ruangOrangTua, terpasang } from './antarmuka/orangtua';
 import { el, tombol } from './antarmuka/el';
 import { perkenalan } from './antarmuka/nama';
@@ -82,6 +83,7 @@ export class Aplikasi {
       }
     });
     if (iphone() && !terpasang()) await ajakanPasang();
+    if (perluSetuju()) await persetujuan();
   }
 
   private periksaWaktu() {
@@ -313,6 +315,8 @@ export class Aplikasi {
     if (!(await kunciOrangTua())) return;
     await ruangOrangTua(this.panggung.potret());
     this.senjaDisebut = false;
+    // Menghapus semua data juga menarik persetujuan: kembali ke judul sampai orang tua setuju lagi.
+    if (perluSetuju()) { await this.ganti(() => this.judul()); await persetujuan(); return; }
     await this.ganti(() => this.pulau());
   }
 }
