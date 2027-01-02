@@ -60,8 +60,8 @@ export class Aplikasi {
   }
 
   async mulai() {
-    this.sesuaikanJam();
     await S.muat();
+    this.sesuaikanJam();
     S.data.sesi = segarkan(S.data.sesi, S.data.setelan.lama);
     this.panggung.fase = fase(S.data.sesi);
     this.judul();
@@ -89,9 +89,9 @@ export class Aplikasi {
     if (perluSetuju()) await persetujuan();
   }
 
-  /** Mode malam menyala dan padam sendiri menurut jam setempat. */
+  /** Bila dinyalakan orang tua, mode malam menyala dan padam sendiri menurut jam setempat. */
   private sesuaikanJam() {
-    const gelap = jamMalam();
+    const gelap = S.data.setelan.malam && jamMalam();
     this.panggung.gelap = gelap;
     document.documentElement.classList.toggle('gelap', gelap);
     document.querySelector('meta[name="theme-color"]')!.setAttribute('content', gelap ? '#525977' : '#bfe9ff');

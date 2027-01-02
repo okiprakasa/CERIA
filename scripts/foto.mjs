@@ -778,9 +778,19 @@ async function alur(bagian, nama, width, height) {
 
   if (bagian === 'gelap') {
   const gelap = () => hal.evaluate(() => document.documentElement.classList.contains('gelap'));
-  pastikan(await gelap(), 'mode malam tidak menyala pukul 20');
-  await foto('gelapjudul');
+  pastikan(!(await gelap()), 'layar tidak terang pukul 20 padahal mode malam belum dinyalakan');
+  await foto('terangjudul');
+  // Orang tua menyalakannya, dan pilihannya tetap setelah dimuat ulang.
   await mulai();
+  await hal.waitForSelector('.tempat');
+  await hal.click('[aria-label="Ruang orang tua"]');
+  await bukaKunci();
+  await ke('suara');
+  await hal.check('.baris:has-text("Mode malam") input');
+  await hal.waitForFunction(() => document.documentElement.classList.contains('gelap'));
+  await hal.click('[aria-label="Tutup dan kembali bermain"]');
+  await atur({});
+  pastikan(await gelap(), 'pilihan mode malam tidak tersimpan');
   await hal.waitForSelector('.tempat');
   await hal.waitForTimeout(900);
   pastikan(await hal.evaluate(() => window.volumeUcapan) === 0.5, 'volume bawaan ucapan bukan 0.5');

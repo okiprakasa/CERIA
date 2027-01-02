@@ -20,7 +20,7 @@ test('nilai di luar batas dijepit, karya tidak sah dibuang', () => {
   expect(d.tingkat.jembatan.nilai).toBe(5);
   expect(d.ringkasan.buah.langsung).toBe(2);
   expect(d.karya).toHaveLength(1);
-  expect(d.setelan).toEqual({ lama: 45, suara: true, musik: false, volume: VOLUME_BAWAAN });
+  expect(d.setelan).toEqual({ lama: 45, suara: true, musik: false, volume: VOLUME_BAWAAN, malam: false });
 });
 test('data sah tidak berubah', () => {
   const d = dataAwal();
@@ -36,12 +36,17 @@ test('pembaruan dari 1.7 tidak mengubah kemajuan, karya, nama, waktu, atau setel
   lama.nama!.cimi = 'Momo';
   lama.kenal = true;
   const setelan = { lama: 30, suara: true, musik: false }; // volume belum ada sebelum 1.10
-  expect(rapikan(JSON.parse(JSON.stringify({ ...lama, setelan })))).toEqual({ ...lama, setelan: { ...setelan, volume: VOLUME_BAWAAN }, setuju: 0 });
+  expect(rapikan(JSON.parse(JSON.stringify({ ...lama, setelan })))).toEqual({ ...lama, setelan: { ...setelan, volume: VOLUME_BAWAAN, malam: false }, setuju: 0 });
 });
 test('volume bawaan lebih pelan, pilihan orang tua tetap, nilai aneh ditolak', () => {
   expect(VOLUME_BAWAAN).toBeLessThan(1);
   for (const v of Object.values(PILIHAN_VOLUME)) expect(rapikan({ versi: 3, setelan: { volume: v } }).setelan.volume).toBe(v);
   for (const v of [5, -1, '1', null]) expect(rapikan({ versi: 3, setelan: { volume: v } }).setelan.volume).toBe(VOLUME_BAWAAN);
+});
+test('mode malam mati kecuali dinyalakan orang tua', () => {
+  expect(dataAwal().setelan.malam).toBe(false);
+  expect(rapikan({ versi: 3, setelan: { malam: true } }).setelan.malam).toBe(true);
+  expect(rapikan({ versi: 3, setelan: { malam: 'ya' } }).setelan.malam).toBe(false);
 });
 test('mode malam menyala pukul 18.00 dan padam pukul 06.00 waktu setempat', () => {
   const pada = (jam: number, menit: number) => jamMalam(new Date(2026, 11, 31, jam, menit));

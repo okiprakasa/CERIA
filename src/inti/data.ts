@@ -30,7 +30,7 @@ export interface Data {
   kenal: boolean;
   /** Versi `hukum.json` yang sudah disetujui orang tua; 0 berarti belum. */
   setuju: number;
-  setelan: { lama: number; suara: boolean; musik: boolean; volume: number };
+  setelan: { lama: number; suara: boolean; musik: boolean; volume: number; /** Mode malam otomatis menurut jam; mati kecuali orang tua menyalakannya. */ malam: boolean };
 }
 
 const tiap = <T>(isi: (n: NamaPermainan) => T) =>
@@ -48,7 +48,7 @@ export const dataAwal = (): Data => ({
   nama: { ...NAMA_BAWAAN },
   kenal: false,
   setuju: 0,
-  setelan: { lama: 45, suara: true, musik: true, volume: VOLUME_BAWAAN },
+  setelan: { lama: 45, suara: true, musik: true, volume: VOLUME_BAWAAN, malam: false },
 });
 
 type Objek = Record<string, unknown>;
@@ -93,6 +93,6 @@ export function rapikan(mentah: unknown): Data {
     nama: Object.fromEntries(TOKOH.map((t) => [t, rapikanNama(nama[t], t)])) as DaftarNama,
     kenal: benar(d.kenal, false),
     setuju: bulat(d.setuju, 0, 1e6, 0),
-    setelan: { lama, suara: benar(setelan.suara, true), musik: benar(setelan.musik, true), volume: Object.values(PILIHAN_VOLUME).includes(setelan.volume as number) ? (setelan.volume as number) : VOLUME_BAWAAN },
+    setelan: { lama, suara: benar(setelan.suara, true), musik: benar(setelan.musik, true), volume: Object.values(PILIHAN_VOLUME).includes(setelan.volume as number) ? (setelan.volume as number) : VOLUME_BAWAAN, malam: benar(setelan.malam, false) },
   };
 }

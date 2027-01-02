@@ -1,4 +1,8 @@
 [
+  { "versi": "1.11", "tanggal": "2027-01-02", "isi": [
+    "Layar kembali selalu terang, juga pada malam hari.",
+    "Mode malam kini pilihan, dan dapat dinyalakan di Suara dan tampilan."
+  ] },
   { "versi": "1.10", "tanggal": "2026-12-31", "isi": [
     "Mode malam menyala sendiri pukul 18.00-06.00 waktu setempat: layar lebih redup dan hangat.",
     "Volume bawaan lebih pelan, dan dapat diatur di Suara dan musik."

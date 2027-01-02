@@ -162,7 +162,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
     }
 
     const bagian = (judul: string, ...anak: (Node | string | null)[]) => el('section', {}, el('h3', {}, judul), ...anak);
-    const saklar = (nama: string, kunci: 'suara' | 'musik') => {
+    const saklar = (nama: string, kunci: 'suara' | 'musik' | 'malam') => {
       const c = el('input', { type: 'checkbox', checked: S.data.setelan[kunci] });
       c.addEventListener('change', () => { S.data.setelan[kunci] = c.checked; if (kunci === 'suara' && !c.checked) hentikanUcapan(); simpan(); });
       return el('label', { kelas: 'baris' }, nama, c);
@@ -210,6 +210,9 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
       adaSuara('en') ? null : el('p', { kelas: 'peringatan' }, 'HP ini belum punya suara bahasa Inggris.'),
       el('p', { kelas: 'redup' }, 'Volume ini mengikuti volume HP. Atur volume HP secukupnya, terutama bila anak memakai penyuara telinga.'),
       el('div', { kelas: 'tombol2' }, tombol('teks', 'Rekam suara Anda', undefined, () => void buka('rekam'), 'Rekam suara Anda')));
+
+    const tampilan = () => bagian('Tampilan layar', saklar('Mode malam otomatis', 'malam'),
+      el('p', { kelas: 'redup' }, 'Bila dinyalakan, layar menjadi lebih redup dan kekuningan pada pukul 18.00-06.00. Bila dimatikan, layar selalu terang.'));
 
     function rekaman() {
       const daftar = el('ul', { kelas: 'rekaman' });
@@ -444,7 +447,7 @@ export function ruangOrangTua(potret: Potret, keRekaman = false): Promise<void> 
     const HALAMAN: Record<Exclude<Halaman, 'menu'>, { judul: string; ikon?: string; isi: () => (Node | null)[] }> = {
       kemajuan: { judul: 'Kemajuan anak', ikon: IKON.kemajuan, isi: kemajuan },
       nama: { judul: 'Nama tokoh', ikon: IKON.nama, isi: () => [nama()] },
-      suara: { judul: 'Suara dan musik', ikon: IKON.suara, isi: () => [suara()] },
+      suara: { judul: 'Suara dan tampilan', ikon: IKON.suara, isi: () => [suara(), tampilan()] },
       rekam: { judul: 'Rekam suara Anda', ikon: IKON.mikrofon, isi: () => [rekaman()] },
       data: { judul: 'Data dan cadangan', ikon: IKON.data, isi: cadangan },
       bagikan: { judul: 'Pasang dan bagikan', ikon: IKON.bagikan, isi: () => [pasang(), bagikan()] },
